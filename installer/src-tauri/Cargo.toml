@@ -1,0 +1,51 @@
+[package]
+name = "kadran-setup"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "kadran-setup"
+path = "src/main.rs"
+
+[features]
+# --test-root and --test-hive: a redirected folder tree and a private registry
+# hive, for the sandboxed tests. Never in a shipped stub (Task 8 builds it into
+# its own target folder).
+test-hooks = []
+
+[dependencies]
+kadran-install-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "~2.12", features = [] }
+tauri-plugin-dialog = "~2.8"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+tauri-build = { version = "~2.7", features = [] }
+
+[dev-dependencies]
+kadran-install-core = { path = "../core", features = ["test-support"] }
+tempfile = "3.27"

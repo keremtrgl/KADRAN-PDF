@@ -1,0 +1,19 @@
+{
+  "productName": "Kadran Setup",
+  "version": "0.1.0",
+  "identifier": "com.kadran.setup",
+  "build": {
+    "frontendDist": "../dist-ui"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["../../resources/icons/kadran-pdf.ico"]
+  }
+}

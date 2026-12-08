@@ -1,0 +1,67 @@
+/* "Report a bug" (ReportDialog.tsx); loaded with the dialog. */
+.report-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(480px, calc(100vw - 4 * var(--space-5)));
+}
+
+.report-dialog-text,
+.report-dialog-note,
+.report-dialog-sent {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-dialog-note,
+.report-dialog-status {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.report-dialog-sent {
+  font-weight: 600;
+}
+
+.report-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.report-dialog-field > label {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.report-dialog-box {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.report-dialog-diagnostics {
+  font-family: Consolas, monospace;
+  font-size: var(--font-size-small);
+  white-space: pre;
+}
+
+.report-dialog-box:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.report-dialog-actions {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.report-dialog-status {
+  flex: 1;
+  align-self: center;
+}

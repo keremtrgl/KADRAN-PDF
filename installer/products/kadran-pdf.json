@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "com.kadran.pdf",
+  "series": "Kadran",
+  "name": "Kadran PDF",
+  "publisher": "Kadran",
+  "version": "0.0.0",
+  "installedSize": 0,
+  "exe": "pdf-viewer.exe",
+  "icon": "resources\\icons\\kadran-pdf.ico",
+  "installDirName": "Kadran PDF",
+  "uninstallerName": "Uninstall Kadran PDF.exe",
+  "appUserModelId": "com.kadran.pdf",
+  "capabilitiesKey": "Software\\Kadran\\PDF",
+  "registeredAppName": "Kadran PDF",
+  "appDescription": "View, edit and print PDF documents.",
+  "fileAssociations": [
+    {
+      "ext": ".pdf",
+      "progId": "Kadran.PDF.Document",
+      "typeName": "PDF",
+      "label": "PDF"
+    }
+  ],
+  "userDataDirs": ["{AppData}\\pdf-viewer"],
+  "tempDirs": ["{Temp}\\com.kadran.pdf-convert"],
+  "licence": "AGPL-3.0-or-later"
+}

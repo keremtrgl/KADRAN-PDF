@@ -1,0 +1,21 @@
+# The PDF to Word helper's runtime packages: pdf2docx and its whole dependency
+# closure (pip freeze of a clean venv), pinned with the sha256 of the Windows
+# x64 / CPython 3.13 wheels. Installed by scripts/build-converter.mjs with
+#   pip install --require-hashes --only-binary=:all: --no-deps
+# Licences (from each wheel's METADATA and licence files) are copied into the
+# build by collect_licenses.py.
+#
+# PyMuPDF stays on 1.28.2, the last 1.x: pdf2docx does `import fitz`, which
+# 1.28.2 and 2.2 both still carry, but 2.x also pulls in onnxruntime,
+# networkx, protobuf and more, plus 49 MB of layout models, none of which
+# pdf2docx uses.
+fire==0.7.1 --hash=sha256:e43fd8a5033a9001e7e2973bab96070694b9f12f2e0ecf96d4683971b5ab1882
+fonttools==4.69.1 --hash=sha256:a1dedfe496cf57d0ff5f3874aaa87f618a61062e39d9cb6a8b809b87a8fe2ee9
+lxml==6.1.3 --hash=sha256:e477aca0bc0d19f3b4ae9e4f2a1cfd687c31bf772d78734910658186b40b2477
+numpy==2.5.5 --hash=sha256:e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68
+opencv-python-headless==5.1.0.95 --hash=sha256:2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa
+pdf2docx==0.5.13 --hash=sha256:a293e9e78d89b12a4a43fcefba1346de220681c3daf20b8a7d3e1fce77f0fe97
+pymupdf==1.28.2 --hash=sha256:ebd244918798502d7b4504c90410d1711a4d7675a32584ca30f1bab419ecbffe
+python-docx==1.2.0 --hash=sha256:3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7
+termcolor==3.3.0 --hash=sha256:cf642efadaf0a8ebbbf4bc7a31cec2f9b5f21a9f726f4ccbb08192c9c26f43a5
+typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

@@ -1,0 +1,117 @@
+/*
+ * Colours, spacing and type for both themes. Calm and few: neutral greys and
+ * one accent. The dark theme is dark grey, never pure black.
+ * data-theme is set on <html> by the app (renderer/theme.ts); until then the
+ * system colour scheme decides.
+ */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f3f3;
+  --surface: #fafafa;
+  --surface-2: #ebebeb;
+  --border: #dadada;
+  --text: #1f1f1f;
+  --text-muted: #5c5c5c;
+  --accent: #33679c;
+  --accent-text: #ffffff;
+  --focus: #33679c;
+  /* The area around the pages. */
+  --doc-bg: #e9e9eb;
+  --page-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  --popup-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  /* Behind the active tool of the tools panel. */
+  --tool-active-bg: #dde7f1;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1f1f1f;
+  --surface: #262626;
+  --surface-2: #333333;
+  --border: #3b3b3b;
+  --text: #e3e3e3;
+  --text-muted: #a0a0a0;
+  --accent: #7aa5d2;
+  --accent-text: #14191f;
+  --focus: #7aa5d2;
+  --doc-bg: #2a2a2a;
+  --page-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --popup-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --tool-active-bg: #2d3b4a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #1f1f1f;
+    --surface: #262626;
+    --surface-2: #333333;
+    --border: #3b3b3b;
+    --text: #e3e3e3;
+    --text-muted: #a0a0a0;
+    --accent: #7aa5d2;
+    --accent-text: #14191f;
+    --focus: #7aa5d2;
+    --doc-bg: #2a2a2a;
+    --page-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --popup-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    --tool-active-bg: #2d3b4a;
+  }
+}
+
+:root {
+  --radius: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --font: 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  /* Paper: pages are white in both themes, as they are printed. */
+  --page-bg: #ffffff;
+  /*
+   * On the paper, so the same in both themes: the ink of a focused form
+   * field, and the light tint of a field under the pointer.
+   */
+  --page-ink: #1f1f1f;
+  --field-hover: rgba(51, 103, 156, 0.14);
+  /* Around a presented page, in both themes: dark, never black. */
+  --presentation-bg: #1a1a1a;
+  --font-size: 14px;
+  --font-size-small: 12px;
+  --duration: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}
+
+/*
+ * Windows high contrast (forced colours). Chromium keeps a colour given as a
+ * system colour there and replaces every other one, so the tokens name the
+ * system colours: the focus ring, the accent and the active tool in
+ * Highlight (its text in HighlightText), borders and text in CanvasText.
+ * The page canvases keep their own colours (app.css).
+ */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme],
+  :root:not([data-theme]) {
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --border: CanvasText;
+    --text: CanvasText;
+    --text-muted: CanvasText;
+    --accent: Highlight;
+    --accent-text: HighlightText;
+    --focus: Highlight;
+    --doc-bg: Canvas;
+    --tool-active-bg: Highlight;
+  }
+}

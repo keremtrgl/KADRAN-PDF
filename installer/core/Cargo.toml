@@ -1,0 +1,45 @@
+[package]
+name = "kadran-install-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "kadran_install_core"
+
+[features]
+test-support = ["dep:tempfile"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10.9"
+sevenz-rust2 = { version = "0.27", default-features = false, features = ["compress"] }
+tempfile = { version = "3.27", optional = true }
+winreg = "0.55"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+# Turns on test-support for this crate's own tests too.
+kadran-install-core = { path = ".", features = ["test-support"] }
+tempfile = "3.27"

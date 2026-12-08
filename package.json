@@ -1,0 +1,147 @@
+{
+  "name": "pdf-viewer",
+  "version": "1.0.0",
+  "description": "Free, open-source PDF viewer for Windows",
+  "author": "Kadran",
+  "main": "./out/main/index.js",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "node scripts/clean-tsbuildinfo.mjs && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.installer.json",
+    "build:dir": "electron-vite build && electron-builder --dir",
+    "build:appx": "electron-vite build && node scripts/build-appx.mjs",
+    "build:converter": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-converter.mjs",
+    "installer:ui": "vite build -c installer/vite.config.ts",
+    "build:installer": "node scripts/pack-installer.mjs"
+  },
+  "dependencies": {
+    "i18next": "^27.1.1",
+    "lucide-react": "^1.72.0",
+    "mupdf": "^1.28.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@tauri-apps/api": "~2.12",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.3.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  },
+  "build": {
+    "appId": "com.kadran.pdf",
+    "productName": "Kadran PDF",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "build/converter-dist/converter",
+        "to": "converter",
+        "filter": [
+          "**/*",
+          "!_internal/docx/templates/default-docx-template{,/**/*}"
+        ]
+      },
+      {
+        "from": "resources/office",
+        "to": "office"
+      },
+      {
+        "from": "resources/print",
+        "to": "print"
+      },
+      {
+        "from": "resources/speech",
+        "to": "speech"
+      },
+      {
+        "from": "resources/icons/kadran-pdf.ico",
+        "to": "icons/kadran-pdf.ico"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "PDF",
+        "description": "PDF document"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "pdf-viewer",
+      "icon": "resources/icons/kadran-pdf.ico",
+      "signExecutable": false
+    },
+    "appx": {
+      "identityName": "KeremT.KadranPDF",
+      "publisher": "CN=4C825028-A421-4A1F-91A9-E3A181407B8B",
+      "publisherDisplayName": "KeremT",
+      "applicationId": "KadranPDF",
+      "displayName": "Kadran PDF",
+      "backgroundColor": "transparent",
+      "languages": [
+        "tr-TR",
+        "en-US",
+        "de-DE",
+        "it-IT",
+        "fr-FR",
+        "es-ES",
+        "pt-BR",
+        "ru-RU",
+        "uk-UA",
+        "zh-CN",
+        "ja-JP",
+        "ko-KR",
+        "pl-PL",
+        "cs-CZ",
+        "ro-RO",
+        "nl-NL",
+        "sv-SE",
+        "el-GR",
+        "az-Latn-AZ",
+        "id-ID",
+        "vi-VN"
+      ],
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0",
+      "capabilities": [
+        "runFullTrust"
+      ],
+      "addAutoLaunchExtension": false,
+      "showNameOnTiles": false
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keremtrgl/KADRAN-PDF.git"
+  }
+}

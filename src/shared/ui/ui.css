@@ -1,0 +1,309 @@
+/* Styles of the shared UI parts (IconButton, Tooltip, Dialog). Colours come from tokens.css. */
+
+.ui-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: default;
+  transition: background-color var(--duration);
+}
+
+.ui-icon-button:hover:not(:disabled),
+.ui-icon-button[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+
+.ui-icon-button:active:not(:disabled) {
+  background: var(--border);
+}
+
+.ui-icon-button:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.ui-icon-button:focus-visible,
+.ui-dialog :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ui-tooltip-anchor {
+  display: inline-flex;
+}
+
+.ui-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font: var(--font-size-small) / 1.4 var(--font);
+  /* One line, unless it is longer than max-width (a reason a tool is off). */
+  width: max-content;
+  pointer-events: none;
+  animation: ui-fade-in var(--duration) ease-out;
+}
+
+.ui-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.32);
+  animation: ui-fade-in var(--duration) ease-out;
+}
+
+.ui-dialog:focus {
+  /* It has the focus only while none of its controls can (useFocusKept). */
+  outline: none;
+}
+
+.ui-dialog {
+  min-width: 320px;
+  max-width: min(520px, calc(100vw - 2 * var(--space-5)));
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font: var(--font-size) / 1.45 var(--font);
+}
+
+.ui-dialog-title {
+  margin: 0 0 var(--space-4);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* TabbedDialog: the tabs on the left, the chosen page on the right, an × in the corner. */
+
+.ui-dialog:has(> .ui-tabbed) {
+  position: relative;
+  width: min(760px, calc(100vw - 2 * var(--space-5)));
+  max-width: none;
+}
+
+.ui-tabbed {
+  display: flex;
+  gap: var(--space-5);
+  /* The same size on every tab, so the dialog does not jump. */
+  height: min(440px, calc(100vh - 160px));
+}
+
+.ui-tabbed-list {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 2px;
+  width: 170px;
+  overflow-y: auto;
+}
+
+.ui-tabbed-tab {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  transition: background-color var(--duration);
+}
+
+.ui-tabbed-tab:hover {
+  background: var(--surface-2);
+}
+
+.ui-tabbed-tab[aria-selected='true'] {
+  background: var(--tool-active-bg);
+  font-weight: 600;
+}
+
+.ui-tabbed-panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.ui-tabbed-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+/* SettingRow: the name and its note on the left, the control on the right. */
+
+.ui-setting-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-setting-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  /* On the line of the control's first row (controls are 32px high). */
+  padding-top: 6px;
+}
+
+.ui-setting-hint {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.ui-setting-control {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  max-width: 50%;
+}
+
+/* AboutPanel: the name and version, the source code, the licences. */
+
+.ui-about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* Room for the × of the dialog's corner. */
+  padding-right: var(--space-5);
+}
+
+.ui-about-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ui-about-version {
+  margin: calc(-1 * var(--space-3)) 0 0;
+  color: var(--text-muted);
+}
+
+.ui-about-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-about-heading {
+  margin: 0;
+  font-size: var(--font-size);
+  font-weight: 600;
+}
+
+/* Addresses are text to read or copy, never links. */
+.ui-about-address {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.ui-about-text {
+  max-height: 180px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: Consolas, monospace;
+  font-size: var(--font-size-small);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.ui-about-components {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-about-component {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-about-component-name {
+  font-weight: 600;
+}
+
+.ui-about-component-version,
+.ui-about-facts dt,
+.ui-about-missing {
+  color: var(--text-muted);
+}
+
+.ui-about-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.ui-about-facts dd {
+  margin: 0;
+}
+
+.ui-about-missing {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.ui-about-details summary {
+  font-size: var(--font-size-small);
+  cursor: default;
+}
+
+.ui-about-details[open] summary {
+  margin-bottom: var(--space-1);
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Windows high contrast: the chosen tab and a pressed button (the active
+ * tool) in Highlight, also under the pointer (tokens.css names the system
+ * colours).
+ */
+@media (forced-colors: active) {
+  .ui-tabbed-tab[aria-selected='true'],
+  .ui-icon-button[aria-pressed='true'],
+  .ui-icon-button[aria-pressed='true']:hover:not(:disabled),
+  .ui-icon-button[aria-pressed='true']:active:not(:disabled) {
+    background: var(--tool-active-bg);
+    color: var(--accent-text);
+  }
+}

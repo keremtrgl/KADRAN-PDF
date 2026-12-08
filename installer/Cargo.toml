@@ -1,0 +1,28 @@
+[workspace]
+members = ["core", "pack", "fake-app", "src-tauri"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
+
+# The tests pack and unpack installers of many megabytes (the debug stub):
+# the compressor, its checksum and the hash run optimised in test builds too.
+[profile.dev.package.lzma-rust2]
+opt-level = 3
+
+[profile.dev.package.sevenz-rust2]
+opt-level = 3
+
+[profile.dev.package.crc32fast]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3

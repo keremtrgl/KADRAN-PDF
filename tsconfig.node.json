@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "composite": true
+  },
+  "include": ["electron.vite.config.ts", "installer/vite.config.ts", "vitest.config.ts", "playwright.config.ts", "src/main/**/*", "src/preload/**/*", "src/shared/**/*", "src/renderer/engine/**/*", "src/renderer/search/**/*", "src/renderer/state/tabs.ts", "src/renderer/state/split.ts", "src/renderer/state/settings.ts", "src/renderer/shortcuts.ts", "src/renderer/commands.ts", "src/renderer/viewer/layout.ts", "src/renderer/viewer/readingModes.ts", "src/renderer/viewer/textGeometry.ts", "src/renderer/speech/text.ts", "src/renderer/speech/voices.ts", "src/renderer/annot/geometry.ts", "src/renderer/annot/caps.ts", "src/renderer/annot/toolState.ts", "src/renderer/annot/preview.ts", "src/renderer/annot/markup.ts", "src/renderer/annot/ink.ts", "src/renderer/annot/shapes.ts", "src/renderer/annot/imageTools.ts", "src/renderer/annot/exportNotes.ts", "src/renderer/convert/pagesChoice.ts", "src/renderer/convert/textFile.ts", "src/renderer/printDialog/printForm.ts", "src/renderer/forms/fieldNav.ts", "src/renderer/pages/selection.ts", "src/renderer/pages/ranges.ts", "src/renderer/help/toc.ts", "tests/**/*"],
+  "exclude": [
+    "src/renderer/engine/pdf.worker.ts",
+    "src/renderer/engine/client.ts",
+    "tests/unit/client.test.ts",
+    "tests/unit/renderCache.test.ts",
+    "tests/unit/renderQueue.test.ts",
+    "tests/unit/copyAll.test.ts",
+    "tests/unit/docLoader.test.ts",
+    "tests/unit/appTabs.test.ts",
+    "tests/unit/printing.test.ts",
+    "tests/unit/theme.test.ts",
+    "tests/unit/drop.test.ts",
+    "tests/unit/docModel.test.ts",
+    "tests/unit/saveFlow.test.ts",
+    "tests/unit/convertRun.test.ts",
+    "tests/unit/closeFlow.test.ts",
+    "tests/unit/bookmarkStore.test.ts",
+    "tests/unit/recoveryWriter.test.ts",
+    "tests/unit/recoveryRestore.test.ts",
+    "tests/unit/speechReader.test.ts",
+    "tests/unit/errorLog.test.ts",
+    "tests/unit/**/*.test.tsx",
+    "tests/unit/installer/**/*",
+    "src/shared/ui/**/*"
+  ]
+}

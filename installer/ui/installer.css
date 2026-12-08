@@ -1,0 +1,279 @@
+/*
+ * The setup window's layout (760×540, not resizable): the steps at the
+ * side, the screen, the buttons at the bottom. Colours, spacing and type
+ * come from tokens.css; the theme follows the system and "reduce motion"
+ * sets --duration to 0 there.
+ */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font-size) / 1.45 var(--font);
+  user-select: none;
+  cursor: default;
+}
+
+.setup {
+  display: flex;
+  height: 100%;
+}
+
+.setup-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 190px;
+  padding: var(--space-5) var(--space-4);
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.setup-product-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.setup-product-version {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-steps li {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+.setup-steps li[aria-current='step'] {
+  background: var(--tool-active-bg);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.setup-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+}
+
+.setup-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  overflow-y: auto;
+}
+
+.setup-heading {
+  margin: 0 0 var(--space-2);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.setup-heading:focus {
+  outline: none;
+}
+
+.setup-text {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.setup-hint,
+.setup-space,
+.setup-percent {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.setup-problem {
+  margin: 0;
+  font-weight: 600;
+}
+
+.setup-failure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.setup-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.setup-spacer {
+  flex: 1;
+}
+
+.setup-button {
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  transition: background-color var(--duration);
+}
+
+.setup-button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.setup-button-primary {
+  min-width: 96px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.setup-button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.setup-button:disabled {
+  opacity: 0.6;
+}
+
+.setup-button:focus-visible,
+.setup-choice input:focus-visible,
+.ui-setting-control input:focus-visible,
+.setup-licence-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.setup-languages,
+.setup-scopes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 21 languages: three columns, so the list fits the window without scrolling. */
+.setup-languages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--space-2);
+}
+
+.setup-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.setup-choice input,
+.ui-setting-control input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.ui-setting-control input[type='checkbox'] {
+  /* On the line of the row's name (SettingRow aligns to 32px controls). */
+  margin-top: 8px;
+}
+
+.setup-admin-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* Under the "everyone" choice's text. */
+  padding-left: 21px;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.setup-phase {
+  margin: var(--space-4) 0 0;
+  min-height: 1.45em;
+}
+
+.setup-progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+
+.setup-default {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.setup-leftovers {
+  margin-top: var(--space-3);
+}
+
+.setup-leftovers p {
+  margin: 0 0 var(--space-1);
+}
+
+.setup-leftovers ul {
+  max-height: 120px;
+  margin: 0;
+  padding-left: var(--space-5);
+  overflow-y: auto;
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* The licence's two buttons: the full text, the third-party notices. */
+.setup-licence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The full licence (and the notices) in its dialog. */
+.setup-licence-text {
+  max-height: 300px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: Consolas, monospace;
+  font-size: var(--font-size-small);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.setup-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}

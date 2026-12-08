@@ -1,0 +1,25 @@
+# Text is stored with LF line endings, whatever the editor or core.autocrlf
+# wrote. Source files are text by name, so a stray CR cannot make git take
+# one for binary (and turn its diff into a rewrite).
+* text=auto
+*.ts text
+*.tsx text
+*.mts text
+*.mjs text
+*.json text
+*.css text
+*.html text
+*.md text
+*.ps1 text
+*.py text
+# cargo tauri build rewrites src-tauri/Cargo.toml with LF line endings; keep
+# every manifest LF in the working tree too, so that rewrite is no change.
+Cargo.toml text eol=lf
+
+*.pdf binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.docx binary
+*.doc binary
+*.odt binary

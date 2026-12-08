@@ -1,0 +1,2542 @@
+/* The app shell: tab bar, toolbar and the document area. Colours come from shared/ui/tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font-size) / 1.4 var(--font);
+  overflow: hidden;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reading modes (viewer/readingModes.ts): only the canvases of the pages and the
+   thumbnails are filtered, never the layers over them or the print preview.
+   The page's own background is set inline in PageView. */
+.page-canvas,
+.thumbnail-canvas {
+  filter: var(--reading-filter, none);
+}
+
+/* The bars are controls, not content: Ctrl+A in the document must not pick them up. */
+.tabbar,
+.toolbar {
+  flex: none;
+  user-select: none;
+}
+
+.tabbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 36px;
+  padding: 0 var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  flex: 0 1 220px;
+  min-width: 96px;
+  height: 30px;
+  padding-left: var(--space-3);
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--text-muted);
+  transition: background-color var(--duration);
+}
+
+.tab:hover {
+  background: var(--surface-2);
+}
+
+.tab-active,
+.tab-active:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* The tab shown side by side with the active one. */
+.tab:has(> .ui-tooltip-anchor > .tab-name[data-beside]) {
+  box-shadow: inset 0 -2px 0 var(--border);
+  color: var(--text);
+}
+
+.tab > .ui-tooltip-anchor {
+  flex: 1;
+  min-width: 0;
+}
+
+.tab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+  cursor: default;
+}
+
+.tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+}
+
+.tab-close:hover {
+  background: var(--surface-2);
+}
+
+.tab-name:focus-visible,
+.tab-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.toolbar-side,
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toolbar-end {
+  justify-content: flex-end;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-2);
+  background: var(--border);
+}
+
+.toolbar-page {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-1);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.toolbar-page-input {
+  min-width: 3ch;
+  height: 26px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
+
+.toolbar-page-input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.toolbar-zoom {
+  min-width: 72px;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar-zoom-value {
+  flex: 1;
+  text-align: right;
+}
+
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--popup-shadow);
+  animation: ui-fade-in var(--duration) ease-out;
+}
+
+.toolbar-end .menu-list {
+  left: auto;
+  right: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menu-item:hover,
+.menu-item:focus {
+  outline: none;
+  background: var(--surface-2);
+}
+
+.menu-check {
+  display: inline-flex;
+  width: 16px;
+  color: var(--accent);
+}
+
+.menu-shortcut {
+  margin-left: auto;
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+}
+
+.menu-separator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--border);
+}
+
+.app-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.app-content:focus {
+  outline: none;
+}
+
+.app-document {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--doc-bg);
+}
+
+.app-presenting .app-document {
+  background: var(--presentation-bg);
+}
+
+/* Two documents side by side (state/split.ts): two equal panes, each
+   scrolling on its own; a line on top marks the active one. */
+.split {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.split-pane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.split-pane + .split-pane {
+  border-left: 1px solid var(--border);
+}
+
+.split-pane[data-active]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* The pointer rested a while in presentation mode. */
+[data-pointer-idle],
+[data-pointer-idle] * {
+  cursor: none !important;
+}
+
+/* Sidebar: thumbnails and contents. */
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 220px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  user-select: none;
+}
+
+.sidebar-tabs {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+.sidebar-tab {
+  flex: 1;
+  height: 28px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  transition: color var(--duration), border-color var(--duration);
+}
+
+.sidebar-tab:hover {
+  color: var(--text);
+}
+
+.sidebar-tab-active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.sidebar-panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The page organizer: its tools on top, the thumbnails below. */
+.page-organizer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-toolbar:focus {
+  outline: none;
+}
+
+.thumbnails {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.thumbnails:focus {
+  outline: none;
+}
+
+/*
+ * The list holds the focus itself when the thumbnail that had it is gone:
+ * scrolled out of the list (until an arrow key brings one back), or deleted
+ * (until the page now in its place gets it).
+ */
+.thumbnails:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Where dragged pages would go: between two thumbnails. */
+.thumbnail-drop-line {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  height: 2px;
+  margin-top: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.menu-list.page-menu {
+  position: fixed;
+}
+
+.page-menu .ui-tooltip-anchor > .menu-item {
+  flex: 1;
+}
+
+.page-menu-icon {
+  display: inline-flex;
+  width: 16px;
+}
+
+.menu-item[aria-disabled='true'] {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.thumbnail {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 136px;
+  margin-left: -68px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: var(--font-size-small) var(--font);
+}
+
+.thumbnail-canvas {
+  display: block;
+  background: var(--page-bg);
+  box-shadow: var(--page-shadow);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--duration);
+}
+
+.thumbnail:hover .thumbnail-canvas {
+  outline-color: var(--border);
+}
+
+.thumbnail-active .thumbnail-canvas,
+.thumbnail-active:hover .thumbnail-canvas {
+  outline-color: var(--accent);
+}
+
+.thumbnail-active {
+  color: var(--text);
+}
+
+.thumbnail-selected {
+  border-radius: var(--radius);
+  background: var(--tool-active-bg);
+  color: var(--text);
+}
+
+.thumbnail:focus-visible {
+  outline: none;
+}
+
+.thumbnail:focus-visible .thumbnail-canvas {
+  outline-color: var(--focus);
+}
+
+.thumbnail-label {
+  line-height: 20px;
+}
+
+.outline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-panel > .outline {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-2);
+  overflow: auto;
+}
+
+.outline-row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.outline-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+button.outline-toggle:hover {
+  background: var(--surface-2);
+}
+
+.outline-title {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.outline-title:hover {
+  background: var(--surface-2);
+}
+
+.outline-title-inert {
+  color: var(--text-muted);
+}
+
+.bookmarks {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  list-style: none;
+}
+
+.bookmarks-empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.bookmark-row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.bookmark-title {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-title:hover {
+  background: var(--surface-2);
+}
+
+.bookmark-title[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.bookmark-title[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+.bookmark-field {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  user-select: text;
+}
+
+.bookmark-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.bookmark-remove:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.bookmark-title:focus-visible,
+.bookmark-remove:focus-visible,
+.bookmark-field:focus-visible,
+.outline-toggle:focus-visible,
+.outline-title:focus-visible,
+.sidebar-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Search bar and the highlights of its matches. */
+
+.searchbar {
+  position: absolute;
+  top: var(--space-2);
+  right: calc(var(--space-2) + 16px);
+  /* In a narrow window the field gives way; the bar never covers the sidebar. */
+  max-width: calc(100% - 2 * var(--space-2) - 16px);
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--popup-shadow);
+  animation: ui-fade-in var(--duration) ease-out;
+}
+
+.searchbar-input {
+  width: 220px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.searchbar-input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.searchbar-status {
+  min-width: 64px;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.searchbar-toggle-on {
+  color: var(--accent);
+}
+
+.search-hit {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 1px;
+}
+
+.search-hit-active {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  outline: 1px solid var(--accent);
+}
+
+/* The sentence read aloud: a light box with a line under it, unlike a search match. */
+.speech-hit {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 1px;
+}
+
+/* The read aloud bar, in the middle under the document. */
+/* Its height and offset are READING_BAR_CLEARANCE's (viewer/layout.ts). */
+.speech-bar {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  height: 42px;
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  transform: translateX(-50%);
+  font-size: var(--font-size);
+  animation: ui-fade-in var(--duration) ease-out;
+}
+
+/* A passing notice shows above the reading bar, not over its buttons. */
+.app[data-speech-bar] .notice {
+  bottom: calc(var(--space-3) + 42px + var(--space-2));
+}
+
+.speech-bar-page {
+  min-width: 7ch;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.speech-bar-voice {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.speech-bar-rate {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2px var(--space-1);
+}
+
+/* Read by screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The annotation layer: the selected annotation's frame, handles and bar. */
+
+/* The pointer is over an annotation that a click selects (over the text too). */
+[data-annot-hover],
+[data-annot-hover] [data-text-layer],
+[data-annot-hover] [data-text-layer] * {
+  cursor: pointer !important;
+}
+
+.annot-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.annot-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--accent);
+  border-radius: 2px;
+}
+
+.annot-frame-movable {
+  touch-action: none;
+  cursor: move;
+}
+
+.annot-handle {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* The pen and the eraser take the pointer over the whole page, links included. */
+.capture-surface {
+  z-index: 1;
+  pointer-events: auto;
+  user-select: none;
+}
+
+/* A stroke the eraser is about to remove. */
+.annot-erase-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.annot-bar {
+  position: absolute;
+  /* Above the pages that follow, when it reaches past this one. */
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font: var(--font-size-small) var(--font);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.annot-bar-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.annot-swatches {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+
+.annot-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.annot-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.annot-swatch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.annot-swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* The comment box beside a selected annotation. */
+.note-popover {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font: var(--font-size-small) var(--font);
+  pointer-events: auto;
+}
+
+.note-popover-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.note-popover-author {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-popover-date {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.note-popover-text {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font-size) var(--font);
+}
+
+.note-popover-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+/* A text box being typed, and typed text waiting for the page to show it. */
+.freetext-frame {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.freetext-editor,
+.freetext-held {
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.15;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.freetext-editor {
+  resize: none;
+  border: 1px dashed var(--accent);
+  border-radius: 0;
+  outline: none;
+  pointer-events: auto;
+}
+
+.freetext-held {
+  border: 1px solid transparent;
+  background: var(--page-bg);
+}
+
+/* Text buttons, as in dialogs and the error banner. */
+
+.button {
+  height: 32px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  transition: background-color var(--duration);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Welcome: no document open. */
+
+.welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 12vh var(--space-5) var(--space-5);
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.welcome-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.welcome-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: 600 15px var(--font);
+  transition: background-color var(--duration);
+}
+
+.welcome-open:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.welcome-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.welcome-hint {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* The conversions that need no document. */
+.welcome-convert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.welcome-convert-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.welcome-recent {
+  width: min(560px, 100%);
+}
+
+.welcome-recent-title {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.welcome-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius);
+  transition: background-color var(--duration);
+}
+
+.welcome-item:hover {
+  background: var(--surface-2);
+}
+
+.welcome-file {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.welcome-file:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.welcome-file-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.welcome-file-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.welcome-file-name,
+.welcome-file-folder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome-file-folder,
+.welcome-file-date {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.welcome-file-date {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A tab whose file could not be opened. */
+
+.error-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.error-banner-icon {
+  color: var(--text-muted);
+}
+
+.error-banner-text {
+  max-width: 420px;
+  margin: 0;
+}
+
+/* Across the top once the PDF engine has stopped. */
+
+.engine-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--font-size-small);
+}
+
+.engine-banner-text {
+  flex: 1;
+}
+
+/* The quiet note over a repaired document, and the passing notice. */
+
+.note,
+.notice {
+  position: absolute;
+  z-index: 650;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font-size: var(--font-size-small);
+  animation: ui-fade-in var(--duration) ease-out;
+}
+
+.note {
+  bottom: var(--space-3);
+  left: var(--space-3);
+}
+
+.note-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.note-close {
+  min-width: 26px;
+  height: 26px;
+}
+
+.notice {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  z-index: 950;
+  transform: translateX(-50%);
+  font-size: var(--font-size);
+}
+
+/* The panel of a print job being prepared. */
+
+.print-progress {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 940;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 28px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+  font-size: var(--font-size);
+}
+
+.print-progress-text {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.print-progress-bar {
+  width: 120px;
+  height: 6px;
+  accent-color: var(--accent);
+}
+
+/* The settings dialog (shared/ui TabbedDialog and SettingRow lay it out). */
+
+.settings-tab {
+  display: flex;
+  flex-direction: column;
+  /* Room for the × of the dialog's corner. */
+  padding-right: var(--space-5);
+}
+
+.settings-tab .page-dialog-input {
+  min-width: 200px;
+}
+
+.settings-check {
+  width: 18px;
+  height: 18px;
+  margin: 7px 0;
+  accent-color: var(--accent);
+}
+
+.settings-reset {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+.settings-intro,
+.settings-question {
+  margin: 0 0 var(--space-2);
+}
+
+.settings-intro {
+  color: var(--text-muted);
+}
+
+.settings-signatures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+}
+
+/* A saved signature in the settings is shown, not used. */
+.settings-signature {
+  cursor: default;
+}
+
+.settings-signature:hover {
+  border-color: var(--border);
+}
+
+.settings-heading {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size);
+  font-weight: 600;
+}
+
+.settings-shortcuts:first-child .settings-heading {
+  margin-top: 0;
+}
+
+.settings-shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.settings-shortcuts-table th,
+.settings-shortcuts-table td {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.settings-shortcuts-table th {
+  padding-right: var(--space-4);
+  font-weight: normal;
+  text-align: left;
+}
+
+.settings-bindings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-bindings kbd {
+  font: inherit;
+  white-space: nowrap;
+}
+
+.settings-bindings kbd kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 2px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+.welcome-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* The print dialog: the preview on the left, the choices on the right. */
+
+.ui-dialog:has(> .print-dialog) {
+  max-width: min(900px, calc(100vw - 2 * var(--space-5)));
+}
+
+.print-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.print-dialog-body {
+  display: flex;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+
+.print-dialog-settings {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+  width: 380px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+
+.print-dialog-label {
+  /* On the line of its control's first row (controls are 32px high). */
+  line-height: 32px;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.print-dialog-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.print-dialog-preferences {
+  align-self: flex-start;
+}
+
+.print-dialog-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.print-dialog-inline > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.print-dialog-range {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.print-dialog-range > legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.print-dialog-system {
+  margin-right: auto;
+}
+
+.print-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  /* Shown first, though its controls come after the choices for Tab. */
+  order: -1;
+}
+
+.print-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--doc-bg);
+}
+
+.print-preview-sheet {
+  position: relative;
+  overflow: hidden;
+  background: var(--page-bg);
+  box-shadow: var(--page-shadow);
+}
+
+.print-preview-grey {
+  filter: grayscale(1);
+}
+
+.print-preview-page {
+  position: absolute;
+  display: block;
+}
+
+.print-preview-margins {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--text-muted);
+  pointer-events: none;
+}
+
+.print-preview-empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.print-preview-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.print-preview-count {
+  min-width: 9em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Password dialog. */
+
+.password-prompt {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.password-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.password-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.password-input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.password-wrong {
+  min-height: 1.4em;
+  margin: var(--space-1) 0 0;
+  color: var(--text);
+  font-size: var(--font-size-small);
+}
+
+/* The page dialogs: merge, split, extract, compress, password, overlays. */
+
+.page-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 360px;
+}
+
+.page-dialog-text,
+.page-dialog-note,
+.page-dialog-problem {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-dialog-note {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.page-dialog-problem {
+  min-height: 1.4em;
+  font-size: var(--font-size-small);
+}
+
+.page-dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.page-dialog-field > label,
+.page-dialog-fieldset > legend {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.page-dialog-input {
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.page-dialog-input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.page-dialog-number {
+  width: 96px;
+}
+
+.page-dialog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.page-dialog-fieldset,
+.page-dialog-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.page-dialog-fieldset > legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+.page-dialog-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.page-dialog-check input {
+  accent-color: var(--accent);
+}
+
+.page-dialog-protect,
+.page-dialog-output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.page-dialog-swatches {
+  padding: 0;
+}
+
+.page-dialog-list {
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.page-dialog-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--border);
+}
+
+.page-dialog-list-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-dialog-list-problem {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.page-dialog-status {
+  flex: 1;
+  align-self: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.notice-action {
+  height: 26px;
+  padding: 0 var(--space-3);
+}
+
+/* How far a conversion is, with its Stop button. */
+
+.convert-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.convert-progress-text {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.convert-progress-bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.convert-progress-done {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* How far it is is not known. */
+.convert-progress-moving {
+  width: 30%;
+  height: 100%;
+  background: var(--accent);
+  animation: convert-progress-moving 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes convert-progress-moving {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(233%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .convert-progress-moving {
+    width: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+/* The images a PDF is made of, and those that were not added. */
+
+.convert-preview {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: var(--space-2);
+}
+
+.convert-preview > img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.convert-images {
+  max-height: 30vh;
+}
+
+.convert-refused {
+  max-height: 12vh;
+  overflow-y: auto;
+}
+
+/* Save problem dialog. */
+
+.save-problem-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Unsaved changes dialog. */
+
+.unsaved-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.unsaved-list {
+  max-height: 40vh;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Unsaved edits found at start (RecoveryDialog). */
+
+.recovery-text {
+  margin: 0;
+}
+
+.recovery-list {
+  max-height: 50vh;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.recovery-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.recovery-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recovery-name {
+  font-weight: 600;
+}
+
+.recovery-detail,
+.recovery-reason {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.recovery-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+/* The page failed to draw (AppErrorBoundary). */
+
+.app-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 480px;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-4);
+  color: var(--text);
+}
+
+.app-error-title {
+  margin: 0;
+  font-size: var(--font-size);
+}
+
+.app-error-text {
+  margin: 0;
+}
+
+/* The tools panel: a narrow strip to the right of the document. */
+
+.tools {
+  /* Keeps the boxes to the left of the strip off the viewer's scrollbar (17 px in Chromium on Windows). */
+  --tools-popup-gap: calc(17px + var(--space-1));
+  position: relative;
+  flex: none;
+  display: flex;
+  width: 48px;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  user-select: none;
+}
+
+.tools-strip {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) 0;
+  overflow-y: auto;
+}
+
+.tools-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: var(--space-1);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border);
+}
+
+.tools-button[aria-pressed='true'] {
+  background: var(--tool-active-bg);
+  color: var(--accent);
+}
+
+/* The active tool's options and the note why the tools are off: small boxes to the left of the strip. */
+.tools-options,
+.tools-note {
+  z-index: 3;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--popup-shadow);
+}
+
+/* The export menu: like the options box, fixed to the window left of the strip. */
+.menu-list.tools-export-menu {
+  position: fixed;
+  left: auto;
+  margin-right: var(--tools-popup-gap);
+}
+
+.tools-options {
+  /* top and right come from the panel, which measures its tool's button. */
+  position: fixed;
+  margin-right: var(--tools-popup-gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tools-note {
+  position: absolute;
+  top: var(--space-1);
+  right: calc(100% + var(--tools-popup-gap));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.tools-swatches {
+  padding: 0;
+}
+
+.tools-choices {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.tools-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.tools-choice:hover {
+  background: var(--surface-2);
+}
+
+.tools-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--tool-active-bg);
+}
+
+.tools-choice:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.tools-width-sample {
+  width: 16px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* Form fields: see-through over the page's own look until focused. */
+
+.form-layer {
+  pointer-events: none;
+}
+
+.form-field {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 1px;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.15;
+  resize: none;
+  overflow: hidden;
+  pointer-events: auto;
+  caret-color: var(--page-ink);
+}
+
+.form-layer-inert .form-field {
+  pointer-events: none;
+}
+
+.form-field:not(:disabled):hover {
+  background: var(--field-hover);
+}
+
+.form-field:disabled {
+  cursor: default;
+}
+
+.form-toggle:not(:disabled) {
+  cursor: pointer;
+}
+
+.form-field:focus-visible,
+.form-field:focus {
+  outline: 1px solid var(--focus);
+}
+
+/* A focused text or choice field (and one whose value is on its way) shows on the paper's colours. */
+.form-field-shown,
+.form-field:not(.form-toggle):focus {
+  background: var(--page-bg);
+  color: var(--page-ink);
+}
+
+.form-choice option {
+  background: var(--page-bg);
+  color: var(--page-ink);
+}
+
+.form-choice:not(:focus) option,
+.form-choice:not(:focus) option:checked {
+  background: transparent;
+  color: transparent;
+}
+
+/* ---- Signatures and image stamps. */
+
+/* The image waiting to be placed, following the pointer over the page. */
+.stamp-preview {
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The drawing area is 600 px wide: the dialog makes room for it. */
+.ui-dialog:has(.signature-dialog) {
+  max-width: min(680px, calc(100vw - 2 * var(--space-5)));
+}
+
+.signature-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.signature-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size);
+  font-weight: 600;
+}
+
+.signature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 150px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.signature-item {
+  position: relative;
+}
+
+/* On paper, like the page it goes on. */
+.signature-use {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 48px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--page-bg);
+  cursor: pointer;
+}
+
+.signature-use img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.signature-use:hover {
+  border-color: var(--accent);
+}
+
+.signature-delete {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.signature-delete:hover {
+  color: var(--text);
+}
+
+.signature-use:focus-visible,
+.signature-delete:focus-visible,
+.signature-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.signature-note,
+.signature-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.signature-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.signature-tab {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.signature-tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.signature-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.signature-canvas {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--page-bg);
+  cursor: crosshair;
+}
+
+.signature-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.signature-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signature-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.signature-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--page-bg);
+}
+
+.signature-preview img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.signature-problem {
+  margin: 0;
+  color: var(--text);
+}
+
+/* The help panel (help/HelpPanel.tsx): on the right, beside the document,
+   which goes on working; the page view is shared/ui/HelpView.tsx. */
+
+.help-host {
+  display: contents;
+}
+
+.help-host[hidden] {
+  display: none;
+}
+
+.help-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 45vw);
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.help-panel-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.help-panel-title {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--space-2);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.help-panel-search {
+  flex: none;
+  padding: var(--space-2);
+}
+
+.help-panel-input {
+  width: 100%;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.help-panel-input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.help-panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-3) var(--space-4);
+  overflow-y: auto;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.help-panel-body:focus {
+  outline: none;
+}
+
+.help-panel-message {
+  margin: var(--space-2) 0;
+  color: var(--text-muted);
+}
+
+/* The contents and the search hits: lists of pages to open. */
+.help-toc-title {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.help-toc-group:first-child .help-toc-title {
+  margin-top: var(--space-1);
+}
+
+.help-toc-list,
+.help-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-toc-item,
+.help-result {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.help-toc-item:hover,
+.help-result:hover {
+  background: var(--surface-2);
+}
+
+.help-toc-item:focus-visible,
+.help-result:focus-visible,
+.help-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.help-result {
+  gap: 2px;
+  margin-bottom: var(--space-1);
+}
+
+.help-result-title {
+  font-weight: 600;
+}
+
+.help-result-snippet {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* A page. */
+.help-view-title {
+  margin: var(--space-2) 0 var(--space-2);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.help-heading {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--font-size);
+  font-weight: 600;
+}
+
+.help-paragraph,
+.help-note {
+  margin: var(--space-2) 0;
+}
+
+.help-steps,
+.help-list {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-5);
+}
+
+.help-steps li,
+.help-list li {
+  margin: var(--space-1) 0;
+}
+
+.help-note {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.help-ui {
+  font-weight: 600;
+}
+
+.help-icon {
+  margin: 0 1px;
+  vertical-align: -3px;
+}
+
+.help-keys {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.help-link {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The generated shortcuts page: the table of the settings, without its dialog's margin. */
+.help-panel .settings-tab {
+  padding-right: 0;
+}
+
+/* The first-run tour. */
+
+.tour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(30rem, 100%);
+}
+
+.tour-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.tour-heading {
+  margin: 0;
+  font-size: 1.15em;
+}
+
+.tour-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tour-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tour-default {
+  align-self: flex-start;
+}
+
+.tour-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+/*
+ * Windows high contrast (forced colours). The tokens name system colours
+ * there (tokens.css); these rules bring back what only a tint or a shadow
+ * showed, which forced colours paint over or drop.
+ */
+@media (forced-colors: active) {
+  /*
+   * The pages and thumbnails are paper and keep their own colours, and so do
+   * the layers on a page: its invisible text and the values of its form
+   * fields (the canvas draws them) must stay invisible, and a search match
+   * or the sentence read aloud keeps its tint over the paper.
+   */
+  .page-canvas,
+  .thumbnail-canvas,
+  [data-text-layer],
+  [data-highlight-layer],
+  .form-layer {
+    forced-color-adjust: none;
+  }
+
+  /* The active tool and the other chosen things in Highlight, their text in HighlightText. */
+  .tools-button[aria-pressed='true'],
+  .tools-choice[aria-pressed='true'],
+  .thumbnail-selected,
+  .tab-active,
+  .tab-active:hover {
+    background: var(--tool-active-bg);
+    color: var(--accent-text);
+  }
+
+  /*
+   * A focus ring or the current page's frame drawn on a Highlight fill would
+   * not show: there it is in HighlightText.
+   */
+  .tab-active .tab-name:focus-visible,
+  .tab-active .tab-close:focus-visible,
+  .thumbnail-selected.thumbnail-active .thumbnail-canvas,
+  .thumbnail-selected:focus-visible .thumbnail-canvas {
+    outline-color: var(--accent-text);
+  }
+
+  /* The tab shown side by side, which only a shadow marked. */
+  .tab:has(> .ui-tooltip-anchor > .tab-name[data-beside]) {
+    outline: 2px dashed var(--border);
+    outline-offset: -2px;
+  }
+
+  /* A search match and the sentence read aloud get a frame as well. */
+  .search-hit,
+  .speech-hit {
+    outline: 1px solid var(--accent);
+  }
+
+  .search-hit-active {
+    outline-width: 2px;
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+out/
+dist/
+build/
+*.tsbuildinfo
+__pycache__/
+installer/dist-ui/
+installer/src-tauri/gen/
+installer/target/

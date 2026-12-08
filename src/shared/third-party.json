@@ -1,0 +1,473 @@
+[
+  {
+    "name": "mupdf",
+    "version": "1.28.6",
+    "license": "AGPL-3.0-or-later",
+    "url": "https://mupdf.com/",
+    "source": "https://github.com/ArtifexSoftware/mupdf/tree/1.28.6",
+    "part": "app",
+    "note": "MuPDF.js (WebAssembly build of MuPDF 1.28.6). Licence text: node_modules/mupdf/LICENSE. It statically links the libraries listed below as part 'app'. The source tag address was not checked online."
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "url": "https://react.dev/",
+    "part": "app"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "url": "https://react.dev/",
+    "part": "app"
+  },
+  {
+    "name": "i18next",
+    "version": "27.1.1",
+    "license": "MIT",
+    "url": "https://www.i18next.com/",
+    "part": "app"
+  },
+  {
+    "name": "react-i18next",
+    "version": "18.0.1",
+    "license": "MIT",
+    "url": "https://github.com/i18next/react-i18next",
+    "part": "app"
+  },
+  {
+    "name": "zustand",
+    "version": "5.1.0",
+    "license": "MIT",
+    "url": "https://github.com/pmndrs/zustand",
+    "part": "app"
+  },
+  {
+    "name": "lucide-react",
+    "version": "1.72.0",
+    "license": "ISC",
+    "url": "https://lucide.dev/",
+    "part": "app"
+  },
+  {
+    "name": "electron",
+    "version": "45.3.1",
+    "license": "MIT",
+    "url": "https://github.com/electron/electron",
+    "part": "app",
+    "note": "Electron's own licence is shipped as LICENSE.electron.txt. The licences of Chromium and the libraries it bundles (including ffmpeg.dll) are in LICENSES.chromium.html, which electron-builder puts next to the program."
+  },
+  {
+    "name": "FreeType",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "FTL OR GPL-2.0-or-later",
+    "url": "https://freetype.org/",
+    "part": "app",
+    "note": "Statically linked into MuPDF.js; used under the FTL. Credit line: \"Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.\" The FTL text is not shipped yet and must be fetched from upstream; check the exact credit wording there."
+  },
+  {
+    "name": "HarfBuzz",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "MIT-Modern-Variant",
+    "url": "https://github.com/harfbuzz/harfbuzz",
+    "part": "app",
+    "note": "Statically linked into MuPDF.js. Licence text not shipped yet: fetch COPYING from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "libjpeg (IJG)",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "IJG",
+    "url": "https://www.ijg.org/",
+    "part": "app",
+    "note": "Statically linked into MuPDF.js (the binary names Thomas G. Lane and Guido Vollbeding). Required notice: \"This software is based in part on the work of the Independent JPEG Group.\" Licence text not shipped yet: fetch the README licence section from upstream."
+  },
+  {
+    "name": "OpenJPEG",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "BSD-2-Clause",
+    "url": "https://github.com/uclouvain/openjpeg",
+    "part": "app",
+    "note": "Statically linked into MuPDF.js. Licence text not shipped yet: fetch LICENSE from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "lcms2 (Artifex fork)",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "MIT",
+    "url": "https://github.com/ArtifexSoftware/thirdparty-lcms2",
+    "part": "app",
+    "note": "Little CMS, Artifex's thread-safe fork (lcms2mt), statically linked into MuPDF.js. Licence text not shipped yet: fetch COPYING from upstream."
+  },
+  {
+    "name": "jbig2dec",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "AGPL-3.0-or-later",
+    "url": "https://jbig2dec.com/",
+    "part": "app",
+    "note": "Statically linked into MuPDF.js; its source is part of the MuPDF source tag. Confirm the licence against upstream COPYING."
+  },
+  {
+    "name": "zlib",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "Zlib",
+    "url": "https://zlib.net/",
+    "part": "app",
+    "note": "Statically linked into MuPDF.js. Licence text not shipped yet: fetch it from https://zlib.net/zlib_license.html."
+  },
+  {
+    "name": "Gumbo",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "Apache-2.0",
+    "url": "https://github.com/ArtifexSoftware/thirdparty-gumbo-parser",
+    "part": "app",
+    "note": "HTML5 parser, statically linked into MuPDF.js. Licence text not shipped yet: fetch COPYING from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "Brotli",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "MIT",
+    "url": "https://github.com/google/brotli",
+    "part": "app",
+    "note": "Probably not linked: the WASM has only the BrotliDecode filter name and the message \"brotli compression not enabled\", and no Brotli code was found. Listed to be safe until the WASM build configuration is checked. Licence text not shipped yet: fetch LICENSE from upstream."
+  },
+  {
+    "name": "URW base 35 fonts",
+    "version": "as bundled in mupdf 1.28.6",
+    "license": "AGPL-3.0-only WITH AdditionRef-URW-font-exception",
+    "url": "https://github.com/ArtifexSoftware/urw-base35-fonts",
+    "part": "app",
+    "note": "URW++ base 35 PostScript font clones embedded in MuPDF.js: Nimbus Sans, Nimbus Roman, Nimbus Mono PS, Standard Symbols PS and Dingbats (each font carries \"Copyright (URW)++ ... Design & Development\"). MuPDF distributes them from ArtifexSoftware/urw-base35-fonts under the AGPL with a font exception for documents that embed them. Licence text not shipped yet: fetch it from upstream and confirm the licence and the exception id."
+  },
+  {
+    "name": "Python",
+    "version": "3.13.3",
+    "license": "PSF-2.0",
+    "url": "https://www.python.org/",
+    "part": "converter",
+    "note": "The Python runtime inside converter.exe. converter/licenses/python/LICENSE.txt holds the PSF licence (with the BeOpen, CNRI and CWI terms and the documentation's 0BSD), the Microsoft Distributable Code conditions (for VCRUNTIME140*.dll, MSVCP140.dll, ucrtbase.dll and the api-ms-win-*.dll files), bzip2 1.0.8, libffi, an Apache-2.0 text (OpenSSL's licence) and Tcl/Tk (not shipped: the build excludes tkinter). It does not cover zlib, expat, liblzma or mpdecimal, which are listed separately."
+  },
+  {
+    "name": "OpenSSL",
+    "version": "3.0.16",
+    "license": "Apache-2.0",
+    "url": "https://www.openssl.org/",
+    "part": "converter",
+    "note": "libcrypto-3.dll and libssl-3.dll from the Python runtime. The Apache-2.0 text is in converter/licenses/python/LICENSE.txt, though that file does not name OpenSSL."
+  },
+  {
+    "name": "bzip2",
+    "version": "1.0.8",
+    "license": "bzip2-1.0.6",
+    "url": "https://sourceware.org/bzip2/",
+    "part": "converter",
+    "note": "Linked into the Python runtime's _bz2.pyd. Text: converter/licenses/python/LICENSE.txt. Confirm the SPDX id against upstream."
+  },
+  {
+    "name": "libffi",
+    "version": "as bundled in Python 3.13.3",
+    "license": "MIT",
+    "url": "https://sourceware.org/libffi/",
+    "part": "converter",
+    "note": "libffi-8.dll from the Python runtime. Text: converter/licenses/python/LICENSE.txt."
+  },
+  {
+    "name": "zlib (Python)",
+    "version": "1.3.1",
+    "license": "Zlib",
+    "url": "https://zlib.net/",
+    "part": "converter",
+    "note": "Built into python313.dll (the zlib module; the DLL carries \"1.3.1\" next to the zlib constants). Licence text not shipped yet: fetch it from https://zlib.net/zlib_license.html."
+  },
+  {
+    "name": "expat",
+    "version": "2.7.1",
+    "license": "MIT",
+    "url": "https://libexpat.github.io/",
+    "part": "converter",
+    "note": "Linked into the Python runtime's pyexpat.pyd (it carries expat_2.7.1). Licence text not shipped yet: fetch COPYING from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "mpdecimal",
+    "version": "4.0.0",
+    "license": "BSD-2-Clause",
+    "url": "https://www.bytereef.org/mpdecimal/",
+    "part": "converter",
+    "note": "Linked into the Python runtime's _decimal.pyd (it carries mpdecimal-4.0.0). Licence text not shipped yet: fetch LICENSE.txt from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "liblzma",
+    "version": "as bundled in Python 3.13.3",
+    "license": "LicenseRef-Public-Domain",
+    "url": "https://tukaani.org/xz/",
+    "part": "converter",
+    "note": "XZ Utils' liblzma, linked into the Python runtime's _lzma.pyd. Its version could not be read from the binary: liblzma was public domain up to XZ Utils 5.4 and is 0BSD from 5.6. Licence text not shipped yet: confirm the version and fetch the licence from upstream."
+  },
+  {
+    "name": "PyInstaller bootloader",
+    "version": "6.22.3",
+    "license": "GPL-2.0-or-later WITH Bootloader-exception",
+    "url": "https://github.com/pyinstaller/pyinstaller",
+    "part": "converter",
+    "note": "The bootloader exception means it does not affect the licence of the bundled program. Text: converter/licenses/pyinstaller-bootloader/COPYING.txt."
+  },
+  {
+    "name": "fire",
+    "version": "0.7.1",
+    "license": "Apache-2.0",
+    "url": "https://github.com/google/python-fire",
+    "part": "converter"
+  },
+  {
+    "name": "fonttools",
+    "version": "4.69.1",
+    "license": "MIT",
+    "url": "https://github.com/fonttools/fonttools",
+    "part": "converter"
+  },
+  {
+    "name": "lxml",
+    "version": "6.1.3",
+    "license": "BSD-3-Clause",
+    "url": "https://lxml.de/",
+    "part": "converter",
+    "note": "The wheel statically links libxml2, libxslt, libexslt, libiconv and zlib, listed below. converter/licenses/lxml/LICENSES.txt holds the libxml2, libxslt and libexslt texts and names the zlib and LGPL-2.1 licences by URL only. Relink (LGPL-2.1, for libiconv): replace _internal/lxml/etree.pyd with one built from lxml 6.1.3 against a modified libiconv."
+  },
+  {
+    "name": "libxml2",
+    "version": "2.11.9",
+    "license": "MIT",
+    "url": "https://gitlab.gnome.org/GNOME/libxml2",
+    "part": "converter",
+    "note": "Statically linked into lxml 6.1.3. Text: converter/licenses/lxml/LICENSES.txt."
+  },
+  {
+    "name": "libxslt",
+    "version": "1.1.45",
+    "license": "MIT",
+    "url": "https://gitlab.gnome.org/GNOME/libxslt",
+    "part": "converter",
+    "note": "Statically linked into lxml 6.1.3. Text: converter/licenses/lxml/LICENSES.txt."
+  },
+  {
+    "name": "libexslt",
+    "version": "as bundled in lxml 6.1.3 (libxslt 1.1.45)",
+    "license": "MIT",
+    "url": "https://gitlab.gnome.org/GNOME/libxslt",
+    "part": "converter",
+    "note": "Statically linked into lxml 6.1.3. Text: converter/licenses/lxml/LICENSES.txt."
+  },
+  {
+    "name": "libiconv",
+    "version": "as bundled in lxml 6.1.3",
+    "license": "LGPL-2.1-or-later",
+    "url": "https://www.gnu.org/software/libiconv/",
+    "part": "converter",
+    "note": "Statically linked into lxml 6.1.3; lxml's LICENSES.txt names it as LGPL 2.1. The LGPL-2.1 text is not shipped yet: fetch it from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt. Relink: replace _internal/lxml/etree.pyd with one built from lxml 6.1.3 against a modified libiconv; the lxml and libiconv sources must be offered with the release."
+  },
+  {
+    "name": "zlib (lxml)",
+    "version": "1.3.2",
+    "license": "Zlib",
+    "url": "https://zlib.net/",
+    "part": "converter",
+    "note": "Statically linked into lxml 6.1.3. Licence text not shipped yet: fetch it from https://zlib.net/zlib_license.html."
+  },
+  {
+    "name": "numpy",
+    "version": "2.5.5",
+    "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+    "url": "https://numpy.org/",
+    "part": "converter",
+    "note": "numpy.libs bundles OpenBLAS and its GCC runtime (libgfortran, quadmath; GPL-3.0 with the GCC Runtime Library Exception), which numpy's shipped licence files in converter/licenses/numpy cover. It also bundles its own copy of the Microsoft C++ runtime (msvcp140-<hash>.dll), a Microsoft redistributable."
+  },
+  {
+    "name": "opencv-python-headless",
+    "version": "5.1.0.95",
+    "license": "Apache-2.0",
+    "url": "https://github.com/opencv/opencv-python",
+    "part": "converter",
+    "note": "cv2.pyd statically links OpenCV's third-party libraries; their notices are in converter/licenses/opencv-python-headless/LICENSE-3RD-PARTY.txt. That file mentions FFmpeg, but the build removes the FFmpeg DLL, so FFmpeg is not shipped."
+  },
+  {
+    "name": "pdf2docx",
+    "version": "0.5.13",
+    "license": "MIT",
+    "url": "https://github.com/ArtifexSoftware/pdf2docx",
+    "part": "converter",
+    "note": "Read from the installed wheel: METADATA says MIT and the LICENSE is the MIT text."
+  },
+  {
+    "name": "pymupdf",
+    "version": "1.28.2",
+    "license": "AGPL-3.0-only OR LicenseRef-Artifex-Commercial",
+    "url": "https://pymupdf.readthedocs.io/",
+    "source": "https://github.com/pymupdf/PyMuPDF/tree/1.28.2",
+    "part": "converter",
+    "note": "METADATA says \"Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License\"; used under the AGPL. The METADATA does not say \"only\" or \"or later\", so AGPL-3.0-only is to be confirmed against upstream. It bundles MuPDF 1.28.2 (source: https://github.com/ArtifexSoftware/mupdf/tree/1.28.2), which statically links the libraries listed below as part 'converter'. The wheel's COPYING is one line, so the build adds the full AGPL-3.0 text. The source tag addresses were not checked online."
+  },
+  {
+    "name": "python-docx",
+    "version": "1.2.0",
+    "license": "MIT",
+    "url": "https://github.com/python-openxml/python-docx",
+    "part": "converter"
+  },
+  {
+    "name": "termcolor",
+    "version": "3.3.0",
+    "license": "MIT",
+    "url": "https://github.com/termcolor/termcolor",
+    "part": "converter"
+  },
+  {
+    "name": "typing-extensions",
+    "version": "4.16.0",
+    "license": "PSF-2.0",
+    "url": "https://github.com/python/typing_extensions",
+    "part": "converter"
+  },
+  {
+    "name": "FreeType",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "FTL OR GPL-2.0-or-later",
+    "url": "https://freetype.org/",
+    "part": "converter",
+    "note": "Statically linked into PyMuPDF's mupdfcpp64.dll; used under the FTL. Credit line: \"Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.\" The FTL text is not shipped yet and must be fetched from upstream; check the exact credit wording there."
+  },
+  {
+    "name": "HarfBuzz",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "MIT-Modern-Variant",
+    "url": "https://github.com/harfbuzz/harfbuzz",
+    "part": "converter",
+    "note": "Statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch COPYING from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "libjpeg (IJG)",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "IJG",
+    "url": "https://www.ijg.org/",
+    "part": "converter",
+    "note": "Statically linked into mupdfcpp64.dll (the binary names Thomas G. Lane). Required notice: \"This software is based in part on the work of the Independent JPEG Group.\" Licence text not shipped yet: fetch the README licence section from upstream."
+  },
+  {
+    "name": "OpenJPEG",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "BSD-2-Clause",
+    "url": "https://github.com/uclouvain/openjpeg",
+    "part": "converter",
+    "note": "Statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch LICENSE from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "lcms2 (Artifex fork)",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "MIT",
+    "url": "https://github.com/ArtifexSoftware/thirdparty-lcms2",
+    "part": "converter",
+    "note": "Little CMS, Artifex's thread-safe fork, statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch COPYING from upstream."
+  },
+  {
+    "name": "jbig2dec",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "AGPL-3.0-or-later",
+    "url": "https://jbig2dec.com/",
+    "part": "converter",
+    "note": "Statically linked into mupdfcpp64.dll; its source is part of the MuPDF source tag. Confirm the licence against upstream COPYING."
+  },
+  {
+    "name": "zlib",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "Zlib",
+    "url": "https://zlib.net/",
+    "part": "converter",
+    "note": "Statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch it from https://zlib.net/zlib_license.html."
+  },
+  {
+    "name": "Gumbo",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "Apache-2.0",
+    "url": "https://github.com/ArtifexSoftware/thirdparty-gumbo-parser",
+    "part": "converter",
+    "note": "MuPDF's HTML5 parser, statically linked into mupdfcpp64.dll (the DLL has the HTML5 parser; Gumbo's own symbols are stripped, so this follows MuPDF's source layout). Licence text not shipped yet: fetch COPYING from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "Tesseract",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "Apache-2.0",
+    "url": "https://github.com/tesseract-ocr/tesseract",
+    "part": "converter",
+    "note": "OCR engine, statically linked into mupdfcpp64.dll (thirdparty/tesseract). Licence text not shipped yet: fetch LICENSE from upstream."
+  },
+  {
+    "name": "Leptonica",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "BSD-2-Clause",
+    "url": "https://github.com/DanBloomberg/leptonica",
+    "part": "converter",
+    "note": "Image library used by Tesseract, statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch leptonica-license.txt from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "extract",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "AGPL-3.0-or-later",
+    "url": "https://cgit.ghostscript.com/extract.git/",
+    "part": "converter",
+    "note": "Artifex's DOCX/ODT writer, statically linked into mupdfcpp64.dll (thirdparty/extract); its source is part of the MuPDF source tag. Confirm the licence against upstream."
+  },
+  {
+    "name": "MuJS",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "ISC",
+    "url": "https://mujs.com/",
+    "part": "converter",
+    "note": "Artifex's JavaScript engine for PDF scripts, statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch COPYING from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "Brotli",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "MIT",
+    "url": "https://github.com/google/brotli",
+    "part": "converter",
+    "note": "Statically linked into mupdfcpp64.dll (brotli stream compression). Licence text not shipped yet: fetch LICENSE from upstream."
+  },
+  {
+    "name": "zxing-cpp",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "Apache-2.0",
+    "url": "https://github.com/zxing-cpp/zxing-cpp",
+    "part": "converter",
+    "note": "Barcode reader, statically linked into mupdfcpp64.dll (thirdparty/zxing-cpp). Licence text not shipped yet: fetch LICENSE from upstream."
+  },
+  {
+    "name": "Zint",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/zint/zint",
+    "part": "converter",
+    "note": "Barcode writer, statically linked into mupdfcpp64.dll. Licence text not shipped yet: fetch the backend licence from upstream and confirm the SPDX id."
+  },
+  {
+    "name": "URW base 35 fonts",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "AGPL-3.0-only WITH AdditionRef-URW-font-exception",
+    "url": "https://github.com/ArtifexSoftware/urw-base35-fonts",
+    "part": "converter",
+    "note": "URW++ base 35 PostScript font clones embedded in mupdfcpp64.dll: Nimbus Sans, Nimbus Roman, Nimbus Mono PS, Standard Symbols PS and Dingbats, plus Nimbus Boxes (each font carries \"Copyright (URW)++ ... Design & Development\"). MuPDF distributes them from ArtifexSoftware/urw-base35-fonts under the AGPL with a font exception for documents that embed them. Licence text not shipped yet: fetch it from upstream and confirm the licence and the exception id."
+  },
+  {
+    "name": "Noto fonts",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "OFL-1.1",
+    "url": "https://notofonts.github.io/",
+    "part": "converter",
+    "note": "Google Noto fonts for many scripts, embedded in mupdfcpp64.dll (the font data carries \"Noto is a trademark of Google Inc.\"). Licence text not shipped yet: fetch the OFL-1.1 text from upstream and confirm."
+  },
+  {
+    "name": "Charis SIL",
+    "version": "as bundled in PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+    "license": "OFL-1.1",
+    "url": "https://software.sil.org/charis/",
+    "part": "converter",
+    "note": "Charis SIL Regular, Bold, Italic and Bold Italic, embedded in mupdfcpp64.dll (the font data carries \"Copyright (c) SIL International, 1997-2014\"). Licence text not shipped yet: fetch the OFL-1.1 text from upstream and confirm."
+  }
+]
