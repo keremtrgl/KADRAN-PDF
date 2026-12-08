@@ -6,7 +6,7 @@
 
 ## İndirme
 
-- **Kurulum dosyası:** [Sürümler (Releases)](https://github.com/keremtrgl/KADRAN-PDF/releases) sayfasındaki `KadranPDF-Setup-<sürüm>-x64.exe`. Her sürümün SHA-256 değeri ve VirusTotal sonucu sürüm notlarında yazar.
+- **Kurulum dosyası:** [Sürümler (Releases)](https://github.com/keremtrgl/KADRAN-PDF/releases) sayfasındaki `KadranPDF-Setup-<sürüm>-x64.exe`. Her sürümün SHA-256 değeri sürüm notlarında yazar.
 - **Web sitesi:** <https://kadranapp.com.tr>
 - **Microsoft Store:** <https://apps.microsoft.com/detail/9PK5WCFDRQ8B> (onay sürecinde)
 
@@ -46,7 +46,7 @@ Program internete bağlanmaz ve hiçbir şey göndermez. Dosyalarınız bilgisay
 
 ## Download
 
-- **Installer:** `KadranPDF-Setup-<version>-x64.exe` on the [Releases](https://github.com/keremtrgl/KADRAN-PDF/releases) page. Each release lists the SHA-256 and the VirusTotal result.
+- **Installer:** `KadranPDF-Setup-<version>-x64.exe` on the [Releases](https://github.com/keremtrgl/KADRAN-PDF/releases) page. Each release lists the SHA-256.
 - **Website:** <https://kadranapp.com.tr>
 - **Microsoft Store:** <https://apps.microsoft.com/detail/9PK5WCFDRQ8B> (in certification)
 
