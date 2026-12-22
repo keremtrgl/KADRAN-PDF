@@ -6,9 +6,8 @@
 // the view, so it shows the text the way the page will. The focus leaving
 // it or Ctrl+Enter commits the text, Esc throws it away. While its text is
 // changed it is an open edit, which a save or a close commits first
-// (`commitGestures`). While a save holds the document it is read-only and
-// commits nothing: the text stays in it, to be committed once the save is
-// done (an edit sent meanwhile would be dropped as stale).
+// (`commitGestures`): the editor stays open then, and what is typed next,
+// also while the save runs, goes into the same text box.
 //
 // After a commit the text stays on screen ("held") until the page's canvas
 // shows the edit, so the box never shows its old text, or none, meanwhile.
@@ -16,14 +15,14 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { useTranslation } from 'react-i18next'
 import { rgbToCss } from '../../shared/palette'
 import { MAX_TEXT } from '../engine/ops'
-import type { Box, EditOp, PageSize, Point, Rgb, Rotation } from '../engine/types'
+import type { AnnotId, Box, EditOp, PageSize, Point, Rgb, Rotation } from '../engine/types'
 import { pageRev, type EditOutcome } from '../state/docModel'
 import { PX_PER_POINT } from '../viewer/layout'
 import { viewTransform } from '../viewer/textGeometry'
 import { CaptureSurface } from './CaptureSurface'
 import { HOLD_MAX_MS, type DrawnSignal } from './DrawTool'
 import type { EditContextValue } from './EditContext'
-import { changed, nextToken, sendEdit, setOpenGesture } from './gestures'
+import { changed, findAfterSave, nextToken, sendAcrossSaves, setOpenGesture } from './gestures'
 import { useTools } from './toolState'
 
 /** How wide a new text box is, in PDF points. */
@@ -76,14 +75,16 @@ export interface FreeTextEditorProps {
   scale: number
   rotation: Rotation
   initial: string
-  /** Called once with the text when the focus leaves or on Ctrl+Enter, changed or not. */
-  onCommit(text: string): void
-  /** Called on Esc. */
+  /**
+   * Called once with the text when the focus leaves or on Ctrl+Enter,
+   * changed or not; before that, with `stays`, whenever changed text is
+   * committed while the editor stays open (a save).
+   */
+  onCommit(text: string, stays: boolean): void
+  /** Called on Esc: what was typed since the last commit is thrown away. */
   onCancel(): void
   /** The document: while the text is changed it is an open edit of it (commitGestures). */
   docId?: string
-  /** True while a save holds the document. */
-  busy?: boolean
   /** Set to a function that ends the editor as the focus leaving it would (true: commit), for the owner. */
   finishRef?: React.RefObject<((commit: boolean) => void) | null>
 }
@@ -98,24 +99,32 @@ export function FreeTextEditor({
   onCommit,
   onCancel,
   docId,
-  busy = false,
   finishRef: handle
 }: FreeTextEditorProps): React.JSX.Element {
   const { t } = useTranslation()
   const [text, setText] = useState(initial)
-  const live = useRef({ text, initial, done: false, busy, onCommit, onCancel })
-  live.current = { ...live.current, text, initial, busy, onCommit, onCancel }
+  // The text as last committed, or as it was: the text is a change when it differs.
+  const [base, setBase] = useState(initial)
+  const live = useRef({ text, base, done: false, onCommit, onCancel })
+  live.current = { ...live.current, text, base, onCommit, onCancel }
   const ref = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLTextAreaElement>(null)
 
   const finishRef = useRef<(commit: boolean) => void>(() => {})
-  const [commitOpen] = useState(() => () => finishRef.current(true))
+  const [commitOpen] = useState(() => () => {
+    const now = live.current
+    if (now.done || now.text === now.base) return
+    now.base = now.text
+    setBase(now.text)
+    setOpenGesture(commitOpen, null)
+    now.onCommit(now.text, true)
+  })
   finishRef.current = (commit: boolean): void => {
     const now = live.current
-    if (now.done || (commit && now.busy)) return
+    if (now.done) return
     now.done = true
     setOpenGesture(commitOpen, null)
-    if (commit) now.onCommit(now.text)
+    if (commit) now.onCommit(now.text, false)
     else now.onCancel()
   }
 
@@ -127,7 +136,7 @@ export function FreeTextEditor({
     }
   }, [handle])
 
-  const dirty = text !== initial
+  const dirty = text !== base
   useEffect(() => {
     if (!live.current.done) setOpenGesture(commitOpen, dirty && docId ? docId : null)
   }, [commitOpen, dirty, docId])
@@ -135,7 +144,7 @@ export function FreeTextEditor({
   useEffect(
     () => () => {
       const now = live.current
-      if (!now.done && !now.busy && now.text !== now.initial) finishRef.current(true)
+      if (!now.done && now.text !== now.base) finishRef.current(true)
       setOpenGesture(commitOpen, null)
     },
     [commitOpen]
@@ -178,17 +187,20 @@ export function FreeTextEditor({
         className="freetext-editor"
         aria-label={t('annot.freetext.label')}
         value={text}
-        readOnly={busy}
         maxLength={MAX_TEXT}
         spellCheck={false}
         style={{ ...layout.box, background: 'var(--page-bg)', color: rgbToCss(color) }}
         onChange={(e) => {
-          if (live.current.busy) return
           live.current.text = e.target.value
           setText(e.target.value)
         }}
         onKeyDown={onKeyDown}
-        onBlur={() => finishRef.current(true)}
+        onBlur={(e) => {
+          // The window lost the focus (another program, Windows' Save As dialog), or a question of a
+          // save took it: both give it back, and the text goes on.
+          if (document.activeElement === e.target || e.relatedTarget?.closest('.ui-dialog')) commitOpen()
+          else finishRef.current(true)
+        }}
       />
     </div>
   )
@@ -307,10 +319,10 @@ export interface FreeTextToolProps {
  * The text box tool on a page: a click opens an editor for a new box there;
  * what is typed becomes a FreeText annotation in the tool's colour and font
  * size. An empty box, or Esc, makes nothing. A click while a box is open
- * only commits it.
+ * only commits it. A save makes the annotation of what is typed so far; what
+ * is typed after that changes it.
  */
 export function FreeTextTool({ ctx, docId, page, scale, rotation, size, box, drawn }: FreeTextToolProps): React.JSX.Element {
-  const saving = useSyncExternalStore(ctx.model.store.subscribe, () => ctx.model.store.getState().docs[docId]?.saving ?? false)
   const [open, setOpen] = useState<{ key: number; rect: Box; fontSize: number; color: Rgb } | null>(null)
   const { held, hold } = useHeldText(ctx, docId, page, drawn)
   const openRef = useRef(open)
@@ -318,7 +330,7 @@ export function FreeTextTool({ ctx, docId, page, scale, rotation, size, box, dra
   /** The press that ends the box that was open: its release opens no new one. */
   const consumed = useRef(false)
 
-  /** Ends the open box: what the focus leaving it would do (nothing while a save holds the document). */
+  /** Ends the open box: what the focus leaving it would do. */
   const finishOpen = useRef<((commit: boolean) => void) | null>(null)
 
   const onStart = (): void => {
@@ -338,14 +350,24 @@ export function FreeTextTool({ ctx, docId, page, scale, rotation, size, box, dra
     const h = Math.min(fontSize * NEW_BOX_LINES, size.height)
     const x = Math.max(0, Math.min(size.width - w, p[0]))
     const y = Math.max(0, Math.min(size.height - h, p[1]))
+    made.current = null
     setOpen({ key: nextToken(), rect: [x, y, x + w, y + h], fontSize, color: colorFor('freetext') })
   }
 
-  const commit = (text: string): void => {
+  /** The annotation the open box has made already (a save committed it), and its text. */
+  const made = useRef<{ id: AnnotId | null; epoch: number; text: string } | null>(null)
+
+  const commit = (text: string, stays: boolean): void => {
     const spec = openRef.current
-    openRef.current = null
-    setOpen(null)
-    if (!spec || text.trim() === '') return
+    if (!stays) {
+      openRef.current = null
+      setOpen(null)
+    }
+    const before = made.current
+    if (!spec || (before ? before.text === text : text.trim() === '')) return
+    const epoch = (): number => ctx.model.store.getState().docs[docId]?.epoch ?? 0
+    const now = { id: null as AnnotId | null, epoch: 0, text }
+    made.current = now
     const settle = hold({ rect: spec.rect, fontSize: spec.fontSize, color: spec.color, text })
     const op: EditOp = {
       type: 'create',
@@ -354,7 +376,28 @@ export function FreeTextTool({ ctx, docId, page, scale, rotation, size, box, dra
       author: ctx.author,
       at: Date.now()
     }
-    void sendEdit(ctx, docId, op).then(settle)
+    const change = async (): Promise<EditOp | null> => {
+      // Its turn has come, so the box's earlier commit is done.
+      const id =
+        before?.id && before.epoch === epoch()
+          ? before.id
+          : (await findAfterSave(ctx, docId, page, { kind: 'freetext', author: ctx.author, bounds: spec.rect }))?.id
+      // Not made after all.
+      if (!id) return op
+      now.id = id
+      now.epoch = epoch()
+      return { type: 'update', page, id, patch: { contents: text }, at: Date.now() }
+    }
+    const sent = before ? sendAcrossSaves(ctx, docId, null, change) : sendAcrossSaves(ctx, docId, op, async () => op)
+    void sent.then((outcome) => {
+      if (outcome?.ok && outcome.result.created.length > 0) {
+        now.id = outcome.result.created[0]
+        now.epoch = epoch()
+      }
+      // Not made: the next commit makes it.
+      if (!before && !outcome?.ok && made.current === now) made.current = null
+      settle(outcome ?? { ok: false, reason: 'stale' })
+    })
   }
 
   return (
@@ -382,7 +425,6 @@ export function FreeTextTool({ ctx, docId, page, scale, rotation, size, box, dra
           rotation={rotation}
           initial=""
           docId={docId}
-          busy={saving}
           finishRef={finishOpen}
           onCommit={commit}
           onCancel={() => {

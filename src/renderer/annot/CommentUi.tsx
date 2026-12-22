@@ -4,15 +4,16 @@
 // A selected note opens its comment box; anything else opens it when asked
 // (the bar's "Comment"). A double click on free text with the select tool,
 // or "Comment" on it, edits its text in place. Another selection closes the
-// box and the editor, and so does a save's rebase for the editor (the id it
-// edits may name another annotation then).
-import { useCallback, useEffect, useState } from 'react'
+// box and the editor. A save leaves them open: the layer finds the
+// annotation again in the saved document (`carry`), and text committed
+// meanwhile goes to it too.
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnnotInfo, EditOp, Rotation } from '../engine/types'
 import type { EditOutcome } from '../state/docModel'
 import type { AnnotCaps } from './caps'
 import type { EditContextValue } from './EditContext'
 import { FreeTextEditor, type ShownText } from './FreeTextEditor'
-import { sendEdit } from './gestures'
+import { findAfterSave, nextToken, sendAcrossSaves } from './gestures'
 import { NOTE_POPOVER_HEIGHT_PX, NOTE_POPOVER_WIDTH_PX, NotePopover } from './NotePopover'
 import { useTools } from './toolState'
 
@@ -30,43 +31,65 @@ export interface ScreenBox {
 }
 
 export interface CommentUi {
-  /** The comment box open beside the selection (`focus`: it takes the focus as it opens). */
-  popover: { id: string; focus: boolean } | null
+  /**
+   * The comment box open beside the selection (`focus`: it takes the focus
+   * as it opens). `key` stays the same while it is open.
+   */
+  popover: { id: string; focus: boolean; key: number } | null
   setPopover(p: { id: string; focus: boolean } | null): void
-  /** The free text whose text is being edited in place, with the epoch its id belongs to. */
-  editing: { id: string; epoch: number } | null
-  /** Starts (an id) or ends (null) editing a free text in place, in the document's current epoch. */
+  /** The free text whose text is being edited in place; `key` stays the same meanwhile. */
+  editing: { id: string; key: number } | null
+  /** Starts (an id) or ends (null) editing a free text in place. */
   setEditing(id: string | null): void
+  /** A save gave the selected annotation another id: what is open for it stays open. Called along with the new selection. */
+  carry(from: string, to: string): void
 }
 
 /**
  * The comment box and in-place editor state of a page's selection. A
  * selected note shows its comment; another selection closes the box and
- * the editor; a new epoch (a save's rebase) closes the editor.
+ * the editor.
  */
-export function useCommentUi(
-  ctx: EditContextValue | null,
-  docId: string,
-  selectedId: string | null,
-  selectedKind: AnnotInfo['kind'] | undefined,
-  epoch: number
-): CommentUi {
-  const [popover, setPopover] = useState<{ id: string; focus: boolean } | null>(null)
-  const [editing, setEditingState] = useState<{ id: string; epoch: number } | null>(null)
-  const setEditing = useCallback(
-    (id: string | null): void =>
-      setEditingState(id === null ? null : { id, epoch: ctx?.model.store.getState().docs[docId]?.epoch ?? 0 }),
-    [ctx, docId]
+export function useCommentUi(selectedId: string | null, selectedKind: AnnotInfo['kind'] | undefined): CommentUi {
+  const [popover, setPopoverState] = useState<CommentUi['popover']>(null)
+  const [editing, setEditingState] = useState<CommentUi['editing']>(null)
+  const setPopover = useCallback(
+    (p: { id: string; focus: boolean } | null): void => setPopoverState(p && { ...p, key: nextToken() }),
+    []
   )
+  const setEditing = useCallback((id: string | null): void => setEditingState(id === null ? null : { id, key: nextToken() }), [])
+  /** The selection that is the same annotation as the one before. */
+  const carried = useRef<string | null>(null)
+  const carry = useCallback((from: string, to: string): void => {
+    if (from !== to) carried.current = to
+    setPopoverState((p) => (p?.id === from ? { ...p, id: to } : p))
+    setEditingState((e) => (e?.id === from ? { ...e, id: to } : e))
+  }, [])
   useEffect(() => {
+    const same = carried.current !== null && carried.current === selectedId
+    carried.current = null
+    if (same) return
     setPopover(selectedId !== null && selectedKind === 'note' ? { id: selectedId, focus: false } : null)
     setEditingState((e) => (e?.id === selectedId ? e : null))
-  }, [selectedId, selectedKind])
-  // A save rebased the document: the id being edited may name another annotation now.
-  useEffect(() => {
-    setEditingState((e) => (e && e.epoch !== epoch ? null : e))
-  }, [epoch])
-  return { popover, setPopover, editing, setEditing }
+  }, [selectedId, selectedKind, setPopover])
+  return { popover, setPopover, editing, setEditing, carry }
+}
+
+/**
+ * Sends the text of an annotation (its comment, or a free text's own) as
+ * `update {contents}`. `epoch` is the one its id belongs to: once a save
+ * gave the document another, the annotation is looked for there.
+ */
+function sendText(
+  { ctx, docId, page, annot, epoch, annots }: { ctx: EditContextValue; docId: string; page: number; annot: AnnotInfo; epoch: number; annots?: AnnotInfo[] },
+  contents: string
+): Promise<EditOutcome | null> {
+  const op = (id: string): EditOp => ({ type: 'update', page, id, patch: { contents }, at: Date.now() })
+  const holds = (): boolean => (ctx.model.store.getState().docs[docId]?.epoch ?? 0) === epoch
+  return sendAcrossSaves(ctx, docId, holds() ? op(annot.id) : null, async () => {
+    const id = holds() ? annot.id : (await findAfterSave(ctx, docId, page, annot, annots))?.id
+    return id === undefined ? null : op(id)
+  })
 }
 
 /**
@@ -121,11 +144,12 @@ export interface InPlaceTextEditorProps {
   page: number
   /** The free text being edited. */
   annot: AnnotInfo
-  /** The epoch its id belongs to: the commit is dropped once the document has another. */
+  /** The epoch its id belongs to. */
   epoch: number
+  /** The page's annotations it comes from. */
+  annots?: AnnotInfo[]
   scale: number
   rotation: Rotation
-  busy: boolean
   /** Shows committed text until the canvas shows it (`useHeldText`). */
   hold(text: ShownText): (outcome: EditOutcome) => void
   /** Ends the editing (the editor goes). */
@@ -139,15 +163,17 @@ export function InPlaceTextEditor({
   page,
   annot,
   epoch,
+  annots,
   scale,
   rotation,
-  busy,
   hold,
   onDone
 }: InPlaceTextEditorProps): React.JSX.Element {
   const rect = annot.rect ?? annot.bounds
   const fontSize = annot.fontSize ?? useTools.getState().defaults.fontSize
   const color = annot.color ?? [0, 0, 0]
+  /** The text as last sent. */
+  const sent = useRef(annot.contents)
   return (
     <FreeTextEditor
       rect={rect}
@@ -157,14 +183,12 @@ export function InPlaceTextEditor({
       rotation={rotation}
       initial={annot.contents}
       docId={docId}
-      busy={busy}
-      onCommit={(text) => {
-        onDone()
-        // Never sent with an id from before a save's rebase (the editor went with it).
-        if (text === annot.contents || (ctx.model.store.getState().docs[docId]?.epoch ?? 0) !== epoch) return
+      onCommit={(text, stays) => {
+        if (!stays) onDone()
+        if (text === sent.current) return
+        sent.current = text
         const settle = hold({ rect, fontSize, color, text })
-        const op: EditOp = { type: 'update', page, id: annot.id, patch: { contents: text }, at: Date.now() }
-        void sendEdit(ctx, docId, op).then(settle)
+        void sendText({ ctx, docId, page, annot, epoch, annots }, text).then((o) => settle(o ?? { ok: false, reason: 'stale' }))
       }}
       onCancel={onDone}
     />
@@ -177,25 +201,23 @@ export interface CommentBoxProps {
   page: number
   annot: AnnotInfo
   caps: AnnotCaps
-  busy: boolean
   anchor: { x: number; y: number }
-  /** The epoch the annotation's id belongs to: a commit is dropped once the document has another. */
+  /** The epoch the annotation's id belongs to. */
   epoch: number
+  /** The page's annotations it comes from. */
+  annots?: AnnotInfo[]
   autoFocus?: boolean
   onClose(): void
 }
 
 /** The comment box of the selected annotation; a changed comment is sent as `update {contents}`. */
-export function CommentBox({ ctx, docId, page, annot, caps, busy, anchor, epoch, autoFocus, onClose }: CommentBoxProps): React.JSX.Element {
-  const commit = (contents: string): Promise<boolean> => {
-    // Never sent with an id from before a save's rebase (it may name another annotation now).
-    if ((ctx.model.store.getState().docs[docId]?.epoch ?? 0) !== epoch) return Promise.resolve(false)
-    return sendEdit(ctx, docId, { type: 'update', page, id: annot.id, patch: { contents }, at: Date.now() }).then((o) => o.ok)
-  }
+export function CommentBox({ ctx, docId, page, annot, caps, anchor, epoch, annots, autoFocus, onClose }: CommentBoxProps): React.JSX.Element {
+  const commit = (contents: string): Promise<boolean> =>
+    sendText({ ctx, docId, page, annot, epoch, annots }, contents).then((o) => o?.ok === true)
   return (
     <NotePopover
       annot={annot}
-      editable={caps.editText && !busy}
+      editable={caps.editText}
       anchor={anchor}
       docId={docId}
       autoFocus={autoFocus}

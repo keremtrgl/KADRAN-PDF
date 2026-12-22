@@ -1,5 +1,37 @@
-import type { Margins } from './printSheets'
-import type { PrintSettings, Settings } from './settings-schema'
+import type { Settings } from './settings-schema'
+import type { FileStamp, SaveErrorCode, SaveResult } from '@kadran/fs-safe/core/types'
+import type { InstallKind, UninstallAnswer } from '@kadran/electron-shell/core/uninstall'
+import type { OverlayFontId, SourceId } from '@kadran/pdf-engine/core/limits'
+import type {
+  DirectPrint,
+  PaperInfo,
+  PrinterDetails,
+  PrinterInfo,
+  PrintFailure,
+  PrintHostApi,
+  PrintJob,
+  PrintPaper,
+  PrintResult,
+  PrintWindowJob
+} from '@kadran/print/core/types'
+
+// The file stamp and save result types moved to the shared fs-safe package.
+export type { FileStamp, SaveErrorCode, SaveResult }
+// "Uninstall this app" is the shared electron-shell package's.
+export type { InstallKind, UninstallAnswer }
+// The print job and printer types moved to the shared print package.
+export type {
+  DirectPrint,
+  PaperInfo,
+  PrinterDetails,
+  PrinterInfo,
+  PrintFailure,
+  PrintHostApi,
+  PrintJob,
+  PrintPaper,
+  PrintResult,
+  PrintWindowJob
+}
 
 export interface RecentEntry {
   path: string
@@ -10,36 +42,10 @@ export interface RecentEntry {
 
 export type FileErrorCode = 'not-found' | 'not-allowed' | 'too-large' | 'read-failed'
 
-/**
- * A file's identity on disk, taken when it is read or saved. A save to the
- * same path is refused while the file on disk no longer matches it.
- */
-export interface FileStamp {
-  size: number
-  mtimeMs: number
-  /** The file index (inode), as a decimal string: a file replaced by another one has a new one. */
-  ino: string
-}
-
 export type ReadFileResult = { ok: true; bytes: Uint8Array; stamp: FileStamp } | { ok: false; code: FileErrorCode }
 
-/**
- * Why a save failed. 'changed-on-disk': another program changed (or removed)
- * the file since it was read; 'read-only': the file is marked read-only;
- * 'locked': the file could not be replaced, because another program has it
- * open or because replacing it is not permitted (Windows reports both the
- * same way), so the message must cover both; 'no-permission': the folder
- * cannot be written to; 'disk-full': no space left. 'not-allowed': the path
- * is not writable for the page (see Api.saveFile).
- */
-export type SaveErrorCode =
-  | 'not-allowed'
-  | 'changed-on-disk'
-  | 'read-only'
-  | 'locked'
-  | 'no-permission'
-  | 'disk-full'
-  | 'failed'
+/** The stamp of a file as it is on disk now, or why it cannot be told (see Api.fileStamp). */
+export type FileStampResult = { ok: true; stamp: FileStamp } | { ok: false; code: FileErrorCode }
 
 /**
  * A complete save: the main process keeps nothing between requests, so after
@@ -54,9 +60,16 @@ export interface SaveRequest {
   expected: FileStamp | null
   /** True after the user chose to overwrite a file that changed on disk. */
   overwriteChanged: boolean
+  /** The recovery log (the tab's id) of the document saved: it is noted there that its edits are in the file. */
+  log?: string
 }
 
-export type SaveResult = { ok: true; stamp: FileStamp } | { ok: false; code: SaveErrorCode }
+/**
+ * The addresses About opens, by name: 'source' is BRAND.sourceUrl, the
+ * program's source code; 'rate' is BRAND.storeReviewUrl, its review page in
+ * the Microsoft Store.
+ */
+export type AboutLink = 'source' | 'rate'
 
 /** How a notes export went (see Api.saveExport); `path` is where the user chose to save it. */
 export type SaveExportResult = { ok: true; path: string } | { ok: false; reason: 'cancelled' | SaveErrorCode }
@@ -88,31 +101,16 @@ export type BeginPartsResult =
 /** How writing one part of a page image export went (see Api.writeImagePart). */
 export type WritePartResult = { ok: true } | { ok: false; reason: SaveErrorCode }
 
-/** A source PDF for `insert-pdf`: the SHA-256 of its bytes, 64 lowercase hex digits (the main process computes it). */
-export type SourceId = string
-
-/** How many sources a document (and so its recovery log) holds at most; also how many PDFs one pick reads. */
-export const MAX_SOURCES = 20
-
-/**
- * The Windows fonts overlay text that Helvetica cannot draw is stamped
- * with, in their order of preference (see `chooseOverlayFont`): the only
- * files `fontsRead` reads.
- */
-export const OVERLAY_FONT_IDS = ['arial', 'yahei', 'yugothic', 'malgun'] as const
-export type OverlayFontId = (typeof OVERLAY_FONT_IDS)[number]
-
-export const isOverlayFontId = (x: unknown): x is OverlayFontId => (OVERLAY_FONT_IDS as readonly unknown[]).includes(x)
-
-/** The largest file an export writes (a notes list, a new file from the page tools, a page image); shared by main and the engine. */
-export const MAX_EXPORT_BYTES = 200 * 1024 ** 2
-
-/**
- * The most pixels an image may claim to be turned into a PDF page: a tiny
- * file can claim a huge size, and decoding it would run the engine's WASM
- * memory (2 GiB at most, never given back) out.
- */
-export const MAX_IMAGE_PIXELS = 100_000_000
+// The engine's limits (and the source and overlay font types) moved to the shared pdf-engine package.
+export {
+  isOverlayFontId,
+  MAX_EXPORT_BYTES,
+  MAX_IMAGE_PIXELS,
+  MAX_SOURCES,
+  OVERLAY_FONT_IDS,
+  type OverlayFontId,
+  type SourceId
+} from '@kadran/pdf-engine/core/limits'
 
 /** The longest text, in UTF-16 code units, that `Api.copyText` puts on the clipboard (a whole document's text). */
 export const MAX_COPY_CHARS = 50_000_000
@@ -210,38 +208,6 @@ export interface RecoveryLog {
   sources: SourceId[]
 }
 
-/** What to print: pages of a file the renderer may read. */
-export interface PrintJob {
-  path: string
-  /**
-   * The document to print instead of the file on disk, when it has unsaved
-   * changes. The path must still be readable for the page, and the bytes no
-   * more than the main process's file size limit.
-   */
-  bytes?: Uint8Array
-  /** For a protected document. Lives in memory only; never stored or logged. */
-  password?: string
-  /** 0-based, in the order they are printed. */
-  pages: number[]
-  /** The resolution the pages are drawn with; 300 by default. */
-  dpi: number
-  /**
-   * Straight to the printer, sheet by sheet, with these settings. Without it
-   * the job goes through the system's print dialog.
-   */
-  direct?: DirectPrint
-}
-
-/** How a job goes straight to the printer. */
-export interface DirectPrint {
-  /** Exactly as the settings validator would keep them; anything else refuses the job. */
-  settings: PrintSettings
-  /** 1 to MAX_PRINT_COPIES. */
-  copies: number
-  /** The job's name in the print queue. */
-  title: string
-}
-
 /** A Windows OneCore voice, as the speech bridge lists it; `id` is Windows' own (VoiceInformation.Id). */
 export interface SpeechVoiceInfo {
   id: string
@@ -252,91 +218,6 @@ export interface SpeechVoiceInfo {
 
 /** The longest text, in UTF-16 code units, `Api.speechSynthesize` takes at once (a sentence or so). */
 export const MAX_SPEECH_TEXT = 2000
-
-/** A printer as Windows lists it. */
-export interface PrinterInfo {
-  name: string
-  isDefault: boolean
-}
-
-/** A paper a printer takes: its driver's id (RawKind) and name, and its size in pt, always upright (width <= height). */
-export interface PaperInfo {
-  id: number
-  name: string
-  width: number
-  height: number
-}
-
-/** What a printer can do, and its chosen paper with the margins it cannot print on there (portrait pt). */
-export interface PrinterDetails {
-  duplex: boolean
-  color: boolean
-  /** The most copies the driver makes itself, 1 or more. */
-  maxCopies: number
-  papers: PaperInfo[]
-  /** The chosen paper's id: the one asked for when the printer has it, else the printer's default. */
-  paper: number
-  margins: Margins
-  /**
-   * Only for a printer that asks the user for a file name (Microsoft Print
-   * to PDF, the XPS writer): the kind of file it writes.
-   */
-  savesAs?: 'pdf' | 'oxps'
-}
-
-export type PrintFailure = 'cancelled' | 'not-permitted' | 'no-printer' | 'failed'
-
-export type PrintResult = { ok: true } | { ok: false; reason: PrintFailure }
-
-/** A print job as the hidden print window receives it: the file itself, not its path. */
-export interface PrintWindowJob {
-  bytes: Uint8Array
-  password?: string
-  pages: number[]
-  dpi: number
-  /** For a job that goes straight to the printer: how its sheets are laid out. */
-  direct?: { settings: PrintSettings; copies: number }
-}
-
-/** The paper of a job that goes straight to the printer, as the printer has it. */
-export interface PrintPaper {
-  /** Upright, in pt. */
-  paper: { width: number; height: number }
-  /** What the printer cannot print on, for the upright paper (pt). */
-  margins: Margins
-  /** The most copies the driver makes itself. */
-  maxCopies: number
-  /** Both sides of the paper are printed. */
-  duplex: boolean
-}
-
-/**
- * What the hidden print window can ask of the main process, exposed to it
- * as `window.printHost`. The main process answers these for the print
- * window of the running job only.
- */
-export interface PrintHostApi {
-  /** The job to prepare. Handed out once; null when there is none. */
-  takeJob(): Promise<PrintWindowJob | null>
-  /** `done` of `total` pages are drawn. */
-  progress(done: number, total: number): void
-  /** Every page is drawn and laid out: the document can be printed. */
-  ready(): void
-  /** The job cannot be printed. */
-  fail(reason: 'not-permitted' | 'failed'): void
-  /**
-   * For a job that goes straight to the printer, once the document is open
-   * and may be printed: the printer is looked up and the job started. Asked
-   * once; null when the job is over (the main process has ended it).
-   */
-  paper(): Promise<PrintPaper | null>
-  /**
-   * Sends one sheet (a PNG of the whole paper, as turned) to the printer;
-   * resolves when the printer took it. False: the job is over or cancelled,
-   * send no more.
-   */
-  sheet(png: Uint8Array, landscape: boolean): Promise<boolean>
-}
 
 /** An open tab as the renderer reports it to the main process. `page` is 0-based. */
 export interface TabState {
@@ -391,9 +272,12 @@ export interface RecoveryOffer {
   stamp: FileStamp
   updatedAt: number
   actions: number
-  /** False when the edits cannot be replayed: the file is gone or changed since, or the log is not complete. */
+  /**
+   * False when the edits cannot be replayed: the file is gone or changed
+   * since, does not answer now ('unreachable'), or the log is not complete.
+   */
   applicable: boolean
-  reason: 'missing' | 'changed' | 'truncated' | null
+  reason: 'missing' | 'unreachable' | 'changed' | 'truncated' | null
 }
 
 /** What starts a recovery log: the tab's id and the file its edits apply to. */
@@ -412,6 +296,8 @@ export type StartupNotice = 'crash-loop'
 export interface Api {
   openFileDialog(): Promise<string[]>
   readFile(path: string): Promise<ReadFileResult>
+  /** The stamp of a file the page may read, as it is on disk now, without reading it. */
+  fileStamp(path: string): Promise<FileStampResult>
   /**
    * Writes a whole PDF through a temp file and a rename, so the file on disk
    * is either the old one or the new one, never half written.
@@ -445,8 +331,25 @@ export interface Api {
    * page passes. False when it could not be registered or opened.
    */
   openDefaultApps(): Promise<boolean>
+  /** Who can uninstall this copy: our setup's uninstaller or, for the Store's, Windows; null when nobody installed it. */
+  getInstallKind(): Promise<InstallKind | null>
+  /**
+   * Quits the app as any quit does, unsaved changes asked about first, and
+   * then starts the uninstaller beside the exe, which has its own window and
+   * questions. Nothing is removed here, and nothing of the page goes with it.
+   * Cancelling a question keeps the app open and starts nothing, then or later.
+   */
+  uninstallApp(): Promise<UninstallAnswer>
+  /** Opens Windows' list of installed apps (one fixed address); false when it could not. The app stays open. */
+  openInstalledApps(): Promise<boolean>
   /** The program's version: package.json's, as built (not Electron's). */
   getVersion(): Promise<string>
+  /**
+   * Opens one of About's fixed addresses (see AboutLink) in the program
+   * Windows has for it; nothing of the page goes with it. False for any
+   * other value, or when it could not be opened.
+   */
+  openAboutLink(link: AboutLink): Promise<boolean>
   getRecent(): Promise<RecentEntry[]>
   removeRecent(path: string): Promise<void>
   /**
@@ -457,6 +360,8 @@ export interface Api {
   getStartupPaths(): Promise<string[]>
   /** Subscribes to files the main process wants opened; returns an unsubscribe function. */
   onOpenFiles(cb: (paths: string[]) => void): () => void
+  /** Subscribes to being told that a PDF named on a command line is not there; returns an unsubscribe function. */
+  onFileMissing(cb: () => void): () => void
   /** Tells the main process which tabs are open, so it can save the session and the recent list. */
   reportTabs(tabs: TabState[], active: number): void
   /** Reloads the window (after the PDF engine stopped); the open tabs come back. */
@@ -535,9 +440,18 @@ export interface Api {
    * open one), or another name for the same file, is refused as
    * 'not-allowed', so the user's PDF is never replaced; the path becomes
    * neither readable nor writable for the page (a PDF can be opened through
-   * `openWritten`).
+   * `openWritten`). `sources` are the ids of the picked files (`pickPdfs`)
+   * the export is made from, for a merge: none of them is replaced either,
+   * and the dialog opens on a name no file has yet, without a document in
+   * the folder of the first one.
    */
-  saveExport(kind: ExportKind, suggestedName: string, bytes: Uint8Array, docPath: string): Promise<SaveExportResult>
+  saveExport(
+    kind: ExportKind,
+    suggestedName: string,
+    bytes: Uint8Array,
+    docPath: string,
+    sources?: SourceId[]
+  ): Promise<SaveExportResult>
   /**
    * The native open dialog for PNG and JPEG images, several at once. The
    * files are read in the main process (at most 100, each at most 50 MB and
@@ -737,18 +651,13 @@ export const CLOSE_UNATTENDED = 'unattended'
 /** An answer to a close request: the page's `true` (go on) or `false` (stay), or `CLOSE_UNATTENDED`. */
 export type CloseAnswer = boolean | typeof CLOSE_UNATTENDED
 
-/** Which of the app's windows a renderer belongs to. */
-export type WindowRole = 'app' | 'print'
-
-/**
- * The renderer command-line switch that names its window's role (followed by
- * the role). The main process sets it; the preload reads it.
- */
-export const WINDOW_ROLE_ARG = '--app-window-role='
+// The window role and its command-line switch moved to the shared electron-shell package.
+export { WINDOW_ROLE_ARG, type WindowRole } from '@kadran/electron-shell/core/windowRole'
 
 export const IPC = {
   openFileDialog: 'file:open-dialog',
   readFile: 'file:read',
+  fileStamp: 'file:stamp',
   saveFile: 'file:save',
   saveDialog: 'file:save-dialog',
   allowDroppedPath: 'file:allow-dropped',
@@ -756,11 +665,16 @@ export const IPC = {
   updateSettings: 'settings:update',
   getSystemLocales: 'system:locales',
   openDefaultApps: 'settings:default-apps',
+  getInstallKind: 'uninstall:kind',
+  uninstallApp: 'uninstall:request',
+  openInstalledApps: 'uninstall:installed-apps',
   getVersion: 'about:version',
+  openAboutLink: 'about:open-link',
   getRecent: 'recent:get',
   removeRecent: 'recent:remove',
   getStartupPaths: 'file:startup-paths',
   openFiles: 'file:open-files',
+  fileMissing: 'file:missing',
   reportTabs: 'session:report-tabs',
   restartWindow: 'window:restart',
   takeStartupNotice: 'window:startup-notice',

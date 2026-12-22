@@ -13,7 +13,7 @@ import { exportWord, type Incomplete } from './run'
 
 export function PdfToWordDialog({ docId, tab, deps, onClose }: ConvertDialogProps): React.JSX.Element {
   const { t } = useTranslation()
-  const { busy, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.word.failed')
+  const { busy, failure, tell, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.word.failed')
   // The file was written without some of the pages.
   const [incomplete, setIncomplete] = useState<Incomplete | null>(null)
   const { encrypted } = tab.info
@@ -32,7 +32,7 @@ export function PdfToWordDialog({ docId, tab, deps, onClose }: ConvertDialogProp
     })
   }
   const show = (path: string): void =>
-    void showWrittenFile(path, { api: deps.api, notify: (key) => deps.notify({ key }) })
+    void showWrittenFile(path, { api: deps.api, notify: (key) => tell({ key }) })
 
   if (incomplete && !busy) {
     const { notice, path } = incomplete
@@ -40,6 +40,7 @@ export function PdfToWordDialog({ docId, tab, deps, onClose }: ConvertDialogProp
       <Dialog title={t('convert.word.label')} open onClose={onClose}>
         <MissingPages
           text={t(notice.key, notice.values ?? {})}
+          failure={failure && t(failure.key)}
           // Main shows nothing that is not on a local drive.
           onShow={isLocalDrivePath(path) ? () => show(path) : undefined}
           onClose={onClose}
@@ -55,8 +56,9 @@ export function PdfToWordDialog({ docId, tab, deps, onClose }: ConvertDialogProp
         <p className="page-dialog-problem" role="alert">
           {encrypted ? t('convert.word.encrypted') : ''}
         </p>
-        {progress && <ProgressBar progress={progress} share onStop={stop} />}
-        <DialogButtons label={t('convert.word.run')} ready={!encrypted} busy={busy} onCancel={onClose} />
+        {/* The helper reports nothing until it has analysed every page, which can take minutes. */}
+        {progress && <ProgressBar progress={progress} share waiting="convert.word.analysing" onStop={stop} />}
+        <DialogButtons label={t('convert.word.run')} ready={!encrypted} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )
@@ -64,13 +66,15 @@ export function PdfToWordDialog({ docId, tab, deps, onClose }: ConvertDialogProp
 
 interface MissingPagesProps {
   text: string
+  /** Why the file could not be shown. */
+  failure: string | null
   /** Shows the file in its folder; not offered without it. */
   onShow?(): void
   onClose(): void
 }
 
 /** Says which pages the written file is without. */
-function MissingPages({ text, onShow, onClose }: MissingPagesProps): React.JSX.Element {
+function MissingPages({ text, failure, onShow, onClose }: MissingPagesProps): React.JSX.Element {
   const { t } = useTranslation()
   const closeRef = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => closeRef.current?.focus(), [])
@@ -80,6 +84,11 @@ function MissingPages({ text, onShow, onClose }: MissingPagesProps): React.JSX.E
         {text}
       </p>
       <div className="dialog-actions">
+        {failure && (
+          <p className="page-dialog-failed" role="alert">
+            {failure}
+          </p>
+        )}
         {onShow && (
           <button type="button" className="button" onClick={onShow}>
             {t('convert.showInFolder')}

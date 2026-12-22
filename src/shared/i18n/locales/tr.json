@@ -22,6 +22,7 @@
     "prevPage": "Önceki sayfa",
     "nextPage": "Sonraki sayfa",
     "pageNumber": "Sayfa numarası",
+    "noSuchPage": "Böyle bir sayfa yok. Son sayfa: {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Uzaklaştır",
     "zoomIn": "Yakınlaştır",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "{{name}} sekmesini kapat",
     "list": "Açık belgeler",
-    "unsavedName": "{{name}}, kaydedilmemiş değişiklikler"
+    "unsavedName": "{{name}}, kaydedilmemiş değişiklikler",
+    "copyPath": "Dosya yolunu kopyala",
+    "pathCopied": "Dosya yolu panoya kopyalandı."
   },
   "split": {
     "menu": "Yan yana",
@@ -128,6 +131,7 @@
     "wrong": "Şifre yanlış. Yeniden deneyin."
   },
   "print": {
+    "fileName": "{{name}} - yazdırılmış",
     "preparing": "Yazdırmaya hazırlanıyor… {{done}}/{{total}}",
     "printing": "Yazdırılıyor…",
     "cancel": "İptal",
@@ -181,7 +185,7 @@
     },
     "percent": "Ölçek (%)",
     "badPercent": "{{min}} ile {{max}} arasında bir ölçek (%) girin.",
-    "layout": "Kâğıda sayfa",
+    "layout": "Kâğıt başına sayfa",
     "booklet": "Kitapçık",
     "duplex": "Çift taraflı",
     "duplexes": {
@@ -218,6 +222,13 @@
     "notPdfDrop": "Yalnızca PDF dosyaları açılabilir.",
     "closeTab": "Sekmeyi kapat",
     "repaired": "Dosya hasarlıydı ve onarılarak açıldı."
+  },
+  "reopen": {
+    "loaded": "“{{name}}” diskte değişti. Yeni sürüm gösteriliyor.",
+    "unsaved": "“{{name}}” diskte değişti. Kaydedilmemiş değişiklikler olduğu için sekme hâlâ sizin sürümünüzü gösteriyor. Yeni sürümü görmek için kendi sürümünüzü Farklı kaydet ile başka bir adla kaydedin, sonra dosyayı yeniden açın.",
+    "notLoaded": "“{{name}}” şu anda yüklenemiyor. Sekme hâlâ eski sürümü gösteriyor. Dosyayı biraz sonra yeniden açın.",
+    "password": "“{{name}}” diskte değişti ve yeni sürüm şifre istiyor. Sekme hâlâ eski sürümü gösteriyor. Yenisini görmek için sekmeyi kapatıp dosyayı yeniden açın.",
+    "notPdf": "“{{name}}” diskte değişti. Yeni sürüm açılamadı: bozuk olabilir ya da PDF değil. Sekme hâlâ eski sürümü gösteriyor."
   },
   "notice": {
     "dismiss": "Kapat"
@@ -430,6 +441,7 @@
     "discardAll": "Hepsini at",
     "later": "Sonra",
     "missing": "Dosya artık yerinde değil, bu yüzden değişiklikler geri yüklenemez.",
+    "unreachable": "Dosyaya şu anda ulaşılamıyor, bu yüzden değişiklikler henüz geri yüklenemez. Bir sonraki açılışta yeniden denemek için Sonra’yı seçin.",
     "changed": "Dosya o zamandan beri değişti, bu yüzden değişiklikler ona uygulanamaz.",
     "truncated": "Bu değişikliklerin kaydı eksik, bu yüzden geri yüklenemez.",
     "failed": "“{{name}}” dosyasındaki değişiklikler geri yüklenemedi.",
@@ -490,6 +502,7 @@
       "label": "Dosyaları birleştir",
       "title": "Dosyaları birleştir",
       "list": "Birleştirilecek dosyalar",
+      "empty": "Birleştirilecek PDF’leri ekleyin, sonra sıraya koyun.",
       "thisDocument": "Bu belge",
       "add": "Dosya ekle…",
       "up": "Yukarı taşı",
@@ -549,6 +562,7 @@
       "noComma": "Şifre virgül içeremez.",
       "same": "İki şifre birbirinden farklı olmalı.",
       "mismatch": "Şifreler aynı değil.",
+      "needBoth": "İki şifre de gerekli: biri dosyayı açmak, sahip şifresi izinleri değiştirmek için.",
       "length": "Şifre en çok 64 karakter olabilir.",
       "run": "Kopyayı kaydet",
       "fileName": "{{name}} - şifreli",
@@ -600,6 +614,7 @@
     "progressPercent": "Dönüştürülüyor… %{{percent}}",
     "finishedAnyway": "Dönüştürme çoktan bitmişti; dosya “{{name}}” olarak kaydedildi.",
     "stop": "Durdur",
+    "stopping": "Durduruluyor…",
     "showInFolder": "Klasörde göster",
     "showFailed": "Klasör gösterilemedi.",
     "close": "Kapat",
@@ -635,6 +650,7 @@
       "label": "Word’e dönüştür",
       "layoutNote": "Çok sütunlu sayfalar, tablolar ve yüzen resimler birebir korunmayabilir.",
       "run": "Dönüştür",
+      "analysing": "Sayfalar inceleniyor…",
       "done": "Word dosyası “{{name}}” olarak kaydedildi.",
       "skipped": "“{{name}}” kaydedildi, ama şu sayfalar aktarılamadı: {{pages}}.",
       "encrypted": "Belge şifreli. Önce şifreyi kaldırın.",
@@ -697,7 +713,7 @@
       "general": "Genel",
       "view": "Görüntüleme",
       "saving": "Kaydetme",
-      "notes": "Notlar ve imza",
+      "notes": "Notlar ve imzalar",
       "print": "Yazdırma",
       "shortcuts": "Klavye kısayolları"
     },
@@ -726,9 +742,9 @@
         "smooth": "Yumuşak"
       },
       "scrollReduced": "Windows daha az animasyon gösterecek şekilde ayarlı; bu yüzden kaydırma hiç canlandırılmaz.",
-      "readingMode": "Okuma biçimi",
+      "readingMode": "Okuma modu",
       "contrastColors": "Karşıt renkler",
-      "contrastHint": "Yalnızca “Yüksek karşıtlık” biçiminde kullanılır.",
+      "contrastHint": "Yalnızca “Yüksek karşıtlık” modunda kullanılır.",
       "contrasts": {
         "yellow-on-black": "Sarı, siyah üzerinde",
         "white-on-black": "Beyaz, siyah üzerinde",
@@ -766,7 +782,7 @@
       "deleteTitle": "İmza silinsin mi?",
       "deleteText": "{{n}}. imza silinecek. Bu geri alınamaz.",
       "deleteConfirm": "Sil",
-      "keep": "Vazgeç"
+      "keep": "İptal"
     },
     "print": {
       "intro": "Yazdırma penceresi bu seçimlerle açılır. Yazdırırken yaptığınız seçimleri de hatırlar.",
@@ -800,6 +816,7 @@
         "prevPage": "Önceki sayfa",
         "firstPage": "İlk sayfa",
         "lastPage": "Son sayfa",
+        "goToPage": "Sayfaya git",
         "find": "Belgede ara",
         "addBookmark": "Sayfaya yer imi koy",
         "undo": "Geri al",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "{{product}} programını kaldır",
+    "hint": "{{product}} kapanır ve kaldırma programı açılır. Siz orada onaylamadan hiçbir şey kaldırılmaz.",
+    "storeHint": "Windows’un yüklü uygulamalar listesi açılır. Orada {{product}} programını bulup Kaldır’ı seçin.",
+    "button": "Kaldır…",
+    "openApps": "Yüklü uygulamaları aç",
+    "question": "{{product}} kapatılıp kaldırma programı açılsın mı?",
+    "text": "Kaydedilmemiş değişiklikler varsa önce sorulur. Belgeleriniz silinmez. Ayarlarınızın ve imzalarınızın da silinip silinmeyeceğini kaldırma programında siz seçersiniz.",
+    "confirm": "Kapat ve devam et",
+    "cancel": "İptal",
+    "busy": "Yazdırma penceresi açıkken {{product}} kapatılamaz. Önce yazdırmayı bitirin, sonra yeniden deneyin.",
+    "missing": "Kaldırma programı bulunamadı. {{product}} programını Windows’un yüklü uygulamalar listesinden kaldırabilirsiniz.",
+    "settingsFailed": "Windows Ayarları açılamadı. Başlat menüsünden Ayarlar’ı açıp Uygulamalar bölümüne gidin.",
+    "notStarted": {
+      "message": "Kaldırma programı başlatılamadı.",
+      "detail": "{{product}} hâlâ yüklü. Windows’un yüklü uygulamalar listesinden kaldırabilirsiniz.",
+      "openApps": "Yüklü uygulamaları aç",
+      "close": "Kapat"
+    }
+  },
   "about": {
     "tab": "Hakkında",
     "version": "Sürüm",
     "license": "Lisans: {{license}}",
     "sourceCode": "Kaynak kodu",
+    "rate": "{{product}}’i Microsoft Store’da değerlendir",
     "components": "Üçüncü taraf bileşenler",
     "componentLicense": "Lisans",
     "website": "Web sitesi",
@@ -848,7 +886,7 @@
       },
       "1": {
         "title": "PDF açma",
-        "text": "Bir PDF'ye çift tıklayın, pencereye sürükleyin ya da {{open}} tuşlarına basın. PDF'ler varsayılan olarak burada açılsın istiyorsanız aşağıdaki düğmeyi kullanın."
+        "text": "Bir PDF’e çift tıklayın, pencereye sürükleyin ya da {{open}} tuşlarına basın. PDF’ler varsayılan olarak burada açılsın istiyorsanız aşağıdaki düğmeyi kullanın."
       },
       "2": {
         "title": "Araçlarınız",

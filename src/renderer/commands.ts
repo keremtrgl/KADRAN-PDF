@@ -6,6 +6,9 @@ import type { CommandId } from './shortcuts'
 import type { Tab } from './state/tabs'
 import { stepPage, zoomStep } from './viewer/layout'
 
+/** An end of the document: where Home and End go. */
+export type Edge = 'start' | 'end'
+
 export interface CommandContext {
   /** The active tab when its document is open. */
   doc: Tab | undefined
@@ -21,6 +24,10 @@ export interface CommandContext {
   nextTab(): void
   prevTab(): void
   find(): void
+  /** Puts the focus in the toolbar's page number box, its number selected. */
+  goToPage(): void
+  /** Scrolls the document's view to its very beginning or end. */
+  goToEdge(id: string, edge: Edge): void
   print(): void
   /** Changes the active document's view. */
   change(patch: Partial<Pick<Tab, 'currentPage' | 'zoom' | 'rotation'>>): void
@@ -74,6 +81,7 @@ export const NOT_REPEATED: ReadonlySet<CommandId> = new Set<CommandId>([
   'open',
   'print',
   'find',
+  'goToPage',
   'save',
   'saveAs',
   'deleteSelection',
@@ -171,9 +179,16 @@ export function runCommand(command: CommandId, ctx: CommandContext, repeat = fal
       if (!doc || doc.viewMode !== 'single') return false
       return step(command === 'nextPage' ? 1 : -1)
     case 'firstPage':
-      return goTo(0)
     case 'lastPage':
-      return goTo(pageCount - 1)
+      if (doc && doc.viewMode !== 'single') {
+        ctx.goToEdge(doc.id, command === 'firstPage' ? 'start' : 'end')
+        return true
+      }
+      return goTo(command === 'firstPage' ? 0 : pageCount - 1)
+    case 'goToPage':
+      // Swallowed without a document too: Ctrl+G must not do the browser's thing.
+      if (doc) ctx.goToPage()
+      return true
     case 'fullscreen':
       ctx.setFullscreen(!ctx.fullscreen)
       return true

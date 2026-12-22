@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // Node 24 strips the types; the npm script hides the module-type notice.
-import { removeTreeSync } from '../src/main/safeRemove.ts'
+import { removeTreeSync } from '../packages/fs-safe/src/main/safeRemove.ts'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const SOURCE = join(ROOT, 'scripts', 'converter')

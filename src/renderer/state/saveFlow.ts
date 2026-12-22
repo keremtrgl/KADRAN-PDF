@@ -19,7 +19,7 @@ import type { Api, FileStamp, SaveErrorCode, SaveResult } from '../../shared/ipc
 import type { Settings } from '../../shared/settings-schema'
 import type { EngineClient } from '../engine/client'
 import type { SaveFailure } from '../engine/types'
-import type { DocModel } from './docModel'
+import type { DocEditState, DocModel } from './docModel'
 import { pathKey } from '../../shared/util'
 import { fileName, type Tab } from './tabs'
 
@@ -192,6 +192,22 @@ export function createSaveRunner(run: (id: string, mode: SaveMode) => Promise<Sa
     },
     inFlight: (id) => running.get(id)
   }
+}
+
+/**
+ * Whether Save (Ctrl+S, the toolbar's Save) does something for a document
+ * in this edit state: it has changes to write (or edits on their way, or
+ * one begun and not sent yet, `openEdit`: text being typed into a field,
+ * which a save sends first), or the 'save-as' save mode makes every save ask for a file (`saveTab`). Never
+ * while a save is under way.
+ */
+export function canSaveNow(
+  edit: Pick<DocEditState, 'dirty' | 'pending' | 'saving'>,
+  saveMode: Settings['saveMode'],
+  openEdit = false
+): boolean {
+  if (edit.saving) return false
+  return saveMode === 'save-as' || edit.dirty || edit.pending > 0 || openEdit
 }
 
 /**

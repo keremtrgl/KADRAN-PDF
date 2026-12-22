@@ -14,7 +14,7 @@ export interface Tab {
   /** 'engine-stopped': the PDF engine failed, which says nothing about the file. */
   error?: OpenFailure | FileErrorCode | 'engine-stopped'
   info?: DocInfo
-  /** The file as it was read or last saved; a save to its path checks it is still so. */
+  /** The file as it was read or last saved; a save to its path checks it is still so. A tab that waits for a password has it too. */
   stamp?: FileStamp
   /**
    * The file the engine's document was opened (or last rebased) from: the
@@ -41,6 +41,8 @@ export interface TabsState {
   close(id: string): void
   activate(id: string): void
   update(id: string, patch: Partial<Tab>): void
+  /** Puts `tab`, which has an id of its own, in the place of the tab `id`; it is the active one when that was. */
+  replace(id: string, tab: Tab): void
   next(): void
   prev(): void
 }
@@ -133,6 +135,13 @@ export function createTabsStore(deps: TabsDeps): UseBoundStore<StoreApi<TabsStat
         set(({ tabs }) =>
           tabs.some((t) => t.id === id)
             ? { tabs: tabs.map((t) => (t.id === id ? { ...t, ...patch, id } : t)) }
+            : {}
+        ),
+
+      replace: (id, tab) =>
+        set(({ tabs, activeId }) =>
+          tabs.some((t) => t.id === id)
+            ? { tabs: tabs.map((t) => (t.id === id ? tab : t)), activeId: activeId === id ? tab.id : activeId }
             : {}
         ),
 

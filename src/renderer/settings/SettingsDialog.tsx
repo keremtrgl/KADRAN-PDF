@@ -6,6 +6,7 @@
 // (React.lazy): nothing App loads at its start may import from here, types
 // aside.
 import { useTranslation } from 'react-i18next'
+import type { UninstallApi } from '@kadran/ui/ui/UninstallSection'
 import type { Api } from '../../shared/ipc'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings-schema'
 import { TabbedDialog, type TabbedDialogTab } from '../../shared/ui/TabbedDialog'
@@ -29,7 +30,9 @@ export interface SettingsTabProps {
 }
 
 export interface SettingsDialogProps {
-  api: Pick<Api, 'openDefaultApps' | 'getVersion' | 'speechVoices' | 'openSpeechSettings'> & PrinterApi
+  api: Pick<Api, 'openDefaultApps' | 'getVersion' | 'openAboutLink' | 'speechVoices' | 'openSpeechSettings'> &
+    PrinterApi &
+    UninstallApi
   /** The tab it opens on: 'general', 'view', 'saving', 'notes', 'print', 'shortcuts' or 'about'. */
   initial?: string
   onClose(): void
@@ -62,7 +65,7 @@ export default function SettingsDialog({ api, initial, onClose }: SettingsDialog
       id: 'general',
       label: 'settings.tabs.general',
       keys: ['language', 'theme', 'restoreTabs'],
-      draw: (props) => <GeneralTab {...props} openDefaultApps={api.openDefaultApps} />
+      draw: (props) => <GeneralTab {...props} openDefaultApps={api.openDefaultApps} uninstall={api} />
     },
     {
       id: 'view',

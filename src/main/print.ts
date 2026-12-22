@@ -37,6 +37,7 @@ import { app, BrowserWindow, dialog, ipcMain, type WebContents, type WebContents
 import {
   IPC,
   type DirectPrint,
+  type FileStamp,
   type PrinterDetails,
   type PrinterInfo,
   type PrintPaper,
@@ -45,8 +46,12 @@ import {
 } from '../shared/ipc'
 import { parsePrintJob } from '../shared/printPages'
 import { expandCopies } from '../shared/printSheets'
+import { sameStamp } from '../shared/stamp'
 import { messageOf } from '../shared/util'
-import { isAllowed, isLocalDrivePath, MAX_FILE_BYTES, readAllowed } from './files'
+import TEXTS from 'virtual:main-texts'
+import { resolveLanguage } from '../shared/lang'
+import { isDocumentPathShape } from './docPath'
+import { fileStamp, isAllowed, MAX_FILE_BYTES, readAllowed } from './files'
 import {
   listPrinters,
   openPrinterPreferences,
@@ -56,11 +61,16 @@ import {
   type Spool,
   type SpoolResult
 } from './printers'
+import { holdAwake } from './keepAwake'
+import { chooseOutputFile, outputName } from './printOutput'
+import { createListedCheck, exportTargetRefused, nodeSafeSaveFs } from './safeSave'
 import { createSecureWindow, focusWindow, loadRendererPage } from './security'
+import { getSettings } from './settings'
 
 const DONE: PrintResult = { ok: true }
 const CANCELLED: PrintResult = { ok: false, reason: 'cancelled' }
 const FAILED: PrintResult = { ok: false, reason: 'failed' }
+const CHANGED: PrintResult = { ok: false, reason: 'changed' }
 const NOT_PERMITTED: PrintResult = { ok: false, reason: 'not-permitted' }
 const NO_PRINTER: PrintResult = { ok: false, reason: 'no-printer' }
 
@@ -215,30 +225,37 @@ const isListed = (name: unknown): name is string =>
 const isPaperId = (paper: unknown): paper is number =>
   typeof paper === 'number' && Number.isInteger(paper) && paper >= 1 && paper <= 65535
 
-/** Characters a Windows file name cannot hold. */
-const NOT_IN_NAME = /[<>:"/\\|?*\u0000-\u001f]/g
-
-/** The file name suggested for a printer's output: the document's name, as a file of `type`. */
-function outputName(title: string, type: 'pdf' | 'oxps'): string {
-  const stem = title.replace(/\.pdf$/i, '').replace(NOT_IN_NAME, '_').trim()
-  return `${stem || 'document'}.${type}`
-}
-
 /**
  * Asks, over the app's window, for the file a printer that asks for a file
  * name (PrinterDetails.savesAs) writes: the path chosen, or null when the
  * user cancelled. Main asks instead of the driver, whose own question would
- * come from the hidden bridge and might never be seen. The filter names
- * stay untranslated: the main process has no i18n.
+ * come from the hidden bridge and might never be seen. A document the
+ * program has open or opened is refused, by any name for it, and the user is
+ * asked again (printOutput.ts). The filter names stay untranslated.
  */
 async function askOutputFile(owner: WebContents, title: string, type: 'pdf' | 'oxps'): Promise<string | null> {
-  const options: Electron.SaveDialogOptions = {
-    defaultPath: outputName(title, type),
-    filters: [type === 'oxps' ? { name: 'OpenXPS', extensions: ['oxps'] } : { name: 'PDF', extensions: ['pdf'] }]
-  }
-  const win = owner.isDestroyed() ? null : BrowserWindow.fromWebContents(owner)
-  const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
-  return result.canceled || !result.filePath ? null : result.filePath
+  const texts = TEXTS[resolveLanguage(getSettings().language, app.getPreferredSystemLanguages())]
+  const win = (): BrowserWindow | null => (owner.isDestroyed() ? null : BrowserWindow.fromWebContents(owner))
+  const listed = createListedCheck(nodeSafeSaveFs)
+  return chooseOutputFile({
+    suggested: outputName(title, type, texts.print.fileName),
+    show: async (defaultPath) => {
+      const options: Electron.SaveDialogOptions = {
+        defaultPath,
+        filters: [type === 'oxps' ? { name: 'OpenXPS', extensions: ['oxps'] } : { name: 'PDF', extensions: ['pdf'] }]
+      }
+      const parent = win()
+      const result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+      return result.canceled || !result.filePath ? null : result.filePath
+    },
+    refused: (path) => exportTargetRefused(path, nodeSafeSaveFs, listed),
+    warn: async () => {
+      const options: Electron.MessageBoxOptions = { type: 'warning', message: texts.pages.saveError['not-allowed'], noLink: true }
+      const parent = win()
+      if (parent) await dialog.showMessageBox(parent, options)
+      else await dialog.showMessageBox(options)
+    }
+  })
 }
 
 /**
@@ -495,13 +512,29 @@ function printInWindow(owner: WebContents, payload: PrintWindowJob, direct: Dire
   })
 }
 
+/**
+ * The file at `path` while it is the one `stamp` names, before and after it
+ * is read (another program may be writing it); null when it is not, or
+ * cannot be read. One that changed is not read at all.
+ */
+async function readIfStill(path: string, stamp: FileStamp): Promise<Uint8Array | null> {
+  const still = async (): Promise<boolean> => {
+    const now = await fileStamp(path)
+    return now.ok && sameStamp(now.stamp, stamp)
+  }
+  if (!(await still())) return null
+  const file = await readAllowed(path)
+  return file.ok && (await still()) ? file.bytes : null
+}
+
 async function runPrint(owner: WebContents, raw: unknown): Promise<PrintResult> {
   const request = parsePrintJob(raw)
   // One job at a time: a second one is refused, not queued.
   if (!request || busy) return FAILED
-  // Before any file system call: only a file on a local drive, and only one
-  // the page was given. The renderer's word is not taken for either.
-  if (!isLocalDrivePath(request.path)) return FAILED
+  // Before any file system call: only a file on a local drive or a network
+  // share, and only one the page was given (the allow list: a share path is
+  // on it only when the user opened it). The renderer's word is not taken.
+  if (!isDocumentPathShape(request.path) || !isAllowed(request.path)) return FAILED
   const { direct } = request
   if (direct) {
     // A test run prints only into a file; a named printer must be one the
@@ -512,8 +545,10 @@ async function runPrint(owner: WebContents, raw: unknown): Promise<PrintResult> 
   busy = true
   busyOwner = owner
   cancelRequested = false
+  // The computer does not go to sleep in the middle of a print (keepAwake.ts).
+  const letSleep = holdAwake()
   try {
-    let bytes: Uint8Array
+    let bytes: Uint8Array | null
     if (request.bytes !== undefined) {
       // The document with its unsaved changes: the file is not read, but the
       // page must still have been given it, and the bytes are bounded like a
@@ -521,12 +556,17 @@ async function runPrint(owner: WebContents, raw: unknown): Promise<PrintResult> 
       if (!isAllowed(request.path)) return FAILED
       if (request.bytes.length === 0 || request.bytes.length > MAX_FILE_BYTES) return FAILED
       bytes = request.bytes
+    } else if (request.stamp !== undefined) {
+      // The document on screen is printed: when the file is no longer what
+      // was opened, the page is told and sends the document itself.
+      bytes = await readIfStill(request.path, request.stamp)
     } else {
       const file = await readAllowed(request.path)
       if (!file.ok) return FAILED
       bytes = file.bytes
     }
     if (cancelRequested || owner.isDestroyed()) return CANCELLED
+    if (bytes === null) return CHANGED
     const payload: PrintWindowJob = { bytes, pages: request.pages, dpi: request.dpi }
     if (request.password !== undefined) payload.password = request.password
     if (direct) payload.direct = { settings: direct.settings, copies: direct.copies }
@@ -537,6 +577,7 @@ async function runPrint(owner: WebContents, raw: unknown): Promise<PrintResult> 
     active?.finish(FAILED)
     return FAILED
   } finally {
+    letSleep()
     busy = false
     busyOwner = null
   }

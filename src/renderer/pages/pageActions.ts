@@ -13,6 +13,8 @@ import type { Api, PickedPdf } from '../../shared/ipc'
 export interface Notice {
   key: string
   values?: Record<string, string>
+  /** The path of a file just written, which the message offers to open. */
+  open?: string
 }
 
 export type PageActionResult = EditOutcome | Notice | null
@@ -170,7 +172,8 @@ export function createPageActions(deps: PageActionDeps): PageActions {
         console.error('The pages could not be extracted:', error)
         return { key: 'pages.extract.failed' }
       }
-      return savedNotice(result, 'pages.extract.done')
+      const notice = savedNotice(result, 'pages.extract.done')
+      return notice && result.ok ? { ...notice, open: result.path } : notice
     }
   }
 }

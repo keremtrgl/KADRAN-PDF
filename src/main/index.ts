@@ -1,13 +1,14 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme, powerMonitor, powerSaveBlocker, screen, session } from 'electron'
 import { BRAND } from '../shared/brand'
 import type { StartupNotice } from '../shared/ipc'
 import type { Theme } from '../shared/settings-schema'
 import { createCloseGuard } from './closeGuard'
 import { confirmUnanswered } from './closeDialog'
 import { initConvertTemp, removeJobsSync } from './convert/jobs'
-import { cancelAllRuns } from './convert/runner'
+import { cancelAllRuns, restartAllRunTimers } from './convert/runner'
 import { createCrashLimiter } from './crashLimiter'
 import { registerWithWindows } from './defaultApp'
 import {
@@ -20,7 +21,10 @@ import {
   pdfPathsFromArgv
 } from './files'
 import { installLanguage, readInstallInfo, type InstallInfo } from './installInfo'
-import { registerIpc, sendCloseRequest, sendFullscreen, sendOpenFiles } from './ipc'
+import { computerWoke, initKeepAwake } from './keepAwake'
+import { loadWindowState, MIN_SIZE, placeWindow, saveWindowState } from './windowState'
+import { goOffline, prepareOffline } from './offline'
+import { registerIpc, sendCloseRequest, sendFileMissing, sendFullscreen, sendOpenFiles } from './ipc'
 import { getRecent, initRecent, touchRecent, touchRecentMany } from './recent'
 import { failPrintWindow, refusesToClose, registerPrint } from './print'
 import {
@@ -39,15 +43,18 @@ import { getSession, initSession, setSession } from './session'
 import { disposeSpeech, registerSpeech } from './speech'
 import { getSettings, initSettings, updateSettings } from './settings'
 import { initSignatures } from './signatures'
+import { createAppUninstaller, registerUninstall, type Uninstaller } from './uninstall'
 import { initBookmarks } from './bookmarks'
 import { clearPageLogsSync, forgetPageLogs, initRecovery } from './recovery'
 import {
-  chooseStartupPaths,
   createHangWatch,
   createPathQueue,
   createTabTracker,
+  namesMissingPdf,
   parseTabsReport,
-  reportsUnsaved
+  reportsUnsaved,
+  sessionToSave,
+  startupChoice
 } from './startup'
 
 /** The window's colour before the page has drawn, so it does not flash in the other theme. */
@@ -62,18 +69,33 @@ const WINDOW_ICON = app.isPackaged
   ? join(process.resourcesPath, 'icons', 'kadran-pdf.ico')
   : join(__dirname, '..', '..', 'resources', 'icons', 'kadran-pdf.ico')
 
-function createWindow(): BrowserWindow {
+function createWindow(userData: string): BrowserWindow {
+  // Where and how large it was last time, on a screen still connected
+  // (windowState.ts). A test run off screen neither reads nor keeps it.
+  const offscreen = isOffscreenForTests()
+  const placed = placeWindow(offscreen ? null : loadWindowState(userData), screen.getAllDisplays())
   const win = createSecureWindow('app', {
-    width: 1280,
-    height: 800,
-    minWidth: 640,
-    minHeight: 480,
+    ...(placed.x !== undefined && placed.y !== undefined ? { x: placed.x, y: placed.y } : {}),
+    width: placed.width,
+    height: placed.height,
+    minWidth: MIN_SIZE.width,
+    minHeight: MIN_SIZE.height,
     show: false,
     title: BRAND.productName,
     icon: WINDOW_ICON,
     backgroundColor: windowBackground(getSettings().theme)
   })
-  win.once('ready-to-show', () => showWindow(win))
+  win.once('ready-to-show', () => {
+    // Maximising shows the window too.
+    if (placed.maximized && !offscreen) win.maximize()
+    else showWindow(win)
+  })
+  // Kept at every close that is asked (a close the page holds back is asked
+  // again, and kept again). Not in full screen, whose bounds are the screen's.
+  win.on('close', () => {
+    if (offscreen || win.isDestroyed() || win.isFullScreen()) return
+    saveWindowState(userData, { ...win.getNormalBounds(), maximized: win.isMaximized() })
+  })
   // The page keeps its own state of full screen (and presentation) in step.
   win.on('enter-full-screen', () => sendFullscreen(win, true))
   win.on('leave-full-screen', () => sendFullscreen(win, false))
@@ -105,15 +127,6 @@ function safely(what: string, fn: () => void): void {
   }
 }
 
-function isExistingFile(path: string): boolean {
-  if (!isLocalDrivePath(path)) return false
-  try {
-    return statSync(path).isFile()
-  } catch {
-    return false
-  }
-}
-
 /** The least time between two recoveries of the app's window (from a foreign page or a crash). */
 const RECOVERY_GAP_MS = 5000
 /** At most this many recoveries with the tabs in RECOVERY_WINDOW_MS; then the window comes back without them. */
@@ -141,8 +154,17 @@ function start(): void {
    * change it. That happens only for a close that goes through (closeGuard).
    */
   let saved = false
+  /** A command line named a PDF that is not there; the page has not been told yet. */
+  let fileMissing = false
+  const tellFileMissing = (): void => {
+    if (!fileMissing || !pageReady || !win || win.isDestroyed()) return
+    fileMissing = false
+    sendFileMissing(win)
+  }
   /** The page's last report says a document has unsaved changes (see reportsUnsaved). */
   let unsaved = false
+  /** "Uninstall this app" (uninstall.ts), once the app is ready. */
+  let uninstaller: Uninstaller | null = null
 
   const schedule = (fn: () => void, ms: number): (() => void) => {
     const timer = setTimeout(fn, ms)
@@ -153,8 +175,9 @@ function start(): void {
     touchRecentMany: (entries) => safely('recent list', () => touchRecentMany(entries)),
     // Main decides, as it records the tabs, which files are writable; the
     // renderer has no say (see session.ts).
-    setSession: (paths) =>
-      safely('session', () => setSession(paths.map((path) => ({ path, writable: isWriteAllowed(path) })))),
+    setSession: (paths, absent) =>
+      safely('session', () => setSession(sessionToSave(paths, absent, isWriteAllowed))),
+    keepsAbsent: () => getSettings().restoreTabs,
     schedule
   })
   const saveForQuit = (byPage = false): void => {
@@ -183,7 +206,9 @@ function start(): void {
     },
     quit: () => app.quit(),
     now: Date.now,
-    confirmUnanswered: () => confirmUnanswered(win && !win.isDestroyed() ? win : null)
+    confirmUnanswered: () => confirmUnanswered(win && !win.isDestroyed() ? win : null),
+    // The app stays: an uninstall that asked for this close is off with it.
+    onStay: () => uninstaller?.stay()
   })
   /**
    * The page was replaced or its process is gone: its documents went with
@@ -192,6 +217,7 @@ function start(): void {
   const pageGone = (): void => {
     unsaved = false
     guard.reset()
+    tracker.newPage()
     // Its recovery logs are kept for the page that comes next to offer.
     forgetPageLogs()
   }
@@ -288,6 +314,8 @@ function start(): void {
     const target = win && !win.isDestroyed() ? win : null
     if (target && pageReady) sendOpenFiles(target, paths)
     else queue.push(paths)
+    fileMissing ||= namesMissingPdf(argv, workingDirectory)
+    tellFileMissing()
     if (target) bringToFront(target)
   })
 
@@ -297,6 +325,19 @@ function start(): void {
     // Ctrl+Shift+I (developer tools) before the page sees them. The page's
     // own shortcuts (renderer/shortcuts.ts) take these keys instead.
     Menu.setApplicationMenu(null)
+    // Before the first window: no host resolver, no web permission, no spell
+    // checker dictionary fetched from Google (offline.ts).
+    goOffline(app, session.defaultSession)
+    // Conversions and prints keep Windows from sleeping while they run, and
+    // their time limits start over when it wakes (keepAwake.ts).
+    initKeepAwake(() => {
+      const id = powerSaveBlocker.start('prevent-app-suspension')
+      return () => powerSaveBlocker.stop(id)
+    })
+    powerMonitor.on('resume', () => {
+      restartAllRunTimers()
+      computerWoke()
+    })
     const userData = app.getPath('userData')
     initSettings(userData)
     // A copy the installer made has its install.json beside the exe; a Store
@@ -314,8 +355,9 @@ function start(): void {
     initSignatures(userData)
     initBookmarks(userData)
     initRecovery(userData)
-    // Only where the conversion jobs will go; nothing is created or swept
-    // until the first one (§5.2). A test profile keeps them in itself.
+    // Only where the conversion jobs will go; nothing is created until the
+    // first one, and old leftovers are swept a little later (§5.2). A test
+    // profile keeps them in itself.
     initConvertTemp(
       testUserData ? join(userData, 'convert-tmp') : join(app.getPath('temp'), `${BRAND.appId}-convert`)
     )
@@ -331,6 +373,7 @@ function start(): void {
     argvPaths.forEach(allowReadWrite)
     queue.push(argvPaths)
     const commandLine = argvPaths.length > 0
+    fileMissing ||= namesMissingPdf(process.argv, process.cwd())
 
     // Every request of the app's page is answered for its own window only.
     const fromAppWindow = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean =>
@@ -338,8 +381,8 @@ function start(): void {
 
     registerIpc({
       isAppSender: fromAppWindow,
-      startupPaths: (sender) => {
-        if (win && !win.isDestroyed() && sender === win.webContents) pageReady = true
+      startupPaths: async (sender) => {
+        const fromAppPage = win !== null && !win.isDestroyed() && sender === win.webContents
         // After too many crashes the session is not reopened; files that
         // arrived since (from a second instance) still are.
         const skipSession = withoutTabs
@@ -347,13 +390,23 @@ function start(): void {
         const entries = getSession()
         const session = entries.map((entry) => entry.path)
         const writableInSession = new Set(entries.filter((entry) => entry.writable).map((entry) => entry.path))
-        const choice = chooseStartupPaths({
-          queued: queue.take(),
+        const restoreTabs = !skipSession && getSettings().restoreTabs
+        const choice = await startupChoice({
+          queue,
           commandLine,
-          restoreTabs: !skipSession && getSettings().restoreTabs,
+          restoreTabs,
           session,
-          exists: isExistingFile
+          stat,
+          // Ready only now: files a second instance passes while the drives are
+          // asked wait in the queue, taken right after, rather than reaching a
+          // page that has not had its startup paths yet.
+          ready: () => {
+            if (fromAppPage && win && !win.isDestroyed() && sender === win.webContents) pageReady = true
+            tellFileMissing()
+          }
         })
+        const { absent } = choice
+        if (absent) tracker.setAbsent(entries.filter((entry) => absent.includes(entry.path)))
         if (choice.session.length !== session.length) {
           const kept = choice.session.map((path) => ({ path, writable: writableInSession.has(path) }))
           safely('session', () => setSession(kept))
@@ -390,8 +443,10 @@ function start(): void {
 
     registerPrint(fromAppWindow)
     registerSpeech(fromAppWindow)
+    uninstaller = createAppUninstaller(installInfo, testUserData)
+    registerUninstall(fromAppWindow, uninstaller)
 
-    win = createWindow()
+    win = createWindow(userData)
     const appWindow = win
     // An installed copy whose folder was moved registers itself again, from
     // where it is now, once the window is up (reRegister.ts). Nothing is
@@ -450,6 +505,7 @@ function start(): void {
       readyBeforeHang = false
       pageReady = true
       sendOpenFiles(appWindow, queue.take())
+      tellFileMissing()
     })
     // Only a navigation that was committed replaces the page. A load that
     // merely starts may still be blocked by will-navigate, and the page that
@@ -468,8 +524,15 @@ function start(): void {
     // app as keeping it from ending the session). Once the session really
     // ends nothing can be held any more: the session is saved, and unsaved
     // changes are lost.
-    win.on('query-session-end', (event) => guard.onSessionEnding(() => event.preventDefault()))
-    win.on('session-end', () => saveForQuit())
+    win.on('query-session-end', (event) => {
+      // No uninstaller is started into a session that is ending.
+      uninstaller?.stay()
+      guard.onSessionEnding(() => event.preventDefault())
+    })
+    win.on('session-end', () => {
+      uninstaller?.stay()
+      saveForQuit()
+    })
   })
 
   // Every quit: the last window closed, a quit from the taskbar, Playwright.
@@ -478,14 +541,20 @@ function start(): void {
   app.on('window-all-closed', () => app.quit())
   // The app is going: a conversion still running is killed with all it
   // started, and this run's job folders go with it.
-  app.on('will-quit', () => {
+  app.on('will-quit', (event) => {
     cancelAllRuns()
     removeJobsSync()
     disposeSpeech()
+    // The very last thing: every window is closed and nothing of the app
+    // runs but this process, which ends now.
+    uninstaller?.onWillQuit(event)
   })
 }
 
-app.setAppUserModelId(BRAND.userModelId)
+// The installer's shortcuts carry this id, so that the window groups with
+// them on the taskbar. A Store package has an id of its own, which Windows
+// gives the process; another one would keep a pinned icon and the window apart.
+if (!process.windowsStore) app.setAppUserModelId(BRAND.userModelId)
 
 // End-to-end tests point the app at a throw-away profile so they never read
 // or change the developer's real data. A packaged build ignores the variable.
@@ -496,6 +565,10 @@ if (testUserData) app.setPath('userData', testUserData)
 // A test run off screen makes no sound (read aloud plays through the page's
 // AudioContext). The switch must be set before the app is ready.
 if (isOffscreenForTests()) app.commandLine.appendSwitch('mute-audio')
+
+// The app never goes online: Chromium's own traffic, name lookups and proxy
+// auto-detection are switched off before the app is ready (offline.ts).
+prepareOffline(app)
 
 if (app.requestSingleInstanceLock()) {
   start()

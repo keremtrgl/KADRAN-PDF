@@ -22,6 +22,7 @@
     "prevPage": "Página anterior",
     "nextPage": "Página siguiente",
     "pageNumber": "Número de página",
+    "noSuchPage": "No existe esa página. La última página es la {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Alejar",
     "zoomIn": "Acercar",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Cerrar {{name}}",
     "list": "Documentos abiertos",
-    "unsavedName": "{{name}}, cambios sin guardar"
+    "unsavedName": "{{name}}, cambios sin guardar",
+    "copyPath": "Copiar la ruta",
+    "pathCopied": "Ruta copiada al portapapeles."
   },
   "split": {
     "menu": "Lado a lado",
@@ -128,6 +131,7 @@
     "wrong": "Contraseña incorrecta. Inténtalo de nuevo."
   },
   "print": {
+    "fileName": "{{name}} - impreso",
     "preparing": "Preparando la impresión… {{done}}/{{total}}",
     "printing": "Imprimiendo…",
     "cancel": "Cancelar",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Solo se pueden abrir archivos PDF.",
     "closeTab": "Cerrar pestaña",
     "repaired": "El archivo estaba dañado y se reparó para abrirlo."
+  },
+  "reopen": {
+    "loaded": "«{{name}}» ha cambiado en el disco. Se muestra la versión nueva.",
+    "unsaved": "«{{name}}» ha cambiado en el disco. La pestaña sigue mostrando tu versión porque tiene cambios sin guardar. Para ver la versión nueva, guarda la tuya con otro nombre con Guardar como y después vuelve a abrir el archivo.",
+    "notLoaded": "«{{name}}» no se puede cargar en este momento. La pestaña sigue mostrando la versión anterior. Vuelve a abrir el archivo dentro de un momento.",
+    "password": "«{{name}}» ha cambiado en el disco y la versión nueva necesita una contraseña. La pestaña sigue mostrando la versión anterior. Para ver la nueva, cierra la pestaña y vuelve a abrir el archivo.",
+    "notPdf": "«{{name}}» ha cambiado en el disco. No se pudo abrir la versión nueva: puede estar dañada o no ser un PDF. La pestaña sigue mostrando la versión anterior."
   },
   "notice": {
     "dismiss": "Cerrar"
@@ -430,6 +441,7 @@
     "discardAll": "Descartar todo",
     "later": "Más tarde",
     "missing": "El archivo ya no está, así que los cambios no se pueden restaurar.",
+    "unreachable": "No se puede acceder al archivo en este momento, así que los cambios aún no se pueden restaurar. Elige Más tarde para volver a intentarlo en el próximo inicio.",
     "changed": "El archivo ha cambiado desde entonces, así que los cambios no se pueden aplicar.",
     "truncated": "El registro de estos cambios está incompleto, así que no se pueden restaurar.",
     "failed": "No se pudieron restaurar los cambios de «{{name}}».",
@@ -490,6 +502,7 @@
       "label": "Combinar archivos",
       "title": "Combinar archivos",
       "list": "Archivos para combinar",
+      "empty": "Añade los PDF que quieres combinar y ponlos en orden.",
       "thisDocument": "Este documento",
       "add": "Añadir archivos…",
       "up": "Subir",
@@ -515,7 +528,7 @@
       "badRanges": "Escribe páginas como 1-3, 5, 8- (de 1 a {{last}}), cada página una vez.",
       "badSize": "Las páginas por archivo deben ser un número entero de al menos 1.",
       "run": "Dividir",
-      "done": "{{files}} archivos guardados en «{{folder}}».",
+      "done": "Archivos guardados en «{{folder}}»: {{files}}.",
       "failed": "No se pudo dividir el documento."
     },
     "compress": {
@@ -549,6 +562,7 @@
       "noComma": "Una contraseña no puede contener comas.",
       "same": "Las dos contraseñas deben ser distintas.",
       "mismatch": "Las contraseñas no coinciden.",
+      "needBoth": "Se necesitan las dos contraseñas: una para abrir el archivo y la de propietario para cambiar los permisos.",
       "length": "Una contraseña puede tener como máximo 64 caracteres.",
       "run": "Guardar copia",
       "fileName": "{{name}} - protegido",
@@ -600,6 +614,7 @@
     "progressPercent": "Convirtiendo… {{percent}} %",
     "finishedAnyway": "La conversión ya había terminado; el archivo se guardó como «{{name}}».",
     "stop": "Detener",
+    "stopping": "Deteniendo…",
     "showInFolder": "Mostrar en la carpeta",
     "showFailed": "No se pudo mostrar la carpeta.",
     "close": "Cerrar",
@@ -635,6 +650,7 @@
       "label": "Convertir a Word",
       "layoutNote": "Es posible que las páginas con varias columnas, las tablas y las imágenes flotantes no se conserven exactamente.",
       "run": "Convertir",
+      "analysing": "Analizando las páginas…",
       "done": "Archivo de Word guardado como «{{name}}».",
       "skipped": "«{{name}}» se guardó, pero estas páginas no se pudieron convertir: {{pages}}.",
       "encrypted": "El documento está protegido con contraseña. Quita primero la contraseña.",
@@ -800,6 +816,7 @@
         "prevPage": "Página anterior",
         "firstPage": "Primera página",
         "lastPage": "Última página",
+        "goToPage": "Ir a una página",
         "find": "Buscar en el documento",
         "addBookmark": "Añadir un marcador a la página",
         "undo": "Deshacer",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Desinstalar {{product}}",
+    "hint": "{{product}} se cierra y se abre su desinstalador. No se quita nada hasta que lo confirmes allí.",
+    "storeHint": "Abre la lista de aplicaciones instaladas de Windows. Busca {{product}} y elige Desinstalar.",
+    "button": "Desinstalar…",
+    "openApps": "Abrir aplicaciones instaladas",
+    "question": "¿Cerrar {{product}} y abrir el desinstalador?",
+    "text": "Si hay cambios sin guardar, se te pregunta antes. Tus documentos no se eliminan. En el desinstalador eliges si también se eliminan tu configuración y tus firmas.",
+    "confirm": "Cerrar y continuar",
+    "cancel": "Cancelar",
+    "busy": "{{product}} no se puede cerrar mientras la ventana de impresión está abierta. Termina primero de imprimir y vuelve a intentarlo.",
+    "missing": "No se encontró el desinstalador. Puedes desinstalar {{product}} desde la lista de aplicaciones instaladas de Windows.",
+    "settingsFailed": "No se pudo abrir la Configuración de Windows. Abre Configuración desde el menú Inicio y ve a Aplicaciones.",
+    "notStarted": {
+      "message": "No se pudo iniciar el desinstalador.",
+      "detail": "{{product}} sigue instalado. Puedes desinstalarlo desde la lista de aplicaciones instaladas de Windows.",
+      "openApps": "Abrir aplicaciones instaladas",
+      "close": "Cerrar"
+    }
+  },
   "about": {
     "tab": "Acerca de",
     "version": "Versión",
     "license": "Licencia: {{license}}",
     "sourceCode": "Código fuente",
+    "rate": "Valorar {{product}} en Microsoft Store",
     "components": "Componentes de terceros",
     "componentLicense": "Licencia",
     "website": "Sitio web",
@@ -852,11 +890,11 @@
       },
       "2": {
         "title": "Tus herramientas",
-        "text": "El botón Herramientas reúne notas, resaltados, firmas, herramientas de páginas y conversiones. Las herramientas de lectura (modos de lectura, lectura en voz alta, dos documentos en paralelo) están en la barra de herramientas."
+        "text": "El botón Herramientas reúne notas, resaltados, firmas, herramientas de páginas y conversiones. Las herramientas de lectura (modos de lectura, lectura en voz alta, dos documentos lado a lado) están en la barra de herramientas."
       },
       "3": {
-        "title": "Ayuda y ajustes",
-        "text": "Pulsa {{help}} en cualquier momento para la ayuda y {{settings}} para los ajustes."
+        "title": "Ayuda y configuración",
+        "text": "Pulsa {{help}} en cualquier momento para la ayuda y {{settings}} para la configuración."
       }
     }
   },
@@ -897,8 +935,8 @@
     "welcome": {
       "title": "Bienvenido",
       "install": "Este asistente instala {{product}} {{version}} en tu equipo. Pulsa Siguiente para continuar.",
-      "update": "La versión {{old}} se actualizará a la versión {{new}}. Tus ajustes se conservan.",
-      "reinstall": "{{product}} {{version}} ya está instalado. Al reinstalarlo se renuevan los archivos del programa. Tus ajustes se conservan.",
+      "update": "La versión {{old}} se actualizará a la versión {{new}}. Tu configuración se conserva.",
+      "reinstall": "{{product}} {{version}} ya está instalado. Al reinstalarlo se renuevan los archivos del programa. Tu configuración se conserva.",
       "downgrade": "En este equipo ya hay instalada una versión más reciente ({{old}}). La versión {{new}} no puede sustituirla."
     },
     "language": {
@@ -978,8 +1016,8 @@
       "title": "Desinstalación de {{product}}",
       "question": "¿Desinstalar {{product}}?",
       "text": "Se quitarán el programa, sus accesos directos y sus asociaciones de archivos.",
-      "deleteUserData": "Eliminar también mis ajustes y mis firmas",
-      "deleteUserDataHint": "Si no lo marcas, una instalación posterior volverá a encontrar tus ajustes.",
+      "deleteUserData": "Eliminar también mi configuración y mis firmas",
+      "deleteUserDataHint": "Si no lo marcas, una instalación posterior volverá a encontrar tu configuración.",
       "confirm": "Desinstalar",
       "progress": "Desinstalando",
       "done": "{{product}} se ha desinstalado.",

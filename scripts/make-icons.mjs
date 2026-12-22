@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 const resources = join(dirname(fileURLToPath(import.meta.url)), '..', 'resources')
 const dir = join(resources, 'icons')
 const appxDir = join(resources, 'appx')
-const NAMES = ['pdf', 'photo', 'vector', 'layout', 'motion', 'gallery', 'payroll', 'ebelge', 'udf', 'hub'].map((p) => `kadran-${p}`)
+const NAMES = ['pdf', 'photo', 'vector', 'layout', 'motion', 'gallery', 'payroll', 'ebelge', 'udf', 'disk', 'hub'].map((p) => `kadran-${p}`)
 const SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 const SMALL_MAX = 32
 const TILE = 2 / 3

@@ -11,8 +11,11 @@ import { removeTree, removeTreeSync, type RemoveRetries } from '../safeRemove'
  * only at the root's own `job-*` folders. Removal never follows a link or
  * junction (see safeRemove.ts).
  *
- * Loading the module does nothing and neither does initConvertTemp (§5.2):
- * the root is created, and old leftovers swept, by the first job only.
+ * Loading the module does nothing, and initConvertTemp only sets a timer
+ * (§5.2): the root is created by the first job, and old leftovers are swept
+ * once, by the first job or some seconds after the start, whichever comes
+ * first. (Someone who converted a file once and never again would otherwise
+ * keep a copy of it in the temp folder after a crash.)
  */
 export interface Job {
   /** The job's folder. */
@@ -25,18 +28,32 @@ export interface Job {
 
 /** Job folders from earlier runs that were last changed longer ago than this are swept. */
 const STALE_MS = 60 * 60 * 1000
+/** The sweep without a job runs this long after the start, when the first files are open. */
+const SWEEP_AFTER_MS = 10_000
 /** A file a killed process held a moment ago may still refuse to go. */
 const RETRIES: RemoveRetries = { retries: 5, delayMs: 200 }
 
 let root: string | null = null
 let swept = false
+let sweepTimer: ReturnType<typeof setTimeout> | undefined
 /** The folders of this run's jobs that are not removed yet. */
 const open = new Set<string>()
 
-/** Sets the folder the jobs go in. Creates nothing. */
+/** Sets the folder the jobs go in, and when it is swept without a job. Creates nothing. */
 export function initConvertTemp(path: string): void {
   root = path
   swept = false
+  clearTimeout(sweepTimer)
+  sweepTimer = setTimeout(() => void sweepOnce(path), SWEEP_AFTER_MS)
+  // Never keeps the program running.
+  sweepTimer.unref()
+}
+
+/** Sweeps old leftovers, once in a run. */
+async function sweepOnce(base: string): Promise<void> {
+  if (swept) return
+  swept = true
+  await sweep(base)
 }
 
 /** Removes the root's `job-*` folders older than STALE_MS. Any failure is let go: the next run tries again. */
@@ -67,15 +84,12 @@ function isPlainName(name: string): boolean {
   return name !== '' && name !== '.' && name !== '..' && !/[\\/:]/.test(name)
 }
 
-/** Starts a job in a new folder of its own; the first job of the run sweeps old leftovers first. */
+/** Starts a job in a new folder of its own; old leftovers are swept first, unless they were in this run. */
 export async function newJob(): Promise<Job> {
   const base = root
   if (base === null) throw new Error('The conversion folder is not set.')
   await mkdir(base, { recursive: true })
-  if (!swept) {
-    swept = true
-    await sweep(base)
-  }
+  await sweepOnce(base)
   const dir = join(base, `job-${randomUUID()}`)
   await mkdir(dir)
   open.add(dir)

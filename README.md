@@ -10,6 +10,8 @@
 - **Web sitesi:** <https://kadranapp.com.tr>
 - [Microsoft Store’dan ücretsiz indir](https://apps.microsoft.com/detail/9PK5WCFDRQ8B)
 
+<a href="https://apps.microsoft.com/detail/9PK5WCFDRQ8B?referrer=appbadge&cid=github"><img src="https://get.microsoft.com/images/tr%20dark.svg" width="180" alt="Microsoft Store’dan indir"></a>
+
 Kurulum dosyası şimdilik kod imzalı değildir. Windows ilk çalıştırmada "Windows kişisel bilgisayarınızı korudu" diyebilir: **Ek bilgi** → **Yine de çalıştır**. Store sürümünü Microsoft imzalar, bu uyarı orada çıkmaz.
 
 ## Kaynak kodu ve lisans
@@ -49,6 +51,8 @@ Program internete bağlanmaz ve hiçbir şey göndermez. Dosyalarınız bilgisay
 - **Installer:** `KadranPDF-Setup-<version>-x64.exe` on the [Releases](https://github.com/keremtrgl/KADRAN-PDF/releases) page. Each release lists the SHA-256.
 - **Website:** <https://kadranapp.com.tr>
 - [Download for free from the Microsoft Store](https://apps.microsoft.com/detail/9PK5WCFDRQ8B)
+
+<a href="https://apps.microsoft.com/detail/9PK5WCFDRQ8B?referrer=appbadge&cid=github"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="180" alt="Get it from Microsoft"></a>
 
 The installer is not code-signed yet, so Windows SmartScreen may warn on first run: **More info** → **Run anyway**. The Store package is signed by Microsoft.
 

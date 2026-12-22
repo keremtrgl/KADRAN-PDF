@@ -9,15 +9,23 @@ Chương trình này mở, đọc, chú thích, điền, ký và in tệp PDF. C
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) hiện thanh bên với các trang, mục lục của tài liệu và dấu trang của bạn.
 - [[icon:PenTool]] [[ui:toolbar.tools]] mở bảng công cụ ở bên phải: ghi chú, vẽ, chữ ký, công cụ trang và chuyển đổi.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) thay đổi giao diện và cách hoạt động của chương trình.
+- [[icon:CircleHelp]] [[ui:help.title]] mở phần trợ giúp này, [[ui:tour.show]] (phần giới thiệu ngắn ở lần khởi động đầu tiên) và [[ui:report.menu]], giúp chuẩn bị một báo cáo về sự cố để bạn sao chép hoặc lưu; chương trình không gửi gì cả.
 
 ## Những bước đầu tiên
 
 1. Mở một tệp PDF bằng [[icon:FolderOpen]] [[ui:toolbar.open]] hoặc [[shortcut:open]]. Xem [[page:open|Mở tài liệu]].
-2. Di chuyển qua các trang bằng con lăn chuột, [[shortcut:nextPage]] và [[shortcut:prevPage]], hoặc nhập số trang vào ô trên thanh công cụ.
+2. Di chuyển qua các trang bằng con lăn chuột, hoặc nhập số trang vào ô trên thanh công cụ ([[shortcut:goToPage]] đưa bạn đến ô đó); ở chế độ xem một trang, [[shortcut:nextPage]] và [[shortcut:prevPage]] lật trang.
 3. Thêm ghi chú hoặc chữ ký từ [[icon:PenTool]] [[ui:toolbar.tools]]. Xem [[page:notes|Ghi chú và đánh dấu]].
-4. Lưu các thay đổi bằng [[shortcut:save]].
+4. Lưu các thay đổi bằng [[icon:Save]] [[ui:settings.shortcuts.commands.save]] hoặc [[shortcut:save]]. Nếu bạn mở tệp từ danh sách tệp gần đây hoặc kéo tệp vào cửa sổ, chương trình sẽ hỏi nơi lưu tệp ở lần lưu đầu tiên.
 
 > Nhấn [[shortcut:help]] bất cứ lúc nào để mở phần trợ giúp này. Ô tìm kiếm của phần trợ giúp tìm mọi trang có nhắc đến một từ.
+
+## Lưu
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) trên thanh công cụ lưu tài liệu. Nút này bị làm mờ khi không có gì để lưu.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) lưu tài liệu với tên khác hoặc vào thư mục khác.
+- Trong cửa sổ hẹp, [[ui:settings.shortcuts.commands.saveAs]] nằm trong menu [[icon:Ellipsis]] [[ui:toolbar.more]]; trong cửa sổ rất hẹp, [[ui:toolbar.print]] cũng nằm ở đó.
+- [[settings:saving|Cài đặt Lưu]] quyết định [[shortcut:save]] lưu đè lên tệp hay hỏi nơi lưu mỗi lần. Nếu hỏi mỗi lần, [[ui:settings.shortcuts.commands.save]] không bao giờ bị làm mờ.
 
 # Mở tài liệu {#open}
 
@@ -31,6 +39,8 @@ Chương trình này mở, đọc, chú thích, điền, ký và in tệp PDF. C
 ## Tab
 
 Mỗi tài liệu mở trong một tab riêng. Đóng tab bằng nút [[icon:X]] của tab hoặc bằng [[shortcut:closeTab]]. Nếu tài liệu có thay đổi chưa lưu, chương trình sẽ hỏi trước xem bạn có muốn lưu không.
+
+Bấm chuột phải vào một tab, hoặc nhấn Shift+F10 trên tab, để có thêm hai lệnh: [[ui:convert.showInFolder]] hiện tệp trong File Explorer, và [[ui:tabs.copyPath]] sao chép đường dẫn đầy đủ của tệp vào bảng tạm. Với tệp nằm trong thư mục chia sẻ trên mạng, chỉ có [[ui:tabs.copyPath]].
 
 ## Tài liệu được bảo vệ bằng mật khẩu
 
@@ -57,7 +67,7 @@ Menu [[ui:toolbar.viewMode]] chọn cách sắp xếp các trang:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: các trang nối tiếp nhau từ trên xuống dưới.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: hai trang cạnh nhau, như một cuốn sách đang mở.
 
-[[shortcut:firstPage]] và [[shortcut:lastPage]] đi đến trang đầu và trang cuối.
+[[shortcut:firstPage]] và [[shortcut:lastPage]] đi đến trang đầu và trang cuối. [[shortcut:goToPage]] đặt con trỏ vào ô số trang trên thanh công cụ: nhập một số rồi nhấn Enter.
 
 ## Xoay chế độ xem
 
@@ -119,6 +129,8 @@ Bấm [[icon:PenTool]] [[ui:toolbar.tools]] để mở bảng công cụ. Chọn
 
 - [[icon:StickyNote]] [[ui:tools.note]]: bấm vào trang để thêm một ghi chú dán, rồi nhập nhận xét.
 - [[icon:Type]] [[ui:tools.freetext]]: bấm vào trang và nhập văn bản sẽ hiện ngay trên trang.
+
+> Văn bản tiếng Trung, tiếng Nhật hoặc tiếng Hàn không có dấu cách sẽ nằm trên một dòng trong hộp văn bản và bị cắt ở mép hộp, cả trong tệp đã lưu và khi in: nhấn Enter ở chỗ cần bắt đầu dòng mới. Văn bản tiếng Trung trong hộp văn bản và trường biểu mẫu được lưu bằng phông Microsoft YaHei của Windows; nếu Windows không có phông này (một số phiên bản), phông sẽ không được nhúng vào tệp, và chương trình khác chỉ hiển thị văn bản nếu có phông tiếng Trung. Văn bản tiếng Nhật và tiếng Hàn trong hộp văn bản và trường biểu mẫu được lưu mà không kèm theo phông: trên máy tính hoặc điện thoại không có phông phù hợp, văn bản có thể trông khác đi hoặc không hiển thị.
 
 ## Vẽ
 
@@ -199,6 +211,8 @@ Mở thanh bên ([[shortcut:toggleSidebar]]) và chọn [[ui:sidebar.pages]]. H�
 2. [[ui:pages.merge.add]] thêm tệp PDF vào danh sách; [[ui:pages.merge.up]], [[ui:pages.merge.down]] và [[ui:pages.merge.remove]] sắp xếp danh sách.
 3. Chọn [[ui:pages.merge.run]] và nơi lưu tệp mới.
 
+Khi không có tài liệu nào đang mở, [[icon:Combine]] [[ui:pages.merge.label]] cũng có trên màn hình bắt đầu. Khi đó danh sách bắt đầu trống, và sau khi tệp mới được lưu, thông báo sẽ đề nghị mở tệp đó.
+
 ## Tách tài liệu
 
 1. Bấm [[icon:Split]] [[ui:pages.split.label]] trong bảng công cụ.
@@ -244,7 +258,7 @@ Hai mục cuối cũng có trên màn hình bắt đầu, khi không có tài li
 
 # In {#print}
 
-1. Nhấn [[shortcut:print]] hoặc bấm [[icon:Printer]] [[ui:toolbar.print]].
+1. Nhấn [[shortcut:print]] hoặc bấm [[icon:Printer]] [[ui:toolbar.print]]. Trong cửa sổ rất hẹp, [[ui:toolbar.print]] nằm trong menu [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Chọn [[ui:printing.printer]], [[ui:printing.copies]] và [[ui:printing.range]].
 3. Kiểm tra phần [[ui:printing.preview]], rồi chọn [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Hai mục cuối cũng có trên màn hình bắt đầu, khi không có tài li
 - [[ui:printing.parts]]: tài liệu kèm ghi chú, chỉ tài liệu, hoặc chỉ các trường biểu mẫu.
 
 [[ui:printing.systemDialog]] in qua hộp thoại Windows quen thuộc; [[ui:printing.preferences]] mở cài đặt riêng của máy in. Các lựa chọn mặc định của hộp thoại được đặt trong [[settings:print|cài đặt In]].
+
+> Với [[ui:printing.systemDialog]], bạn cũng có thể chọn máy in ghi ra tệp, chẳng hạn Microsoft Print to PDF. Máy in như vậy sẽ hiện hộp thoại riêng để hỏi tên tệp: đừng bao giờ chọn tài liệu đang mở, nếu không tài liệu sẽ bị thay bằng hình ảnh bản in của chính nó, trong đó văn bản, ghi chú và trường biểu mẫu không còn chọn hay sửa được nữa.
 
 # Đọc to {#read-aloud}
 
@@ -282,7 +298,17 @@ Trong khi bạn làm việc, chương trình giữ riêng các thay đổi chưa
 
 Tính năng này được đặt trong [[settings:saving|cài đặt Lưu]], tại mục [[ui:settings.saving.autoRecovery]].
 
-> Chỉ có thể khôi phục thay đổi vào chính tệp đó khi tệp chưa bị thay đổi.
+> Chỉ có thể khôi phục thay đổi vào chính tệp đó khi tệp chưa bị thay đổi. Tài liệu được bảo vệ bằng mật khẩu không bao giờ được ghi lại, nên không thể khôi phục thay đổi của chúng: hãy lưu thường xuyên.
+
+## Khi nào không có gì được ghi lại
+
+Trong các trường hợp sau, thay đổi không được ghi lại và không thể khôi phục sau sự cố, vì vậy hãy lưu thường xuyên:
+
+- khi [[ui:settings.saving.autoRecovery]] đang tắt;
+- với tài liệu được bảo vệ bằng mật khẩu;
+- khi một chương trình khác đã thay đổi tệp sau khi tệp được mở ở đây;
+- khi tính năng khôi phục được bật lúc tài liệu đã có thay đổi chưa lưu: việc ghi lại bắt đầu ở lần lưu tiếp theo;
+- khi bản ghi của một tài liệu trở nên rất lớn (ví dụ sau khi chèn nhiều trang từ các tệp lớn) hoặc thay đổi của 100 tài liệu đã được giữ: việc ghi lại dừng cho đến khi tài liệu được lưu.
 
 # Cài đặt {#settings}
 
@@ -293,7 +319,7 @@ Mở cài đặt bằng [[icon:Settings]] [[ui:settings.title]] hoặc [[shortcu
 - [[settings:saving|Lưu]]: [[shortcut:save]] lưu đè lên tệp hay hỏi nơi lưu, và khôi phục thay đổi.
 - [[settings:notes|Ghi chú và chữ ký]]: tên tác giả của bạn, màu của ghi chú mới và các chữ ký đã lưu.
 - [[settings:print|In]]: các lựa chọn ban đầu của hộp thoại in.
-- [[settings:shortcuts|Phím tắt]] và [[settings:about|Giới thiệu]].
+- [[settings:shortcuts|Phím tắt]] và [[settings:about|Giới thiệu]]. Giới thiệu hiển thị phiên bản và giấy phép, kèm liên kết đến [[ui:about.sourceCode]] của chương trình, mở trong trình duyệt web của bạn.
 
 # Hỏi và đáp {#faq}
 
@@ -309,19 +335,29 @@ PDF ghi lại vị trí của từng chữ cái trên trang; tệp Word ghi lạ
 
 Mở [[settings:general|cài đặt Chung]] và chọn [[ui:settings.general.defaultAppButton]] tại mục [[ui:settings.general.defaultApp]]. Sau đó Windows sẽ mở trang nơi bạn chọn chương trình nào mở tệp PDF.
 
+## Làm cách nào để gỡ cài đặt chương trình?
+
+Mở [[settings:general|cài đặt Chung]] và chọn [[ui:uninstall.button]] ở dưới cùng. Chương trình hỏi về các thay đổi chưa lưu rồi đóng, sau đó trình gỡ cài đặt mở ra; không có gì bị xóa cho đến khi bạn xác nhận ở đó. Nếu bạn cài chương trình từ Microsoft Store, nút sẽ là [[ui:uninstall.openApps]]: danh sách ứng dụng đã cài đặt của Windows mở ra, bạn tìm chương trình trong đó rồi chọn Gỡ cài đặt.
+
+Tài liệu của bạn không bao giờ bị xóa. Trình gỡ cài đặt chỉ xóa cài đặt và chữ ký đã lưu nếu bạn yêu cầu. Với phiên bản Store, Windows xóa chúng cùng với chương trình.
+
 ## Tại sao biểu mẫu của tôi không tự tính toán?
 
 Một số biểu mẫu cộng các trường bằng tập lệnh bên trong PDF. Vì lý do an toàn, chương trình không chạy tập lệnh trong tệp PDF, nên các trường như vậy giữ giá trị có trong tệp. Hãy tự điền các trường này, hoặc dùng một chương trình có chạy tập lệnh biểu mẫu.
 
-## Làm cách nào để thêm giọng nói tiếng Thổ Nhĩ Kỳ?
+## Làm cách nào để thêm giọng nói cho ngôn ngữ khác?
 
 1. Mở Cài đặt Windows, rồi Thời gian & ngôn ngữ, rồi Giọng nói.
-2. Trong phần giọng nói, chọn Thêm giọng nói, rồi chọn tiếng Thổ Nhĩ Kỳ.
+2. Trong phần giọng nói, chọn Thêm giọng nói, rồi chọn ngôn ngữ bạn muốn.
 3. Khi đã cài đặt xong, hãy chọn giọng nói đó trong [[settings:view|cài đặt Hiển thị]]. Khởi động lại chương trình nếu giọng nói chưa có trong danh sách.
 
 ## Tôi có cần Internet không, tệp của tôi có bị gửi đi đâu không?
 
 Không. Chương trình hoạt động không cần Internet và không gửi bất cứ thứ gì: không gửi tài liệu, không gửi dữ liệu sử dụng. Chỉ những liên kết do chính bạn bấm, như trang tải xuống LibreOffice, mới mở trong trình duyệt web của bạn.
+
+## Làm cách nào để đánh giá chương trình?
+
+Mở [[settings:about|Giới thiệu]] trong cài đặt và chọn [[ui:about.rate]]. Microsoft Store mở trang của chương trình, nơi bạn có thể chấm sao và viết nhận xét. Chương trình không bao giờ tự yêu cầu bạn đánh giá.
 
 # Phím tắt {#shortcuts}
 

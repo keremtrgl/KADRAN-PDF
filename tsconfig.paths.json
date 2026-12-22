@@ -1,0 +1,20 @@
+{
+  // The shared packages' import specifiers, @kadran/<package>/<core|main|ui>/<module>.
+  // Paths resolve against this file (no baseUrl). The Vite, Vitest and
+  // installer configs resolve the same specifiers with scripts/package-aliases.mjs.
+  "compilerOptions": {
+    "paths": {
+      "@kadran/base/*": ["./packages/base/src/*"],
+      "@kadran/electron-shell/*": ["./packages/electron-shell/src/*"],
+      "@kadran/fs-safe/*": ["./packages/fs-safe/src/*"],
+      "@kadran/i18n/*": ["./packages/i18n/src/*"],
+      "@kadran/pdf-engine/*": ["./packages/pdf-engine/src/*"],
+      "@kadran/print/*": ["./packages/print/src/*"],
+      "@kadran/settings/*": ["./packages/settings/src/*"],
+      "@kadran/ui/*": ["./packages/ui/src/*"],
+      "@kadran/viewer/*": ["./packages/viewer/src/*"],
+      "@kadran/win-process/*": ["./packages/win-process/src/*"],
+      "@kadran/word-remote/*": ["./packages/word-remote/src/*"]
+    }
+  }
+}

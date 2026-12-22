@@ -9,15 +9,23 @@ Dit programma opent, leest, markeert, vult in, ondertekent en drukt PDF-bestande
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) toont de zijbalk met de pagina's, de inhoud van het document en je bladwijzers.
 - [[icon:PenTool]] [[ui:toolbar.tools]] opent het deelvenster met hulpmiddelen aan de rechterkant: notities, tekenen, handtekeningen, paginahulpmiddelen en conversies.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) wijzigt hoe het programma eruitziet en werkt.
+- [[icon:CircleHelp]] [[ui:help.title]] opent deze help, [[ui:tour.show]] (de korte rondleiding van de eerste start) en [[ui:report.menu]], dat een rapport over een probleem maakt dat je kunt kopiëren of opslaan; het programma verzendt niets.
 
 ## Eerste stappen
 
 1. Open een PDF met [[icon:FolderOpen]] [[ui:toolbar.open]] of [[shortcut:open]]. Zie [[page:open|Documenten openen]].
-2. Ga door de pagina's met het scrollwiel, [[shortcut:nextPage]] en [[shortcut:prevPage]], of typ een paginanummer in het vak in de werkbalk.
+2. Ga door de pagina's met het scrollwiel, of typ een paginanummer in het vak in de werkbalk (met [[shortcut:goToPage]] ga je daarheen); in de weergave met één pagina sla je de pagina's om met [[shortcut:nextPage]] en [[shortcut:prevPage]].
 3. Voeg notities of een handtekening toe via [[icon:PenTool]] [[ui:toolbar.tools]]. Zie [[page:notes|Notities en markeringen]].
-4. Sla je wijzigingen op met [[shortcut:save]].
+4. Sla je wijzigingen op met [[icon:Save]] [[ui:settings.shortcuts.commands.save]] of [[shortcut:save]]. Als je het bestand hebt geopend vanuit de lijst met recente bestanden of het naar het venster hebt gesleept, vraagt het programma de eerste keer waar je het wilt opslaan.
 
 > Druk op elk moment op [[shortcut:help]] om deze help te openen. Het zoekvak vindt elke pagina waarop een woord voorkomt.
+
+## Opslaan
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) in de werkbalk slaat het document op. De knop is grijs zolang er niets op te slaan is.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) slaat het document op onder een andere naam of in een andere map.
+- In een smal venster staat [[ui:settings.shortcuts.commands.saveAs]] in het menu [[icon:Ellipsis]] [[ui:toolbar.more]]; in een heel smal venster ook [[ui:toolbar.print]].
+- In [[settings:saving|de instellingen voor Opslaan]] kies je of [[shortcut:save]] het bestand overschrijft of elke keer vraagt waar je wilt opslaan. Als het elke keer vraagt, is [[ui:settings.shortcuts.commands.save]] nooit grijs.
 
 # Documenten openen {#open}
 
@@ -31,6 +39,8 @@ Dit programma opent, leest, markeert, vult in, ondertekent en drukt PDF-bestande
 ## Tabbladen
 
 Elk document wordt geopend in een eigen tabblad. Sluit een tabblad met de [[icon:X]] ervan of met [[shortcut:closeTab]]. Als het document wijzigingen heeft die niet zijn opgeslagen, vraagt het programma eerst of je ze wilt opslaan.
+
+Klik met de rechtermuisknop op een tabblad, of druk op Shift+F10 op het tabblad, voor nog twee opdrachten: [[ui:convert.showInFolder]] toont het bestand in Verkenner en [[ui:tabs.copyPath]] zet het volledige pad van het bestand op het klembord. Voor een bestand op een netwerkshare is alleen [[ui:tabs.copyPath]] beschikbaar.
 
 ## Documenten met een wachtwoord
 
@@ -57,7 +67,7 @@ Met het menu [[ui:toolbar.viewMode]] kies je hoe de pagina's worden weergegeven:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: de pagina's onder elkaar.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: twee pagina's naast elkaar, zoals een open boek.
 
-Met [[shortcut:firstPage]] en [[shortcut:lastPage]] ga je naar de eerste en de laatste pagina.
+Met [[shortcut:firstPage]] en [[shortcut:lastPage]] ga je naar de eerste en de laatste pagina. Met [[shortcut:goToPage]] staat de cursor in het vak voor het paginanummer in de werkbalk: typ een nummer en druk op Enter.
 
 ## De weergave draaien
 
@@ -119,6 +129,8 @@ Klik op [[icon:PenTool]] [[ui:toolbar.tools]] om het deelvenster met hulpmiddele
 
 - [[icon:StickyNote]] [[ui:tools.note]]: klik op de pagina om een plaknotitie toe te voegen en typ dan de opmerking.
 - [[icon:Type]] [[ui:tools.freetext]]: klik op de pagina en typ tekst die op de pagina zelf wordt weergegeven.
+
+> Chinese, Japanse of Koreaanse tekst zonder spaties blijft in een tekstvak op één regel en wordt bij de rand van het vak afgesneden, ook in het opgeslagen bestand en bij afdrukken: druk op Enter waar een nieuwe regel moet beginnen. Chinese tekst in tekstvakken en formuliervelden wordt opgeslagen met het lettertype Microsoft YaHei van Windows; waar Windows dat niet heeft (sommige edities), wordt het lettertype niet in het bestand opgenomen en tonen andere programma's de tekst alleen als ze een Chinees lettertype hebben. Japanse en Koreaanse tekst in tekstvakken en formuliervelden wordt zonder het lettertype opgeslagen: op een computer of telefoon zonder geschikt lettertype kan die tekst er anders uitzien of ontbreken.
 
 ## Tekenen
 
@@ -199,6 +211,8 @@ Open de zijbalk ([[shortcut:toggleSidebar]]) en kies [[ui:sidebar.pages]]. De mi
 2. Met [[ui:pages.merge.add]] voeg je PDF-bestanden aan de lijst toe; met [[ui:pages.merge.up]], [[ui:pages.merge.down]] en [[ui:pages.merge.remove]] orden je de lijst.
 3. Kies [[ui:pages.merge.run]] en waar je het nieuwe bestand wilt opslaan.
 
+Als er geen document is geopend, staat [[icon:Combine]] [[ui:pages.merge.label]] ook op het startscherm. De lijst begint dan leeg, en zodra het nieuwe bestand is opgeslagen, biedt de melding aan het te openen.
+
 ## Een document splitsen
 
 1. Klik in het deelvenster met hulpmiddelen op [[icon:Split]] [[ui:pages.split.label]].
@@ -244,7 +258,7 @@ De laatste twee staan ook op het startscherm als er geen document is geopend. El
 
 # Afdrukken {#print}
 
-1. Druk op [[shortcut:print]] of klik op [[icon:Printer]] [[ui:toolbar.print]].
+1. Druk op [[shortcut:print]] of klik op [[icon:Printer]] [[ui:toolbar.print]]. In een heel smal venster staat [[ui:toolbar.print]] in het menu [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Kies de [[ui:printing.printer]], het [[ui:printing.copies]] en het [[ui:printing.range]].
 3. Controleer het [[ui:printing.preview]] en kies dan [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ De laatste twee staan ook op het startscherm als er geen document is geopend. El
 - [[ui:printing.parts]]: het document met de notities, alleen het document of alleen de formuliervelden.
 
 [[ui:printing.systemDialog]] drukt in plaats daarvan af via het gewone dialoogvenster van Windows; [[ui:printing.preferences]] opent de eigen instellingen van de printer. De standaardwaarden van het venster stel je in via [[settings:print|de instellingen voor Afdrukken]].
+
+> Met [[ui:printing.systemDialog]] kun je ook een printer kiezen die een bestand schrijft, zoals Microsoft Print to PDF. Zo'n printer vraagt zelf om de bestandsnaam: kies nooit het geopende document, anders wordt het vervangen door een afgedrukte afbeelding ervan, waarvan je de tekst, notities en formuliervelden niet meer kunt selecteren of wijzigen.
 
 # Voorlezen {#read-aloud}
 
@@ -282,7 +298,17 @@ Terwijl je werkt, bewaart het programma je niet-opgeslagen wijzigingen apart. Al
 
 Dit stel je in via [[settings:saving|de instellingen voor Opslaan]] onder [[ui:settings.saving.autoRecovery]].
 
-> Wijzigingen kunnen alleen worden hersteld op hetzelfde, ongewijzigde bestand.
+> Wijzigingen kunnen alleen worden hersteld op hetzelfde, ongewijzigde bestand. Documenten met een wachtwoord worden nooit vastgelegd, dus hun wijzigingen kunnen niet worden hersteld: sla ze vaak op.
+
+## Wanneer er niets wordt vastgelegd
+
+In deze gevallen worden wijzigingen niet vastgelegd en kunnen ze na een crash niet worden hersteld, dus sla vaak op:
+
+- zolang [[ui:settings.saving.autoRecovery]] uit staat;
+- bij documenten met een wachtwoord;
+- als een ander programma het bestand heeft gewijzigd nadat het hier is geopend;
+- als herstel werd ingeschakeld terwijl het document al niet-opgeslagen wijzigingen had: het vastleggen begint bij de volgende keer opslaan;
+- als wat voor één document wordt vastgelegd heel groot wordt (na het invoegen van veel pagina's uit grote bestanden, bijvoorbeeld) of de wijzigingen van 100 documenten al worden bewaard: het vastleggen stopt tot het document wordt opgeslagen.
 
 # Instellingen {#settings}
 
@@ -293,7 +319,7 @@ Open de instellingen met [[icon:Settings]] [[ui:settings.title]] of [[shortcut:s
 - [[settings:saving|Opslaan]]: of [[shortcut:save]] het bestand overschrijft of vraagt waar je wilt opslaan, en het herstellen van wijzigingen.
 - [[settings:notes|Notities en handtekeningen]]: je auteursnaam, de kleuren van nieuwe notities en opgeslagen handtekeningen.
 - [[settings:print|Afdrukken]]: de keuzes waarmee het afdrukvenster begint.
-- [[settings:shortcuts|Sneltoetsen]] en [[settings:about|Info]].
+- [[settings:shortcuts|Sneltoetsen]] en [[settings:about|Info]]. Info toont de versie en de licenties, met een koppeling naar de [[ui:about.sourceCode]] van het programma, die in je webbrowser wordt geopend.
 
 # Vragen en antwoorden {#faq}
 
@@ -309,19 +335,29 @@ Een PDF legt vast waar elke letter op de pagina staat; een Word-bestand legt doo
 
 Open [[settings:general|de instellingen voor Algemeen]] en kies onder [[ui:settings.general.defaultApp]] de knop [[ui:settings.general.defaultAppButton]]. Windows opent dan de pagina waar je kiest welk programma PDF-bestanden opent.
 
+## Hoe verwijder ik het programma?
+
+Open [[settings:general|de instellingen voor Algemeen]] en kies helemaal onderaan [[ui:uninstall.button]]. Het programma vraagt naar niet-opgeslagen wijzigingen en wordt gesloten, daarna wordt het verwijderprogramma geopend; er wordt niets verwijderd totdat je dat daar bevestigt. Als je het programma uit de Microsoft Store hebt geïnstalleerd, heet de knop [[ui:uninstall.openApps]]: de lijst met geïnstalleerde apps van Windows wordt geopend, waar je het programma zoekt en Verwijderen kiest.
+
+Je documenten worden nooit verwijderd. Het verwijderprogramma verwijdert je instellingen en opgeslagen handtekeningen alleen als je daarom vraagt. Bij de Store-versie verwijdert Windows ze samen met het programma.
+
 ## Waarom rekent mijn formulier niet?
 
 Sommige formulieren tellen velden op met scripts in de PDF. Het programma voert om veiligheidsredenen geen scripts in PDF-bestanden uit, dus zulke velden houden de waarde die in het bestand staat. Vul ze zelf in, of gebruik een programma dat formulierscripts uitvoert.
 
-## Hoe voeg ik een Turkse stem toe?
+## Hoe voeg ik een stem voor een andere taal toe?
 
 1. Open Windows-instellingen, dan Tijd en taal, dan Spraak.
-2. Kies onder de stemmen Stemmen toevoegen en dan Turks.
+2. Kies onder de stemmen “Stemmen toevoegen” en dan de taal die je wilt.
 3. Kies de stem na de installatie in [[settings:view|de instellingen voor Weergave]]. Start het programma opnieuw als de stem nog niet in de lijst staat.
 
 ## Heb ik internet nodig, worden mijn bestanden ergens naartoe verzonden?
 
 Nee. Het programma werkt zonder internet en verzendt niets: geen documenten en geen gebruiksgegevens. Alleen koppelingen waarop je zelf klikt, zoals de downloadpagina van LibreOffice, worden geopend in je webbrowser.
+
+## Hoe kan ik het programma beoordelen?
+
+Open [[settings:about|Info]] in de instellingen en kies [[ui:about.rate]]. De Microsoft Store opent op de pagina van het programma, waar je sterren kunt geven en een recensie kunt schrijven. Het programma vraagt nooit uit zichzelf om een beoordeling.
 
 # Sneltoetsen {#shortcuts}
 

@@ -1,4 +1,5 @@
 {
+  "extends": "./tsconfig.paths.json",
   "compilerOptions": {
     "target": "ES2023",
     "module": "ESNext",
@@ -9,15 +10,19 @@
     "types": ["node"],
     "composite": true
   },
-  "include": ["electron.vite.config.ts", "installer/vite.config.ts", "vitest.config.ts", "playwright.config.ts", "src/main/**/*", "src/preload/**/*", "src/shared/**/*", "src/renderer/engine/**/*", "src/renderer/search/**/*", "src/renderer/state/tabs.ts", "src/renderer/state/split.ts", "src/renderer/state/settings.ts", "src/renderer/shortcuts.ts", "src/renderer/commands.ts", "src/renderer/viewer/layout.ts", "src/renderer/viewer/readingModes.ts", "src/renderer/viewer/textGeometry.ts", "src/renderer/speech/text.ts", "src/renderer/speech/voices.ts", "src/renderer/annot/geometry.ts", "src/renderer/annot/caps.ts", "src/renderer/annot/toolState.ts", "src/renderer/annot/preview.ts", "src/renderer/annot/markup.ts", "src/renderer/annot/ink.ts", "src/renderer/annot/shapes.ts", "src/renderer/annot/imageTools.ts", "src/renderer/annot/exportNotes.ts", "src/renderer/convert/pagesChoice.ts", "src/renderer/convert/textFile.ts", "src/renderer/printDialog/printForm.ts", "src/renderer/forms/fieldNav.ts", "src/renderer/pages/selection.ts", "src/renderer/pages/ranges.ts", "src/renderer/help/toc.ts", "tests/**/*"],
+  "include": ["electron.vite.config.ts", "installer/vite.config.ts", "vitest.config.ts", "playwright.config.ts", "src/main/**/*", "src/preload/**/*", "src/shared/**/*", "src/renderer/engine/**/*", "src/renderer/search/**/*", "src/renderer/state/tabs.ts", "src/renderer/state/split.ts", "src/renderer/state/settings.ts", "src/renderer/shortcuts.ts", "src/renderer/commands.ts", "src/renderer/viewer/layout.ts", "src/renderer/viewer/nearestText.ts", "src/renderer/viewer/readingModes.ts", "src/renderer/viewer/textGeometry.ts", "src/renderer/speech/text.ts", "src/renderer/speech/voices.ts", "src/renderer/annot/geometry.ts", "src/renderer/annot/caps.ts", "src/renderer/annot/toolState.ts", "src/renderer/annot/preview.ts", "src/renderer/annot/markup.ts", "src/renderer/annot/ink.ts", "src/renderer/annot/shapes.ts", "src/renderer/annot/imageTools.ts", "src/renderer/annot/exportNotes.ts", "src/renderer/convert/pagesChoice.ts", "src/renderer/convert/textFile.ts", "src/renderer/printDialog/printForm.ts", "packages/print/src/ui/printForm.ts", "src/renderer/forms/fieldNav.ts", "src/renderer/pages/selection.ts", "src/renderer/pages/ranges.ts", "src/renderer/help/toc.ts", "packages/*/src/core/**/*", "packages/*/src/main/**/*", "packages/i18n/src/ui/init.ts", "packages/pdf-engine/src/ui/**/*", "packages/settings/src/ui/settingsStore.ts", "packages/viewer/src/ui/layout.ts", "packages/viewer/src/ui/textGeometry.ts", "tests/**/*"],
   "exclude": [
     "src/renderer/engine/pdf.worker.ts",
     "src/renderer/engine/client.ts",
+    "packages/pdf-engine/src/ui/worker.ts",
+    "packages/pdf-engine/src/ui/client.ts",
     "tests/unit/client.test.ts",
     "tests/unit/renderCache.test.ts",
+    "tests/unit/scrollKeys.test.ts",
     "tests/unit/renderQueue.test.ts",
     "tests/unit/copyAll.test.ts",
     "tests/unit/docLoader.test.ts",
+    "tests/unit/reopen.test.ts",
     "tests/unit/appTabs.test.ts",
     "tests/unit/printing.test.ts",
     "tests/unit/theme.test.ts",
@@ -31,6 +36,10 @@
     "tests/unit/recoveryRestore.test.ts",
     "tests/unit/speechReader.test.ts",
     "tests/unit/errorLog.test.ts",
+    "tests/unit/engineClient.ts",
+    "tests/unit/fontReplay.test.ts",
+    "tests/unit/undoFuzz.test.ts",
+    "tests/unit/recoveryUpgrade.test.ts",
     "tests/unit/**/*.test.tsx",
     "tests/unit/installer/**/*",
     "src/shared/ui/**/*"

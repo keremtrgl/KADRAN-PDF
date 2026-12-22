@@ -6,6 +6,9 @@ declare module 'virtual:main-texts' {
     {
       unsaved: Pick<Locale['unsaved'], 'notAnswering'>
       export: Pick<Locale['export'], 'splitOverwrite'>
+      print: Pick<Locale['print'], 'fileName'>
+      pages: Pick<Locale['pages'], 'saveError'>
+      uninstall: Pick<Locale['uninstall'], 'notStarted'>
     }
   >
   const texts: MainTexts

@@ -390,7 +390,8 @@ const sameStamp = (a: FileStamp, b: FileStamp): boolean => a.size === b.size && 
  * side files (never from where they came from, which may have changed since)
  * and registered for the tab, the Windows fonts its overlays name are
  * readied, the whole log is replayed into it, and the log then goes on
- * under that tab's id. A line that does not decode is a gap: nothing is
+ * under that tab's id (with the ids its notes have now, when an earlier
+ * version of the app numbered them otherwise). A line that does not decode is a gap: nothing is
  * replayed then; so too a source that cannot be read back or registered,
  * or a font Windows no longer has. A replay the engine refuses leaves no half state behind: the
  * tab is closed (and one that was open before opens afresh). Never rejects.
@@ -433,15 +434,16 @@ export async function restoreOffer(offer: RecoveryOffer, deps: RestoreDeps): Pro
     if (!existed) deps.close(tab.id)
     return 'failed'
   }
+  let replayed: HistoryAction[]
   try {
-    await deps.model.replay(tab.id, actions)
+    replayed = await deps.model.replay(tab.id, actions)
   } catch {
     deps.close(tab.id)
     if (existed) await deps.open(offer.path)
     return 'failed'
   }
   // The offer's log goes only once the tab's own log holds the same edits.
-  const adopted = await deps.writer.adopt(tab.id, tab, actions, {
+  const adopted = await deps.writer.adopt(tab.id, tab, replayed, {
     replaces: offer.id,
     revision: deps.model.history(tab.id),
     sources

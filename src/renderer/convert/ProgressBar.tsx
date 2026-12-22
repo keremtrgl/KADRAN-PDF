@@ -10,28 +10,41 @@ import type { ConvertDeps, ConvertOutcome } from './run'
 export interface Progress {
   done: number
   total: number
+  /** The user has pressed Stop; the job goes on until it can end. */
+  stopping?: boolean
 }
 
 export interface ProgressBarProps {
   progress: Progress
   /** The steps are nothing the user knows (not pages or files): their share is said, not their number. */
   share?: boolean
+  /** The i18n key of what is said while the total is not known. */
+  waiting?: string
   onStop(): void
 }
 
-export function ProgressBar({ progress, share = false, onStop }: ProgressBarProps): React.JSX.Element {
+export function ProgressBar({
+  progress,
+  share = false,
+  waiting = 'convert.converting',
+  onStop
+}: ProgressBarProps): React.JSX.Element {
   const { t } = useTranslation()
-  const { done, total } = progress
+  const { done, total, stopping = false } = progress
   const percent = total > 0 ? Math.round((done / total) * 100) : undefined
-  const text =
-    percent === undefined
-      ? t('convert.converting')
+  const text = stopping
+    ? t('convert.stopping')
+    : percent === undefined
+      ? t(waiting)
       : share
         ? t('convert.progressPercent', { percent: String(percent) })
         : t('convert.progress', { done, total })
   return (
     <div className="convert-progress">
-      <span className="convert-progress-text">{text}</span>
+      {/* What it does is read out as it changes; how far it is would be read again and again. */}
+      <span className="convert-progress-text" aria-live={stopping || percent === undefined ? 'polite' : 'off'}>
+        {text}
+      </span>
       <div
         role="progressbar"
         className="convert-progress-bar"
@@ -46,7 +59,15 @@ export function ProgressBar({ progress, share = false, onStop }: ProgressBarProp
           <div className="convert-progress-done" style={{ width: `${percent}%` }} />
         )}
       </div>
-      <button type="button" className="button" onClick={onStop}>
+      {/* Off once pressed, but it keeps the focus (aria-disabled). */}
+      <button
+        type="button"
+        className="button"
+        aria-disabled={stopping || undefined}
+        onClick={() => {
+          if (!stopping) onStop()
+        }}
+      >
         {t('convert.stop')}
       </button>
     </div>
@@ -55,6 +76,9 @@ export function ProgressBar({ progress, share = false, onStop }: ProgressBarProp
 
 export interface ConvertJob {
   busy: boolean
+  /** Why the last job did not get the dialog done, and what sets it otherwise (see `useJob`). */
+  failure: Notice | null
+  tell(failure: Notice): void
   /** Of the job that runs; null while none does. */
   progress: Progress | null
   /**
@@ -85,7 +109,7 @@ export function useConvertJob(
 ): ConvertJob {
   const tell = (notice: Notice, path?: string): void =>
     notify(notice, path === undefined ? undefined : { kind: offer, path })
-  const { busy, run } = useJob(tell, onClose, failed)
+  const { busy, failure, tell: say, run } = useJob(tell, onClose, failed)
   const [progress, setProgress] = useState<Progress | null>(null)
   const running = useRef<AbortController | null>(null)
   const gone = useRef(false)
@@ -103,7 +127,10 @@ export function useConvertJob(
       running.current = abort
       setProgress({ done: 0, total })
       try {
-        const outcome = await convert((done, of) => setProgress({ done, total: of }), abort.signal)
+        const outcome = await convert(
+          (done, of) => setProgress({ done, total: of, stopping: abort.signal.aborted }),
+          abort.signal
+        )
         if (outcome.kind === 'done') return { notice: outcome.notice, open: outcome.path ?? outcome.folder, done: true }
         if (outcome.kind === 'failed') return { notice: outcome.notice, done: false }
         if (abort.signal.aborted && stopped && outcome.written > 0) return { notice: stopped(outcome.written), done: false }
@@ -114,5 +141,11 @@ export function useConvertJob(
       }
     })
 
-  return { busy, progress, start, stop: () => running.current?.abort() }
+  const stop = (): void => {
+    // Said before the job hears of it: ending it may take a while (Word, asked to let go of its document).
+    setProgress((now) => now && { ...now, stopping: true })
+    running.current?.abort()
+  }
+
+  return { busy, failure, tell: say, progress, start, stop }
 }

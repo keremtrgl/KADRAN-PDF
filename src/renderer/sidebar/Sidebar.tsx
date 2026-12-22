@@ -64,22 +64,25 @@ export function Sidebar({ tab, renders, onGoto, organizer, onPagesShown }: Sideb
   useEffect(() => {
     onPagesShown?.(pagesShown)
   }, [pagesShown, onPagesShown])
-  const tabProps = (which: View) => ({
+  const tabProps = (which: View, name: string) => ({
     type: 'button' as const,
     role: 'tab',
     id: `sidebar-tab-${which}`,
     'aria-selected': shown === which,
     'aria-controls': 'sidebar-panel',
     className: shown === which ? 'sidebar-tab sidebar-tab-active' : 'sidebar-tab',
+    // In full, should a font of this computer not leave it the room.
+    title: name,
+    children: name,
     onClick: () => setView(which)
   })
 
   return (
     <aside className="sidebar" aria-label={t('sidebar.label')}>
       <div role="tablist" className="sidebar-tabs">
-        <button {...tabProps('pages')}>{t('sidebar.pages')}</button>
-        {items.length > 0 && <button {...tabProps('outline')}>{t('sidebar.outline')}</button>}
-        <button {...tabProps('bookmarks')}>{t('sidebar.bookmarks')}</button>
+        <button {...tabProps('pages', t('sidebar.pages'))} />
+        {items.length > 0 && <button {...tabProps('outline', t('sidebar.outline'))} />}
+        <button {...tabProps('bookmarks', t('sidebar.bookmarks'))} />
       </div>
       <div role="tabpanel" id="sidebar-panel" aria-labelledby={`sidebar-tab-${shown}`} className="sidebar-panel">
         {shown === 'pages' ? (

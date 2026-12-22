@@ -5,8 +5,8 @@
 // the layer, the drawing tools and the markup hook all import it without a
 // cycle.
 import { create } from 'zustand'
-import type { EditOp } from '../engine/types'
-import type { EditOutcome } from '../state/docModel'
+import type { AnnotInfo, EditOp } from '../engine/types'
+import { pageRev, type EditOutcome } from '../state/docModel'
 import type { EditContextValue } from './EditContext'
 
 /** Edits of each document the tools sent that the engine has not answered yet. */
@@ -64,6 +64,61 @@ export function sendEditLater(
   return outcome
 }
 
+/** A save that ends before an edit's turn makes it stale; so many are waited for. */
+const SAVES_WAITED_FOR = 5
+
+/**
+ * `sendEdit` for text the user typed: it is not lost when a save moves the
+ * document on before its turn comes. `op` is sent as it is; made stale,
+ * `again` gives it for the document as it is then (its ids may have
+ * changed). Null when `again` has nothing to send.
+ */
+export async function sendAcrossSaves(
+  ctx: EditContextValue,
+  docId: string,
+  op: EditOp | null,
+  again: () => Promise<EditOp | null>
+): Promise<EditOutcome | null> {
+  let outcome: EditOutcome | null = op ? await sendEdit(ctx, docId, op) : { ok: false, reason: 'stale' }
+  for (let i = 0; i < SAVES_WAITED_FOR && outcome && !outcome.ok && outcome.reason === 'stale'; i++) {
+    outcome = await sendEditLater(ctx, docId, again)
+  }
+  return outcome
+}
+
+/** True when both are, by all a save keeps, the same annotation. */
+const alike = (a: AnnotLikeness, b: AnnotLikeness): boolean =>
+  a.kind === b.kind && a.author === b.author && a.bounds.every((v, i) => Math.abs(v - b.bounds[i]) < 1)
+
+/** What an annotation is known by when a save gave it another id. */
+export type AnnotLikeness = Pick<AnnotInfo, 'kind' | 'author' | 'bounds'>
+
+/**
+ * The annotation of `annots` that `was` is after a save (which may give the
+ * annotations other ids, but keeps them and their order). `before`: the
+ * page's annotations as they were with `was`, to tell those apart that lie
+ * on each other; without it the last one is taken (the newest).
+ */
+export function afterSave(annots: AnnotInfo[], was: AnnotLikeness & { id?: string }, before?: AnnotInfo[]): AnnotInfo | undefined {
+  const found = annots.filter((a) => alike(a, was))
+  const at = before?.filter((a) => alike(a, was)).findIndex((a) => a.id === was.id) ?? -1
+  return found[at] ?? found[found.length - 1]
+}
+
+/** Loads the page's annotations as they are now and finds `was` among them (see `afterSave`). */
+export async function findAfterSave(
+  ctx: EditContextValue,
+  docId: string,
+  page: number,
+  was: AnnotLikeness & { id?: string },
+  before?: AnnotInfo[]
+): Promise<AnnotInfo | undefined> {
+  const state = ctx.model.store.getState().docs[docId]
+  if (!state) return undefined
+  const version = `${state.epoch}:${pageRev(state, page)}`
+  return afterSave(await ctx.renders.annots(docId, page, version, new AbortController().signal, () => true), was, before)
+}
+
 /** Commits of the gestures that are going on, with their document. */
 const openGestures = new Map<() => void, string>()
 /** Changes whenever a gesture begins or ends (see `subscribeOpenEdits`). */
@@ -73,7 +128,8 @@ const useOpenGestures = create<{ changes: number }>()(() => ({ changes: 0 }))
  * Registers the commit of a gesture of `docId` that has begun (a drag, a
  * stroke, a text selection with a markup tool, arrow-key moves), or drops
  * it again with null. While it is registered the gesture counts as an open
- * edit (`hasOpenEdit`), and `commitGestures` ends it by calling `commit`.
+ * edit (`hasOpenEdit`), and `commitGestures` ends it by calling `commit`
+ * (text being typed is sent as far as it is; its box stays open).
  */
 export function setOpenGesture(commit: () => void, docId: string | null): void {
   if (docId === null) {

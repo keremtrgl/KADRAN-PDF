@@ -56,7 +56,7 @@ export function PageMenu({
 
   const entries = (): HTMLElement[] => [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
 
-  // Kept inside the window, then the first item takes the focus.
+  // Kept inside the window (measured while hidden).
   useLayoutEffect(() => {
     const box = menuRef.current?.getBoundingClientRect()
     const width = box?.width ?? 0
@@ -65,8 +65,14 @@ export function PageMenu({
       left: Math.max(0, Math.min(at.x, window.innerWidth - width)),
       top: Math.max(0, Math.min(at.y, window.innerHeight - height))
     })
-    entries()[0]?.focus()
   }, [at.x, at.y])
+
+  // Then, once it is shown, the first item takes the focus: Chromium does
+  // not focus an element that is still hidden.
+  const placed = place !== null
+  useLayoutEffect(() => {
+    if (placed) entries()[0]?.focus()
+  }, [placed])
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent): void => {

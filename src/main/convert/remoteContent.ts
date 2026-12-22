@@ -1,4 +1,4 @@
-import { FETCHING_FIELDS, MAX_IDS, scanXml, xmlKind, xmlReading, xmlText, type XmlLinks } from './remoteXml'
+import { FETCHING_FIELDS, hyperlinksLoad, MAX_IDS, scanXml, xmlKind, xmlReading, xmlText, type PartLinks, type XmlLinks } from './remoteXml'
 import { zipEntries } from './zipEntries'
 
 /**
@@ -64,19 +64,10 @@ class Pacer {
   }
 }
 
-/** The part a relationships part is of (`a/_rels/b.rels` is that of `a/b`); null when it is none by its name. */
-function ownerOf(name: string): string | null {
-  const slash = name.lastIndexOf('/')
-  const folder = name.slice(0, slash + 1)
-  const file = name.slice(slash + 1)
-  if (!/(?:^|\/)_rels\/$/.test(folder.slice(-7)) || !file.endsWith('.rels')) return null
-  return folder.slice(0, -'_rels/'.length) + file.slice(0, -'.rels'.length)
-}
-
 async function packageRefersOutside(bytes: Uint8Array, pacer: Pacer): Promise<boolean> {
   const entries = zipEntries(bytes)
   if (entries === null) return true
-  const parts = new Map<string, XmlLinks & { certain: boolean }>()
+  const parts = new Map<string, PartLinks>()
   let total = 0
   let ids = 0
   for (const entry of entries) {
@@ -100,17 +91,7 @@ async function packageRefersOutside(bytes: Uint8Array, pacer: Pacer): Promise<bo
     if (reading === 'doubtful') return true
     parts.set(entry.name, { ...links, certain: reading === 'certain' })
   }
-  // A hyperlink is followed on a click only, when nothing else uses its
-  // relationship. One that nothing uses is not followed at all: Pandoc, and
-  // what takes a link out of a document, leave such. Only what is certainly
-  // read as it is written tells which ids are used.
-  for (const [name, { hyperlinks, certain }] of parts) {
-    if (hyperlinks.length === 0) continue
-    const owner = ownerOf(name)
-    const of = owner === null ? undefined : parts.get(owner)
-    if (!certain || !of?.certain || hyperlinks.some((id) => of.used.has(id))) return true
-  }
-  return false
+  return hyperlinksLoad(parts)
 }
 
 /** Control words that link or load, or may hide what does, by being there. */

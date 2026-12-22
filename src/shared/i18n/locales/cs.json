@@ -22,6 +22,7 @@
     "prevPage": "Předchozí stránka",
     "nextPage": "Další stránka",
     "pageNumber": "Číslo stránky",
+    "noSuchPage": "Taková stránka neexistuje. Poslední stránka je {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Oddálit",
     "zoomIn": "Přiblížit",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Zavřít: {{name}}",
     "list": "Otevřené dokumenty",
-    "unsavedName": "{{name}}, neuložené změny"
+    "unsavedName": "{{name}}, neuložené změny",
+    "copyPath": "Kopírovat cestu",
+    "pathCopied": "Cesta byla zkopírována do schránky."
   },
   "split": {
     "menu": "Vedle sebe",
@@ -128,6 +131,7 @@
     "wrong": "Nesprávné heslo. Zkuste to znovu."
   },
   "print": {
+    "fileName": "{{name}} - vytištěno",
     "preparing": "Příprava tisku… {{done}}/{{total}}",
     "printing": "Tiskne se…",
     "cancel": "Zrušit",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Otevřít lze jen soubory PDF.",
     "closeTab": "Zavřít kartu",
     "repaired": "Soubor byl poškozený a pro otevření byl opraven."
+  },
+  "reopen": {
+    "loaded": "Soubor „{{name}}“ se na disku změnil. Zobrazuje se nová verze.",
+    "unsaved": "Soubor „{{name}}“ se na disku změnil. Karta stále zobrazuje vaši verzi, protože obsahuje neuložené změny. Chcete-li vidět novou verzi, uložte tu svou pod jiným názvem pomocí příkazu Uložit jako a pak soubor znovu otevřete.",
+    "notLoaded": "Soubor „{{name}}“ teď nelze načíst. Karta stále zobrazuje starou verzi. Za chvíli soubor otevřete znovu.",
+    "password": "Soubor „{{name}}“ se na disku změnil a nová verze vyžaduje heslo. Karta stále zobrazuje starou verzi. Chcete-li vidět novou, zavřete kartu a soubor znovu otevřete.",
+    "notPdf": "Soubor „{{name}}“ se na disku změnil. Novou verzi se nepodařilo otevřít: může být poškozená, nebo nejde o PDF. Karta stále zobrazuje starou verzi."
   },
   "notice": {
     "dismiss": "Zavřít"
@@ -430,6 +441,7 @@
     "discardAll": "Zahodit vše",
     "later": "Později",
     "missing": "Soubor už neexistuje, a proto změny nelze obnovit.",
+    "unreachable": "Soubor teď není dostupný, a proto změny zatím nelze obnovit. Zvolte Později a zkuste to znovu při dalším spuštění.",
     "changed": "Soubor se mezitím změnil, a proto do něj změny nelze obnovit.",
     "truncated": "Záznam těchto změn je neúplný, a proto je nelze obnovit.",
     "failed": "Změny v souboru „{{name}}“ se nepodařilo obnovit.",
@@ -490,6 +502,7 @@
       "label": "Sloučit soubory",
       "title": "Sloučení souborů",
       "list": "Soubory ke sloučení",
+      "empty": "Přidejte soubory PDF ke sloučení a pak je seřaďte.",
       "thisDocument": "Tento dokument",
       "add": "Přidat soubory…",
       "up": "Posunout nahoru",
@@ -549,6 +562,7 @@
       "noComma": "Heslo nesmí obsahovat čárku.",
       "same": "Obě hesla se musí lišit.",
       "mismatch": "Hesla se neshodují.",
+      "needBoth": "Jsou potřeba obě hesla: jedno k otevření souboru, heslo vlastníka ke změně oprávnění.",
       "length": "Heslo může mít nejvýše 64 znaků.",
       "run": "Uložit kopii",
       "fileName": "{{name}} - chráněno",
@@ -600,6 +614,7 @@
     "progressPercent": "Převádí se… {{percent}} %",
     "finishedAnyway": "Převod už byl dokončen; soubor byl uložen jako „{{name}}“.",
     "stop": "Zastavit",
+    "stopping": "Zastavuje se…",
     "showInFolder": "Zobrazit ve složce",
     "showFailed": "Složku se nepodařilo zobrazit.",
     "close": "Zavřít",
@@ -635,6 +650,7 @@
       "label": "Převést do Wordu",
       "layoutNote": "Stránky s více sloupci, tabulkami a plovoucími obrázky nemusí být zachovány přesně.",
       "run": "Převést",
+      "analysing": "Analyzují se stránky…",
       "done": "Soubor Wordu byl uložen jako „{{name}}“.",
       "skipped": "Soubor „{{name}}“ byl uložen, ale tyto stránky se nepodařilo převést: {{pages}}.",
       "encrypted": "Dokument je chráněný heslem. Nejprve heslo odeberte.",
@@ -800,6 +816,7 @@
         "prevPage": "Předchozí stránka",
         "firstPage": "První stránka",
         "lastPage": "Poslední stránka",
+        "goToPage": "Přejít na stránku",
         "find": "Hledat v dokumentu",
         "addBookmark": "Přidat záložku na stránku",
         "undo": "Zpět",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Odinstalovat program {{product}}",
+    "hint": "Program {{product}} se zavře a otevře se jeho odinstalační program. Dokud to v něm nepotvrdíte, nic se neodebere.",
+    "storeHint": "Otevře seznam nainstalovaných aplikací systému Windows. Najděte v něm {{product}} a zvolte Odinstalovat.",
+    "button": "Odinstalovat…",
+    "openApps": "Otevřít nainstalované aplikace",
+    "question": "Zavřít program {{product}} a otevřít odinstalační program?",
+    "text": "Pokud máte neuložené změny, program se na ně nejdříve zeptá. Vaše dokumenty se neodstraní. Zda odstranit také nastavení a podpisy, zvolíte v odinstalačním programu.",
+    "confirm": "Zavřít a pokračovat",
+    "cancel": "Zrušit",
+    "busy": "Program {{product}} nelze zavřít, dokud je otevřené okno tisku. Nejdříve dokončete tisk a pak to zkuste znovu.",
+    "missing": "Odinstalační program nebyl nalezen. Program {{product}} můžete odinstalovat ze seznamu nainstalovaných aplikací systému Windows.",
+    "settingsFailed": "Nastavení systému Windows se nepodařilo otevřít. Otevřete Nastavení z nabídky Start a přejděte na Aplikace.",
+    "notStarted": {
+      "message": "Odinstalační program se nepodařilo spustit.",
+      "detail": "Program {{product}} je stále nainstalovaný. Můžete ho odinstalovat ze seznamu nainstalovaných aplikací systému Windows.",
+      "openApps": "Otevřít nainstalované aplikace",
+      "close": "Zavřít"
+    }
+  },
   "about": {
     "tab": "O programu",
     "version": "Verze",
     "license": "Licence: {{license}}",
     "sourceCode": "Zdrojový kód",
+    "rate": "Ohodnotit {{product}} v Microsoft Store",
     "components": "Komponenty třetích stran",
     "componentLicense": "Licence",
     "website": "Web",

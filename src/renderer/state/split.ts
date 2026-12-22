@@ -28,6 +28,13 @@ export function swapSplit(): void {
   if (pair) useSplit.setState({ pair: { left: pair.right, right: pair.left } })
 }
 
+/** The tab `newId` is about to take the place of `id` (TabsState.replace): it takes its pane too. */
+export function replaceInSplit(id: string, newId: string): void {
+  const { pair } = useSplit.getState()
+  if (pair?.left === id) useSplit.setState({ pair: { ...pair, left: newId } })
+  else if (pair?.right === id) useSplit.setState({ pair: { ...pair, right: newId } })
+}
+
 /** The active tab changed: a tab that is in neither pane takes the pane of the tab that was active. */
 export function splitAfterActivate(
   pair: SplitPair | null,

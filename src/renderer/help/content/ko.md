@@ -9,15 +9,23 @@
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]]([[shortcut:toggleSidebar]])는 페이지, 문서 목차 및 책갈피가 있는 사이드바를 표시합니다.
 - [[icon:PenTool]] [[ui:toolbar.tools]] 단추는 오른쪽에 도구 패널을 엽니다. 주석, 그리기, 서명, 페이지 도구 및 변환이 있습니다.
 - [[icon:Settings]] [[ui:settings.title]]([[shortcut:settings]])에서 프로그램의 모양과 동작을 변경합니다.
+- [[icon:CircleHelp]] [[ui:help.title]] 단추는 이 도움말, [[ui:tour.show]](처음 시작할 때의 짧은 둘러보기) 및 [[ui:report.menu]]을(를) 엽니다. 마지막 명령은 복사하거나 저장할 수 있는 문제 보고서를 만듭니다. 프로그램은 아무것도 보내지 않습니다.
 
 ## 처음 사용하기
 
 1. [[icon:FolderOpen]] [[ui:toolbar.open]] 단추나 [[shortcut:open]](으)로 PDF를 엽니다. [[page:open|문서 열기]]를 참조하세요.
-2. 마우스 휠, [[shortcut:nextPage]] 및 [[shortcut:prevPage]](으)로 페이지를 이동하거나 도구 모음의 상자에 페이지 번호를 입력합니다.
+2. 마우스 휠로 페이지를 이동하거나 도구 모음의 상자에 페이지 번호를 입력합니다([[shortcut:goToPage]](으)로 그 상자로 이동합니다). 한 페이지 보기에서는 [[shortcut:nextPage]] 및 [[shortcut:prevPage]](으)로 페이지를 넘깁니다.
 3. [[icon:PenTool]] [[ui:toolbar.tools]] 단추에서 주석이나 서명을 추가합니다. [[page:notes|주석 및 표시]]를 참조하세요.
-4. [[shortcut:save]](으)로 변경 내용을 저장합니다.
+4. [[icon:Save]] [[ui:settings.shortcuts.commands.save]] 단추나 [[shortcut:save]](으)로 변경 내용을 저장합니다. 최근 파일 목록에서 열었거나 창에 끌어다 놓은 파일이면 처음 저장할 때 저장할 위치를 묻습니다.
 
 > 언제든지 [[shortcut:help]]을(를) 누르면 이 도움말이 열립니다. 도움말의 검색 상자에서 단어를 입력하면 그 단어가 나오는 모든 페이지를 찾습니다.
+
+## 저장
+
+- 도구 모음의 [[icon:Save]] [[ui:settings.shortcuts.commands.save]]([[shortcut:save]]) 단추는 문서를 저장합니다. 저장할 내용이 없는 동안에는 흐리게 표시됩니다.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]]([[shortcut:saveAs]]) 단추는 문서를 다른 이름이나 다른 폴더에 저장합니다.
+- 좁은 창에서는 [[ui:settings.shortcuts.commands.saveAs]]이(가) [[icon:Ellipsis]] [[ui:toolbar.more]] 메뉴에 있고, 아주 좁은 창에서는 [[ui:toolbar.print]]도 그 메뉴에 있습니다.
+- [[shortcut:save]]이(가) 파일에 덮어쓸지, 매번 저장할 위치를 물을지는 [[settings:saving|저장 설정]]에서 지정합니다. 매번 묻도록 하면 [[ui:settings.shortcuts.commands.save]] 단추는 흐리게 표시되지 않습니다.
 
 # 문서 열기 {#open}
 
@@ -31,6 +39,8 @@
 ## 탭
 
 각 문서는 별도의 탭에서 열립니다. 탭의 [[icon:X]] 단추나 [[shortcut:closeTab]](으)로 탭을 닫습니다. 문서에 저장하지 않은 변경 내용이 있으면 먼저 저장할지 묻습니다.
+
+탭을 마우스 오른쪽 단추로 클릭하거나 탭에서 Shift+F10 키를 누르면 명령 두 개를 더 쓸 수 있습니다. [[ui:convert.showInFolder]]은(는) 파일 탐색기에서 파일을 보여 주고, [[ui:tabs.copyPath]]은(는) 파일의 전체 경로를 클립보드에 복사합니다. 네트워크 공유에 있는 파일에는 [[ui:tabs.copyPath]]만 제공됩니다.
 
 ## 암호로 보호된 문서
 
@@ -57,7 +67,7 @@
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: 페이지를 위아래로 이어서 표시합니다.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: 펼친 책처럼 두 페이지를 나란히 표시합니다.
 
-[[shortcut:firstPage]] 및 [[shortcut:lastPage]]은(는) 첫 페이지와 마지막 페이지로 이동합니다.
+[[shortcut:firstPage]] 및 [[shortcut:lastPage]]은(는) 첫 페이지와 마지막 페이지로 이동합니다. [[shortcut:goToPage]]은(는) 도구 모음의 페이지 번호 상자에 커서를 놓습니다. 번호를 입력하고 Enter 키를 누릅니다.
 
 ## 보기 회전
 
@@ -119,6 +129,8 @@
 
 - [[icon:StickyNote]] [[ui:tools.note]]: 페이지를 클릭하여 메모를 추가한 다음 댓글을 입력합니다.
 - [[icon:Type]] [[ui:tools.freetext]]: 페이지를 클릭하고 페이지 자체에 표시될 텍스트를 입력합니다.
+
+> 공백이 없는 중국어, 일본어 또는 한국어 텍스트는 텍스트 상자에서 한 줄로 남고 상자 가장자리에서 잘립니다. 저장한 파일과 인쇄에서도 마찬가지입니다. 새 줄을 시작할 곳에서 Enter 키를 누르세요. 텍스트 상자와 양식 필드의 중국어 텍스트는 Windows의 Microsoft YaHei 글꼴로 저장됩니다. Windows에 이 글꼴이 없으면(일부 에디션) 글꼴이 파일에 포함되지 않으며, 다른 프로그램은 중국어 글꼴이 있을 때만 텍스트를 표시합니다. 텍스트 상자와 양식 필드의 일본어와 한국어 텍스트는 글꼴이 파일에 포함되지 않으므로, 알맞은 글꼴이 없는 컴퓨터나 휴대폰에서는 다르게 보이거나 표시되지 않을 수 있습니다.
 
 ## 그리기
 
@@ -199,6 +211,8 @@
 2. [[ui:pages.merge.add]] 단추로 목록에 PDF 파일을 추가하고, [[ui:pages.merge.up]], [[ui:pages.merge.down]] 및 [[ui:pages.merge.remove]] 단추로 목록을 정리합니다.
 3. [[ui:pages.merge.run]] 단추를 선택하고 새 파일을 저장할 위치를 선택합니다.
 
+열린 문서가 없으면 시작 화면에도 [[icon:Combine]] [[ui:pages.merge.label]] 단추가 있습니다. 이때 목록은 비어 있는 상태로 시작하며, 새 파일을 저장하면 메시지에서 그 파일을 열 수 있습니다.
+
 ## 문서 분할
 
 1. 도구 패널에서 [[icon:Split]] [[ui:pages.split.label]] 단추를 클릭합니다.
@@ -244,7 +258,7 @@
 
 # 인쇄 {#print}
 
-1. [[shortcut:print]]을(를) 누르거나 [[icon:Printer]] [[ui:toolbar.print]] 단추를 클릭합니다.
+1. [[shortcut:print]]을(를) 누르거나 [[icon:Printer]] [[ui:toolbar.print]] 단추를 클릭합니다. 아주 좁은 창에서는 [[ui:toolbar.print]]이(가) [[icon:Ellipsis]] [[ui:toolbar.more]] 메뉴에 있습니다.
 2. [[ui:printing.printer]], [[ui:printing.copies]] 및 [[ui:printing.range]]을(를) 선택합니다.
 3. [[ui:printing.preview]]에서 확인한 다음 [[ui:printing.print]] 단추를 선택합니다.
 
@@ -257,6 +271,8 @@
 - [[ui:printing.parts]]: 주석을 포함한 문서, 문서만 또는 양식 필드만.
 
 [[ui:printing.systemDialog]] 옵션을 사용하면 대신 일반적인 Windows 대화 상자로 인쇄하고, [[ui:printing.preferences]] 단추는 프린터 자체의 설정을 엽니다. 대화 상자의 기본값은 [[settings:print|인쇄 설정]]에서 지정합니다.
+
+> [[ui:printing.systemDialog]] 옵션에서는 Microsoft Print to PDF처럼 파일로 출력하는 프린터도 고를 수 있습니다. 이런 프린터는 파일 이름을 자체 창에서 묻습니다. 열려 있는 문서를 절대 선택하지 마세요. 선택하면 문서가 인쇄 이미지로 바뀌어 텍스트, 주석, 양식 필드를 더 이상 선택하거나 변경할 수 없습니다.
 
 # 소리 내어 읽기 {#read-aloud}
 
@@ -282,7 +298,17 @@
 
 이 기능은 [[settings:saving|저장 설정]]의 [[ui:settings.saving.autoRecovery]]에서 설정합니다.
 
-> 변경 내용은 변경되지 않은 같은 파일에만 복원할 수 있습니다.
+> 변경 내용은 변경되지 않은 같은 파일에만 복원할 수 있습니다. 암호로 보호된 문서는 기록되지 않으므로 변경 내용을 복구할 수 없습니다. 자주 저장하세요.
+
+## 변경 내용이 기록되지 않는 경우
+
+다음 경우에는 변경 내용이 기록되지 않아 충돌 후 복원할 수 없으므로 자주 저장하세요.
+
+- [[ui:settings.saving.autoRecovery]]이(가) 꺼져 있을 때
+- 암호로 보호된 문서
+- 여기에서 연 뒤에 다른 프로그램이 파일을 변경했을 때
+- 문서에 저장하지 않은 변경 내용이 이미 있는 상태에서 복구를 켰을 때: 기록은 다음에 저장할 때부터 시작됩니다.
+- 한 문서의 기록이 매우 커졌을 때(예: 큰 파일에서 많은 페이지를 삽입한 경우) 또는 이미 100개 문서의 변경 내용이 보관되어 있을 때: 문서를 저장할 때까지 기록이 멈춥니다.
 
 # 설정 {#settings}
 
@@ -293,7 +319,7 @@
 - [[settings:saving|저장]]: [[shortcut:save]](으)로 원본 파일에 덮어쓸지 아니면 저장할 위치를 물을지, 그리고 변경 내용 복구.
 - [[settings:notes|주석 및 서명]]: 작성자 이름, 새 주석의 색 및 저장된 서명.
 - [[settings:print|인쇄]]: 인쇄 대화 상자가 시작될 때의 선택 사항.
-- [[settings:shortcuts|바로 가기 키]] 및 [[settings:about|정보]].
+- [[settings:shortcuts|바로 가기 키]] 및 [[settings:about|정보]]. 정보에는 버전과 라이선스가 표시되며, 웹 브라우저에서 열리는 프로그램의 [[ui:about.sourceCode]] 링크도 있습니다.
 
 # 질문과 대답 {#faq}
 
@@ -309,19 +335,29 @@ PDF는 각 글자가 페이지의 어디에 있는지를 기록하지만, Word �
 
 [[settings:general|일반 설정]]을 열고 [[ui:settings.general.defaultApp]] 아래에서 [[ui:settings.general.defaultAppButton]] 단추를 선택하세요. 그러면 Windows에서 PDF 파일을 열 프로그램을 선택하는 페이지가 열립니다.
 
+## 프로그램을 제거하려면 어떻게 합니까?
+
+[[settings:general|일반 설정]]을 열고 맨 아래에서 [[ui:uninstall.button]]을(를) 선택합니다. 프로그램이 저장하지 않은 변경 내용을 물은 뒤 닫히고, 이어서 제거 프로그램이 열립니다. 제거 프로그램에서 확인하기 전에는 아무것도 제거되지 않습니다. Microsoft Store에서 설치했다면 단추는 [[ui:uninstall.openApps]]입니다. Windows의 설치된 앱 목록이 열리면 프로그램을 찾아 제거를 선택합니다.
+
+문서는 절대 삭제되지 않습니다. 제거 프로그램은 사용자가 선택한 경우에만 설정과 저장된 서명을 삭제합니다. Store 버전에서는 Windows가 프로그램과 함께 삭제합니다.
+
 ## 양식이 자동으로 계산되지 않는 이유는 무엇입니까?
 
 일부 양식은 PDF 안의 스크립트로 필드의 합계를 계산합니다. 이 프로그램은 보안을 위해 PDF 파일의 스크립트를 실행하지 않으므로, 이러한 필드에는 파일에 있는 값이 그대로 유지됩니다. 직접 입력하거나 양식 스크립트를 실행하는 프로그램을 사용하세요.
 
-## 터키어 음성을 추가하려면 어떻게 합니까?
+## 다른 언어의 음성을 추가하려면 어떻게 합니까?
 
 1. Windows 설정을 열고 시간 및 언어, 음성을 차례로 선택합니다.
-2. 음성 아래에서 음성 추가를 선택한 다음 터키어를 선택합니다.
+2. 음성 아래에서 음성 추가를 선택한 다음 원하는 언어를 선택합니다.
 3. 설치가 끝나면 [[settings:view|보기 설정]]에서 해당 음성을 선택합니다. 아직 목록에 없으면 프로그램을 다시 시작하세요.
 
 ## 인터넷이 필요합니까? 내 파일이 어딘가로 전송됩니까?
 
 아니요. 이 프로그램은 인터넷 없이 작동하며, 문서나 사용 데이터를 포함해 아무것도 보내지 않습니다. LibreOffice 다운로드 페이지처럼 사용자가 직접 클릭한 링크만 웹 브라우저에서 열립니다.
+
+## 프로그램을 평가하려면 어떻게 합니까?
+
+설정에서 [[settings:about|정보]]를 열고 [[ui:about.rate]]을(를) 선택합니다. Microsoft Store에서 프로그램 페이지가 열리며, 별점을 주고 리뷰를 쓸 수 있습니다. 프로그램이 스스로 평가를 요청하는 일은 없습니다.
 
 # 바로 가기 키 {#shortcuts}
 

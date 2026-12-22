@@ -20,6 +20,7 @@
 // change what the user cannot see.
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 import type { AnnotInfo, Box, EditOp, PageSize, Point, Rotation } from '../engine/types'
 import { PX_PER_POINT } from '../viewer/layout'
@@ -42,7 +43,7 @@ import {
   viewBox,
   type Handle
 } from './geometry'
-import { changed, editsInFlight, nextToken, report, setOpenGesture, track } from './gestures'
+import { afterSave, changed, editsInFlight, nextToken, report, setOpenGesture, track } from './gestures'
 import { NoteTool } from './NotePopover'
 import {
   NO_NUDGE,
@@ -59,7 +60,7 @@ import {
 } from './preview'
 import { SelectionBar } from './SelectionBar'
 import { StampTool } from './StampTool'
-import { useTools } from './toolState'
+import { keepThroughSave, useTools } from './toolState'
 
 /** A press that moved further than this (CSS pixels) was a drag, not a click. */
 const CLICK_SLOP_PX = 4
@@ -196,6 +197,9 @@ export function nudgeSelected(docId: string, rotation: Rotation, dx: number, dy:
 // ---------------------------------------------------------------------------
 // The layer.
 
+/** The epoch of a page version ("epoch:rev"). */
+const epochOf = (version: string): number => Number(version.split(':')[0])
+
 /** What is being dragged: the annotation itself, a resize handle, or an end (0, 1) of a line. */
 type Grip = 'body' | Handle | 0 | 1
 
@@ -281,6 +285,32 @@ export function AnnotationLayer({
   // The newest values for the listeners and callbacks below.
   const live = useRef({ list, version, tool, scale, rotation, size, fresh, urgent, canAnnotate })
   live.current = { list, version, tool, scale, rotation, size, fresh, urgent, canAnnotate }
+  /**
+   * Takes over the page's annotations of `version`. After a save they may
+   * have other ids: the selected one, whose text is open for typing (any
+   * other selection is dropped, see useSelectionReset), is found again and
+   * what is open for it stays open, all in one render.
+   */
+  const carry = useRef<(from: string, to: string) => void>(() => {})
+  const take = useCallback(
+    (nextVersion: string, annots: AnnotInfo[]): void => {
+      const { list: old } = live.current
+      const { selection, select } = useTools.getState()
+      const mine = selection?.docId === docId && selection.page === page ? selection : null
+      if (!mine || !old || epochOf(old.version) === epochOf(nextVersion)) {
+        setList({ version: nextVersion, annots })
+        return
+      }
+      const was = old.annots.find((a) => a.id === mine.id)
+      const now = was && afterSave(annots, was, old.annots)
+      flushSync(() => {
+        setList({ version: nextVersion, annots })
+        if (now) carry.current(mine.id, now.id)
+        if (now?.id !== mine.id) select(now ? { docId, page, id: now.id } : null)
+      })
+    },
+    [docId, page]
+  )
   /** Aborted when the layer goes: loads it started are cancelled then. */
   const lifetime = useRef<AbortController | null>(null)
   useEffect(() => {
@@ -295,7 +325,7 @@ export function AnnotationLayer({
     let retry: ReturnType<typeof setTimeout> | undefined
     ctx.renders.annots(docId, page, version, controller.signal, () => live.current.urgent()).then(
       (annots) => {
-        if (!controller.signal.aborted) setList({ version, annots })
+        if (!controller.signal.aborted) take(version, annots)
       },
       (error: unknown) => {
         if (controller.signal.aborted || (error as { name?: unknown } | null)?.name === 'AbortError') return
@@ -308,7 +338,7 @@ export function AnnotationLayer({
       clearTimeout(retry)
       controller.abort()
     }
-  }, [ctx, need, docId, page, version, attempt])
+  }, [ctx, need, docId, page, version, attempt, take])
 
   /**
    * The page's annotations of its current version, loaded now if need be
@@ -322,12 +352,12 @@ export function AnnotationLayer({
     if (!ctx || !signal || signal.aborted) return null
     try {
       const annots = await ctx.renders.annots(docId, page, wantedVersion, signal, () => true)
-      if (live.current.version === wantedVersion) setList({ version: wantedVersion, annots })
+      if (live.current.version === wantedVersion) take(wantedVersion, annots)
       return annots
     } catch {
       return null
     }
-  }, [ctx, docId, page])
+  }, [ctx, docId, page, take])
 
   /** The page point under a client point. */
   const pointAt = useCallback(
@@ -437,7 +467,25 @@ export function AnnotationLayer({
   const selected = selectedId !== null && list ? list.annots.find((a) => a.id === selectedId) : undefined
   const caps = selected ? annotCaps(selected, canAnnotate) : null
 
-  const { popover, setPopover, editing, setEditing } = useCommentUi(ctx, docId, selectedId, selected?.kind, edit.epoch)
+  // After a save the ids here are the old ones until the page's annotations are loaded again.
+  const idsHold = list !== null && epochOf(list.version) === edit.epoch
+  const { popover, setPopover, editing, setEditing, carry: carryUi } = useCommentUi(selectedId, selected?.kind)
+  carry.current = carryUi
+  const typing = selectedId !== null && (popover?.id === selectedId || editing?.id === selectedId)
+  useLayoutEffect(() => {
+    if (!typing || selectedId === null) return
+    return keepThroughSave({ docId, page, id: selectedId })
+  }, [typing, docId, page, selectedId])
+  // The page goes before the selection was found again: its id may be another one's.
+  const idsHeld = useRef(idsHold)
+  idsHeld.current = idsHold
+  useEffect(
+    () => () => {
+      const { selection, select } = useTools.getState()
+      if (!idsHeld.current && selection?.docId === docId && selection.page === page) select(null)
+    },
+    [docId, page]
+  )
   useFreeTextDoubleClick(rootRef, ctx, docId, page, hitAt, textEditAllowed, setEditing)
   const { held: heldText, hold: holdText } = useHeldText(ctx, docId, page, drawn)
 
@@ -452,7 +500,7 @@ export function AnnotationLayer({
   // screen reader is told. Before the frame is painted, so a key pressed
   // as soon as the selection shows acts on it.
   useLayoutEffect(() => {
-    if (!ctx || !selected || !caps || !visible) return
+    if (!ctx || !selected || !caps || !visible || !idsHold) return
     const entry: OnScreen = { ctx, docId, page, annot: selected, version: list?.version ?? '', caps, size }
     onScreen = entry
     return () => {
@@ -622,7 +670,7 @@ export function AnnotationLayer({
   const heldShown = heldText.length > 0 && <HeldText items={heldText} scale={scale} rotation={rotation} />
   if (!ctx || !selected || !caps || tool !== 'select') return heldShown ? <div className="annot-layer">{heldShown}</div> : null
 
-  const busy = edit.saving
+  const busy = edit.saving || !idsHold
   const t0 = viewTransform(scale, rotation)
   // A dropped preview never shows on top of the annotations its edit brought;
   // arrow-key moves show while no drag does.
@@ -681,20 +729,20 @@ export function AnnotationLayer({
     handles.push(handleAt('start', line[0], 'crosshair', 0), handleAt('end', line[1], 'crosshair', 1))
   }
 
-  if (editing?.id === selected.id && editing.epoch === edit.epoch && selected.kind === 'freetext') {
+  if (editing?.id === selected.id && selected.kind === 'freetext') {
     return (
       <div data-annot-layer="" className="annot-layer">
         {heldShown}
         <InPlaceTextEditor
-          key={selected.id}
+          key={editing.key}
           ctx={ctx}
           docId={docId}
           page={page}
           annot={selected}
-          epoch={editing.epoch}
+          epoch={epochOf(list?.version ?? '')}
+          annots={list?.annots}
           scale={scale}
           rotation={rotation}
-          busy={busy}
           hold={holdText}
           onDone={() => setEditing(null)}
         />
@@ -749,18 +797,18 @@ export function AnnotationLayer({
         onComment={openComment}
         commentOpen={popoverAt !== null}
       />
-      {popoverAt && (
+      {popoverAt && popover && (
         <CommentBox
-          key={`${edit.epoch}:${selected.id}`}
+          key={popover.key}
           ctx={ctx}
           docId={docId}
           page={page}
           annot={selected}
           caps={caps}
-          busy={busy}
           anchor={popoverAt}
-          epoch={edit.epoch}
-          autoFocus={popover?.focus}
+          epoch={epochOf(list?.version ?? '')}
+          annots={list?.annots}
+          autoFocus={popover.focus}
           onClose={() => setPopover(null)}
         />
       )}

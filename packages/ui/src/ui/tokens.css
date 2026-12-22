@@ -1,7 +1,7 @@
 /*
  * Colours, spacing and type for both themes. Calm and few: neutral greys and
  * one accent. The dark theme is dark grey, never pure black.
- * data-theme is set on <html> by the app (renderer/theme.ts); until then the
+ * data-theme is set on <html> by the app (theme.ts); until then the
  * system colour scheme decides.
  */
 

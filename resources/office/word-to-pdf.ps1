@@ -5,12 +5,15 @@
 # that is run):
 #   PDFAPP_IN   the file to convert: a copy in the app's own job folder
 #   PDFAPP_OUT  the PDF to write, in the same folder
+#   PDFAPP_STOP a file in the same folder that the app creates to ask the
+#               run to stop (a cancel or the time limit): checked between
+#               Word's steps, it ends the run as a failure does, through the
+#               same careful ending below. The app no longer ends Word itself.
 #
 # Output on stdout, one JSON object per line:
 #   {"type":"pid","pid":N}         only when exactly one new WINWORD process
 #                                  started for this run (DCOM starts it outside
-#                                  this script's process tree; the app kills it
-#                                  on a cancel or a timeout)
+#                                  this script's process tree), for the developer
 #   {"type":"done","check":{...}}  the PDF is written; `check` reads back the
 #                                  settings Word took, for the developer
 #   {"type":"error","code":"failed"}
@@ -38,6 +41,13 @@ $ErrorActionPreference = 'Stop'
 function Send-Line([string]$json) {
   [Console]::Out.WriteLine($json)
   [Console]::Out.Flush()
+}
+
+# The app asked the run to stop: it fails here, and the ending below lets
+# Word go as for any failure.
+function Test-Stop {
+  $stop = $env:PDFAPP_STOP
+  if (-not [string]::IsNullOrEmpty($stop) -and [System.IO.File]::Exists($stop)) { throw 'The app asked the run to stop.' }
 }
 
 function Get-WordIds {
@@ -141,6 +151,7 @@ try {
     $wordId = [int]$started[0]
     Send-Line ('{"type":"pid","pid":' + $wordId + '}')
   }
+  Test-Stop
 
   $word.Visible = $false
   $oldAlerts = $word.DisplayAlerts
@@ -159,6 +170,7 @@ try {
 
   $missing = [System.Type]::Missing
   $password = 'pdfapp-no-password'
+  Test-Stop
   $recentBefore = $word.RecentFiles.Count
   # Documents.Open(FileName, ConfirmConversions, ReadOnly, AddToRecentFiles,
   #   PasswordDocument, PasswordTemplate, Revert, WritePasswordDocument,
@@ -181,6 +193,7 @@ try {
   $check['updateFields'] = [bool]$word.Options.UpdateFieldsAtPrint
   $check['recentAdded'] = [int]($word.RecentFiles.Count - $recentBefore)
 
+  Test-Stop
   # wdExportFormatPDF
   $doc.ExportAsFixedFormat($outPath, 17)
   $doc.Saved = $true
@@ -195,6 +208,7 @@ try {
   }
   $closed = $true
   if (-not [System.IO.File]::Exists($outPath)) { throw 'Word wrote no PDF.' }
+  Test-Stop
   $code = 0
 } catch {
   [Console]::Error.WriteLine('Word to PDF failed: ' + $_.Exception.Message)

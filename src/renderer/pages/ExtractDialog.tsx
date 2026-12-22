@@ -17,7 +17,7 @@ export interface ExtractDialogProps extends PageDialogProps {
 export function ExtractDialog({ docId, pages, tab, deps, onClose }: ExtractDialogProps): React.JSX.Element {
   const { t } = useTranslation()
   const [protection, setProtection] = useState<OutputProtection>(null)
-  const { busy, run } = useJob(deps.notify, onClose, 'pages.extract.failed')
+  const { busy, failure, run } = useJob(deps.notify, onClose, 'pages.extract.failed')
   const ready = protection !== 'incomplete'
 
   const extract = (): void =>
@@ -27,7 +27,7 @@ export function ExtractDialog({ docId, pages, tab, deps, onClose }: ExtractDialo
       const bytes = await deps.engine.extract(docId, pages, protection)
       const result = await deps.api.saveExport('pdf', t('pages.extract.fileName', { name: stem(tab.name) }), bytes, tab.path)
       const notice = savedNotice(result, 'pages.extract.done')
-      return notice && { notice, done: result.ok }
+      return notice && (result.ok ? { notice, open: result.path, done: true } : { notice, done: false })
     })
 
   return (
@@ -35,7 +35,7 @@ export function ExtractDialog({ docId, pages, tab, deps, onClose }: ExtractDialo
       <form className="page-dialog" onSubmit={submitWith(() => ready && extract())}>
         <p className="page-dialog-text">{t('pages.extract.which', { pages: formatRanges(pages) })}</p>
         <ProtectOutput onChange={setProtection} />
-        <DialogButtons label={t('pages.extract.run')} ready={ready} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('pages.extract.run')} ready={ready} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

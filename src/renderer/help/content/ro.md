@@ -9,15 +9,23 @@ Acest program deschide, citește, adnotează, completează, semnează și imprim
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) afișează bara laterală cu paginile, cuprinsul documentului și marcajele dumneavoastră.
 - [[icon:PenTool]] [[ui:toolbar.tools]] deschide panoul de instrumente din dreapta: note, desen, semnături, instrumente pentru pagini și conversii.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) schimbă aspectul și modul de funcționare al programului.
+- [[icon:CircleHelp]] [[ui:help.title]] deschide acest ajutor, [[ui:tour.show]] (turul scurt de la prima pornire) și [[ui:report.menu]], care pregătește un raport despre o problemă, pe care îl puteți copia sau salva; programul nu trimite nimic.
 
 ## Primii pași
 
 1. Deschideți un PDF cu [[icon:FolderOpen]] [[ui:toolbar.open]] sau cu [[shortcut:open]]. Consultați [[page:open|Deschiderea documentelor]].
-2. Deplasați-vă prin pagini cu rotița mouse-ului, cu [[shortcut:nextPage]] și [[shortcut:prevPage]] sau tastați un număr de pagină în caseta din bara de instrumente.
+2. Deplasați-vă prin pagini cu rotița mouse-ului sau tastați un număr de pagină în caseta din bara de instrumente ([[shortcut:goToPage]] vă duce acolo); în vizualizarea cu o singură pagină, [[shortcut:nextPage]] și [[shortcut:prevPage]] întorc paginile.
 3. Adăugați note sau o semnătură din [[icon:PenTool]] [[ui:toolbar.tools]]. Consultați [[page:notes|Note și marcaje în text]].
-4. Salvați modificările cu [[shortcut:save]].
+4. Salvați modificările cu [[icon:Save]] [[ui:settings.shortcuts.commands.save]] sau cu [[shortcut:save]]. Dacă ați deschis fișierul din lista fișierelor recente sau l-ați tras în fereastră, programul întreabă unde să îl salveze prima dată.
 
 > Apăsați [[shortcut:help]] oricând pentru a deschide acest ajutor. Caseta lui de căutare găsește fiecare pagină care menționează un cuvânt.
+
+## Salvare
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) din bara de instrumente salvează documentul. Butonul este estompat cât timp nu există nimic de salvat.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) salvează documentul cu alt nume sau în alt folder.
+- Într-o fereastră îngustă, [[ui:settings.shortcuts.commands.saveAs]] se află în meniul [[icon:Ellipsis]] [[ui:toolbar.more]]; într-o fereastră foarte îngustă, tot acolo se află și [[ui:toolbar.print]].
+- În [[settings:saving|setările de salvare]] alegeți dacă [[shortcut:save]] salvează peste fișier sau întreabă de fiecare dată unde să salveze. Dacă întreabă de fiecare dată, [[ui:settings.shortcuts.commands.save]] nu este niciodată estompat.
 
 # Deschiderea documentelor {#open}
 
@@ -31,6 +39,8 @@ Acest program deschide, citește, adnotează, completează, semnează și imprim
 ## File
 
 Fiecare document se deschide într-o filă proprie. Închideți o filă cu butonul ei [[icon:X]] sau cu [[shortcut:closeTab]]. Dacă documentul are modificări nesalvate, programul vă întreabă mai întâi dacă doriți să le salvați.
+
+Faceți clic dreapta pe o filă sau apăsați Shift+F10 pe ea pentru încă două comenzi: [[ui:convert.showInFolder]] afișează fișierul în Explorer, iar [[ui:tabs.copyPath]] copiază calea completă a fișierului în clipboard. Pentru un fișier dintr-un folder partajat în rețea se oferă doar [[ui:tabs.copyPath]].
 
 ## Documente protejate prin parolă
 
@@ -57,7 +67,7 @@ Meniul [[ui:toolbar.viewMode]] stabilește cum sunt așezate paginile:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: paginile una sub alta.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: două pagini alăturate, ca o carte deschisă.
 
-[[shortcut:firstPage]] și [[shortcut:lastPage]] duc la prima și la ultima pagină.
+[[shortcut:firstPage]] și [[shortcut:lastPage]] duc la prima și la ultima pagină. [[shortcut:goToPage]] pune cursorul în caseta cu numărul paginii din bara de instrumente: tastați un număr și apăsați Enter.
 
 ## Rotirea vizualizării
 
@@ -119,6 +129,8 @@ Faceți clic pe [[icon:PenTool]] [[ui:toolbar.tools]] pentru a deschide panoul d
 
 - [[icon:StickyNote]] [[ui:tools.note]]: faceți clic pe pagină pentru a adăuga o notă lipicioasă, apoi tastați comentariul ei.
 - [[icon:Type]] [[ui:tools.freetext]]: faceți clic pe pagină și tastați un text care apare chiar pe pagină.
+
+> Textul chinezesc, japonez sau coreean fără spații rămâne pe un singur rând într-o casetă text și este tăiat la marginea casetei, și în fișierul salvat, și la imprimare: apăsați Enter acolo unde trebuie să înceapă un rând nou. Textul chinezesc din casetele text și din câmpurile formularelor se salvează cu fontul Microsoft YaHei din Windows; acolo unde Windows nu îl are (unele ediții), fontul nu este inclus în fișier, iar alte programe afișează textul doar dacă au un font chinezesc. Textul japonez și coreean din casetele text și din câmpurile formularelor se salvează fără fontul lui: pe un computer sau un telefon care nu are un font potrivit, poate arăta altfel sau poate lipsi.
 
 ## Desenarea
 
@@ -199,6 +211,8 @@ Deschideți bara laterală ([[shortcut:toggleSidebar]]) și alegeți [[ui:sideba
 2. [[ui:pages.merge.add]] adaugă fișiere PDF în listă; [[ui:pages.merge.up]], [[ui:pages.merge.down]] și [[ui:pages.merge.remove]] o ordonează.
 3. Alegeți [[ui:pages.merge.run]] și locul unde se salvează fișierul nou.
 
+Când nu este deschis niciun document, [[icon:Combine]] [[ui:pages.merge.label]] se află și pe ecranul de start. Lista pornește atunci goală, iar după ce fișierul nou este salvat, mesajul oferă deschiderea lui.
+
 ## Divizarea unui document
 
 1. Faceți clic pe [[icon:Split]] [[ui:pages.split.label]] în panoul de instrumente.
@@ -244,7 +258,7 @@ Ultimele două se află și pe ecranul de start, când nu este deschis niciun do
 
 # Imprimarea {#print}
 
-1. Apăsați [[shortcut:print]] sau faceți clic pe [[icon:Printer]] [[ui:toolbar.print]].
+1. Apăsați [[shortcut:print]] sau faceți clic pe [[icon:Printer]] [[ui:toolbar.print]]. Într-o fereastră foarte îngustă, [[ui:toolbar.print]] se află în meniul [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Alegeți [[ui:printing.printer]], [[ui:printing.copies]] și [[ui:printing.range]].
 3. Verificați [[ui:printing.preview]], apoi alegeți [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Ultimele două se află și pe ecranul de start, când nu este deschis niciun do
 - [[ui:printing.parts]]: documentul cu notele, doar documentul sau doar câmpurile formularului.
 
 [[ui:printing.systemDialog]] imprimă în schimb prin dialogul obișnuit Windows; [[ui:printing.preferences]] deschide setările proprii ale imprimantei. Valorile implicite ale dialogului se setează în [[settings:print|setările de imprimare]].
+
+> Cu [[ui:printing.systemDialog]] puteți alege și o imprimantă care scrie un fișier, cum ar fi Microsoft Print to PDF. O astfel de imprimantă cere ea însăși numele fișierului: nu alegeți niciodată documentul deschis, altfel este înlocuit cu o imagine imprimată a lui, în care textul, notele și câmpurile formularului nu mai pot fi selectate sau modificate.
 
 # Citirea cu voce tare {#read-aloud}
 
@@ -282,7 +298,17 @@ Programul poate citi documentul cu voce tare cu vocile Windows, fără internet.
 
 Acest lucru se setează în [[settings:saving|setările de salvare]], la [[ui:settings.saving.autoRecovery]].
 
-> Modificările pot fi restaurate doar în același fișier, nemodificat.
+> Modificările pot fi restaurate doar în același fișier, nemodificat. Documentele protejate prin parolă nu sunt niciodată înregistrate, deci modificările lor nu pot fi recuperate: salvați-le des.
+
+## Când nu se înregistrează nimic
+
+În aceste cazuri modificările nu sunt înregistrate și nu pot fi restaurate după o defecțiune, așa că salvați des:
+
+- cât timp [[ui:settings.saving.autoRecovery]] este dezactivat;
+- pentru documentele protejate prin parolă;
+- când alt program a modificat fișierul după ce a fost deschis aici;
+- când recuperarea a fost activată în timp ce documentul avea deja modificări nesalvate: înregistrarea începe la următoarea salvare;
+- când înregistrarea unui document devine foarte mare (după inserarea multor pagini din fișiere mari, de exemplu) sau se păstrează deja modificările a 100 de documente: înregistrarea se oprește până când documentul este salvat.
 
 # Setări {#settings}
 
@@ -293,7 +319,7 @@ Deschideți setările cu [[icon:Settings]] [[ui:settings.title]] sau cu [[shortc
 - [[settings:saving|Salvare]]: dacă [[shortcut:save]] salvează peste fișier sau întreabă unde, și recuperarea modificărilor.
 - [[settings:notes|Note și semnături]]: numele de autor, culorile notelor noi și semnăturile salvate.
 - [[settings:print|Imprimare]]: opțiunile cu care pornește dialogul de imprimare.
-- [[settings:shortcuts|Comenzi rapide de la tastatură]] și [[settings:about|Despre]].
+- [[settings:shortcuts|Comenzi rapide de la tastatură]] și [[settings:about|Despre]]. Despre afișează versiunea și licențele, și linkul [[ui:about.sourceCode]], care se deschide în browserul web.
 
 # Întrebări și răspunsuri {#faq}
 
@@ -309,19 +335,29 @@ Un PDF înregistrează unde se află fiecare literă pe pagină; un fișier Word
 
 Deschideți [[settings:general|setările generale]] și alegeți [[ui:settings.general.defaultAppButton]] la [[ui:settings.general.defaultApp]]. Windows deschide apoi pagina în care alegeți ce program deschide fișierele PDF.
 
+## Cum dezinstalez programul?
+
+Deschideți [[settings:general|setările generale]] și alegeți [[ui:uninstall.button]] în partea de jos. Programul întreabă despre modificările nesalvate și se închide, apoi se deschide programul de dezinstalare; nu se elimină nimic până când nu confirmați acolo. Dacă ați instalat programul din Microsoft Store, butonul este [[ui:uninstall.openApps]]: se deschide lista de aplicații instalate din Windows, unde căutați programul și alegeți Dezinstalare.
+
+Documentele dvs. nu se șterg niciodată. Programul de dezinstalare șterge setările și semnăturile salvate numai dacă cereți acest lucru. La versiunea din Store, Windows le șterge împreună cu programul.
+
 ## De ce nu calculează formularul meu?
 
 Unele formulare adună câmpuri cu scripturi din interiorul PDF-ului. Din motive de siguranță, programul nu rulează scripturi din fișierele PDF, așa că astfel de câmpuri păstrează valoarea din fișier. Completați-le dumneavoastră sau utilizați un program care rulează scripturile formularelor.
 
-## Cum adaug o voce în limba turcă?
+## Cum adaug o voce pentru altă limbă?
 
 1. Deschideți Setări Windows, apoi Oră și limbă, apoi Vorbire.
-2. La voci, alegeți Adăugare voci, apoi limba turcă.
+2. La voci, alegeți Adăugare voci, apoi limba dorită.
 3. După ce s-a instalat, alegeți-o în [[settings:view|setările de vizualizare]]. Reporniți programul dacă nu apare încă în listă.
 
 ## Am nevoie de internet, fișierele mele sunt trimise undeva?
 
 Nu. Programul funcționează fără internet și nu trimite nimic: nici documente, nici date de utilizare. Doar linkurile pe care faceți clic dumneavoastră, cum ar fi pagina de descărcare LibreOffice, se deschid în browserul web.
+
+## Cum pot evalua programul?
+
+Deschideți [[settings:about|Despre]] în setări și alegeți [[ui:about.rate]]. Microsoft Store se deschide la pagina programului, unde puteți acorda stele și scrie o recenzie. Programul nu vă cere niciodată o evaluare din proprie inițiativă.
 
 # Comenzi rapide de la tastatură {#shortcuts}
 

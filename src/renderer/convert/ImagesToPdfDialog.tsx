@@ -57,7 +57,7 @@ export function ImagesToPdfDialog({ deps, onClose }: FreeDialogProps): React.JSX
   const [margin, setMargin] = useState<ImagesLayout['margin']>('small')
   const tell = (notice: Notice, open?: string): void =>
     deps.notify(notice, open === undefined ? undefined : { kind: 'open', path: open })
-  const { busy, run } = useJob(tell, onClose, 'convert.images.failed')
+  const { busy, failure, run } = useJob(tell, onClose, 'convert.images.failed')
 
   const addImages = (): void =>
     run(async () => {
@@ -172,7 +172,7 @@ export function ImagesToPdfDialog({ deps, onClose }: FreeDialogProps): React.JSX
           value={margin}
           onChange={setMargin}
         />
-        <DialogButtons label={t('convert.images.run')} ready={rows.length > 0} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('convert.images.run')} ready={rows.length > 0} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

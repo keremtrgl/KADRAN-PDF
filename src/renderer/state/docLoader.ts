@@ -80,7 +80,7 @@ export function attachDocLoader({ store, readFile, engine, onClosed }: DocLoader
       if (result.reason === 'wrong-password' && password !== undefined && hasTab(id)) return 'wrong'
       if (result.reason === 'password-required' && hasTab(id)) {
         locked.set(id, { bytes, stamp })
-        update(id, { status: 'needs-password' })
+        update(id, { status: 'needs-password', stamp })
         return 'done'
       }
       locked.delete(id)

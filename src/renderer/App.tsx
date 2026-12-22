@@ -1,4 +1,4 @@
-import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { commitNudge, deleteSelected, nudgeSelected } from './annot/AnnotationLayer'
@@ -25,6 +25,7 @@ import { attachDocLoader, type DocLoader } from './state/docLoader'
 import { createDocModel, EMPTY_EDIT_STATE, type DocModel } from './state/docModel'
 import { createRecoveryWriter, restoreOffer, watchAutoRecovery, type RecoveryWriter } from './state/recovery'
 import {
+  canSaveNow,
   createSaveRunner,
   saveTab,
   type SaveChoice,
@@ -35,23 +36,27 @@ import {
 import {
   closeSplit,
   openSplit,
+  replaceInSplit,
   splitAfterActivate,
   splitAfterTabs,
   splitSurvivor,
   swapSplit,
   useSplit
 } from './state/split'
+import { createReopener, type ReopenNotice } from './state/reopen'
 import type { Tab } from './state/tabs'
 import { BRAND } from '../shared/brand'
 import type { RecoveryOffer } from '../shared/ipc'
 import type { Lang } from '../shared/lang'
+import { sameStamp } from '../shared/stamp'
 import { pathKey } from '../shared/util'
 import { runCommand } from './commands'
 import { createPageActions, withNotices } from './pages/pageActions'
-import { openWrittenFile, showWrittenFile, writtenAction, type PageDialogDeps } from './pages/dialogKit'
+import { openWrittenFile, showWrittenFile, writtenAction, type PageDialogDeps, type WrittenAction } from './pages/dialogKit'
 import { PageDialogs, type PageDialogRequest } from './pages/PageDialogs'
 import { usePageSelection } from './pages/usePageSelection'
-import { matchNudge, matchShortcut } from './shortcuts'
+import { matchNudge, matchScrollKey, matchShortcut } from './shortcuts'
+import { scrollByKey, scrollsNatively } from './viewer/scrollKeys'
 import { useFileDrop } from './useFileDrop'
 import { usePresentation } from './usePresentation'
 import { usePrint } from './usePrint'
@@ -60,14 +65,14 @@ import { PROBLEM_NOTICE, useReadAloud, useReading } from './speech/useReadAloud'
 import type { SearchResults } from './search/types'
 import { SearchBar } from './toolbar/SearchBar'
 import { TabBar } from './toolbar/TabBar'
-import { Toolbar, type ToolbarPatch } from './toolbar/Toolbar'
-import { dropSelectAll, selectAllText } from './viewer/copyAll'
+import { Toolbar, focusPageBox, type ToolbarPatch } from './toolbar/Toolbar'
+import { VIEWER_DOC_ATTR, dropSelectAll, selectAllText } from './viewer/copyAll'
 import { ReadingFilters } from './viewer/ReadingFilters'
 import { readingStyle } from './viewer/readingModes'
 import { ToolsPanel } from './toolbar/ToolsPanel'
 import { RENDER_CACHE_BYTES, RenderCache, THUMBNAIL_CACHE_BYTES } from './viewer/renderCache'
 import { RenderQueue } from './viewer/renderQueue'
-import { Viewer } from './viewer/Viewer'
+import { Viewer, forgetPlace, goToEdge } from './viewer/Viewer'
 import { Welcome } from './welcome/Welcome'
 import './app.css'
 
@@ -107,6 +112,10 @@ function settled(id: string): Promise<Tab | undefined> {
     })
   })
 }
+
+/** The document a dialog was asked for, if it was for one. */
+const docOf = (request: PageDialogRequest | ConvertRequest | null): string | undefined =>
+  request && 'docId' in request ? request.docId : undefined
 
 const loadRecent = (): ReturnType<typeof window.api.getRecent> => window.api.getRecent()
 const removeRecent = (path: string): Promise<void> => window.api.removeRecent(path)
@@ -149,9 +158,9 @@ export function App(): React.JSX.Element {
   // Short messages, the first one shown (see queueNotice); a new id restarts its time.
   const [notices, setNotices] = useState<QueuedNotice[]>([])
   const noticeId = useRef(0)
-  const showNotice = useCallback((text: string, action?: NoticeAction, sticky?: boolean): void => {
+  const showNotice = useCallback((text: string, action?: NoticeAction, sticky?: boolean, topic?: string): void => {
     const id = ++noticeId.current
-    setNotices((queue) => queueNotice(queue, { id, text, action, sticky }))
+    setNotices((queue) => queueNotice(queue, { id, text, action, sticky, topic }))
   }, [])
   const dismissNotice = useCallback((): void => setNotices((queue) => queue.slice(1)), [])
   const notice = notices[0]
@@ -162,11 +171,14 @@ export function App(): React.JSX.Element {
   // Unsaved edits found as the page started (RecoveryDialog); null once dealt with.
   const [recoveryOffers, setRecoveryOffers] = useState<RecoveryOffer[] | null>(null)
   const [recoveryBusy, setRecoveryBusy] = useState(false)
+  const offersRef = useRef(recoveryOffers)
+  offersRef.current = recoveryOffers
   // Set once the offers were looked for (tests wait for it).
   const [recoveryChecked, setRecoveryChecked] = useState(false)
   // The tour: 'menu' when the help menu opened it; 'closed' once an automatic one ended.
   const [tourState, setTourState] = useState<'menu' | 'closed' | null>(null)
   const tourSeen = useSettings((state) => state.settings.tourSeen)
+  const saveMode = useSettings((state) => state.settings.saveMode)
   // The window's full screen, as the main process reports it.
   const [fullscreen, setFullscreenShown] = useState(false)
   const toolsOpen = useTools((s) => s.panelOpen)
@@ -175,6 +187,23 @@ export function App(): React.JSX.Element {
   backendRef.current = backend
 
   useEffect(() => window.api.onFullscreenChange(setFullscreenShown), [])
+
+  // The user opens files. One that is open already becomes the active tab,
+  // and shows the new version when another program changed it (state/reopen.ts).
+  const reopened = useRef<((ids: string[]) => Promise<void>) | null>(null)
+  const openFiles = useCallback(async (paths: string[]): Promise<void> => {
+    const keys = new Set(paths.map(pathKey))
+    const open = useTabs.getState().tabs.filter((t) => keys.has(pathKey(t.path)))
+    await openPaths(paths)
+    if (open.length > 0) await reopened.current?.(open.map((t) => t.id))
+  }, [])
+  /** Set below, from the state of the dialogs: true while something works with the tab's document. */
+  const docBusy = useRef<(id: string) => boolean>(() => false)
+  const tellReopened = useRef<(notice: ReopenNotice, tab: Tab) => void>(() => {})
+  tellReopened.current = (notice, { name, path }) =>
+    // Sticky, but for the one that says all is well: the tab shows an old version. Only the latest for a file counts.
+    showNotice(t(`reopen.${notice}`, { name }), undefined, notice !== 'loaded', `reopen ${pathKey(path)}`)
+
   const setFullscreen = useCallback((on: boolean): void => {
     window.api.setFullscreen(on).catch((error: unknown) => console.error('Full screen could not be changed:', error))
   }, [])
@@ -188,7 +217,10 @@ export function App(): React.JSX.Element {
         onFailure: (message) => {
           console.error(message)
           setEngineStopped(true)
-        }
+        },
+        // Free text and field values in scripts Helvetica lacks are drawn
+        // with a Windows font; main reads it by id (see fonts:read).
+        readFont: (id) => window.api.fontsRead(id)
       }
     )
     const renders = new RenderQueue(
@@ -227,7 +259,8 @@ export function App(): React.JSX.Element {
           currentPage: Math.max(0, Math.min(tab.currentPage, info.pageCount - 1))
         })
       },
-      pageCount: (docId) => useTabs.getState().tabs.find((t) => t.id === docId)?.info?.pageCount
+      pageCount: (docId) => useTabs.getState().tabs.find((t) => t.id === docId)?.info?.pageCount,
+      interfaceLanguage: () => i18n.language
     })
     const loader = attachDocLoader({
       store: useTabs,
@@ -236,6 +269,7 @@ export function App(): React.JSX.Element {
       onClosed: (id) => {
         renders.evictDoc(id)
         model.forget(id)
+        forgetPlace(id)
         // A tab that closes keeps no log: it was saved, or its changes were let go.
         void recovery.clear(id)
       }
@@ -264,20 +298,51 @@ export function App(): React.JSX.Element {
     // Unsaved edits a crash left are offered once the startup files are open
     // (a restore then goes into the clean tab of a restored session).
     let disposed = false
-    void openStartupFiles()
+    const recoveryListed = openStartupFiles()
       .then(() => window.api.recoveryList())
       .then(
         (offers) => {
-          if (!disposed && offers.length > 0) setRecoveryOffers(offers)
+          if (disposed || offers.length === 0) return
+          offersRef.current = offers
+          setRecoveryOffers(offers)
         },
         (error: unknown) => console.error('The recovery logs could not be listed:', error)
       )
       .finally(() => {
         if (!disposed) setRecoveryChecked(true)
       })
-    const unsubscribe = window.api.onOpenFiles((paths) => void openPaths(paths))
+    const reopener = createReopener({
+      store: useTabs,
+      api: window.api,
+      engine,
+      // Changes found after a crash that wait to be restored into this tab count too: they fit the old version only.
+      isUnsaved: (id) => {
+        if (model.isUnsaved(id) || hasOpenEdit(id)) return true
+        const base = useTabs.getState().tabs.find((t) => t.id === id)?.base
+        return (
+          base !== undefined &&
+          (offersRef.current ?? []).some((o) => pathKey(o.path) === pathKey(base.path) && sameStamp(o.stamp, base.stamp))
+        )
+      },
+      isBusy: (id) => docBusy.current(id),
+      swap: (id, next) => {
+        const where = focusPlace(id)
+        flushSync(() => {
+          replaceInSplit(id, next.id)
+          useTabs.getState().replace(id, next)
+        })
+        handFocus(where, next.id)
+      },
+      tell: (notice, tab) => tellReopened.current(notice, tab)
+    })
+    reopened.current = async (ids) => {
+      await recoveryListed
+      if (!disposed) await reopener.check(ids)
+    }
+    const unsubscribe = window.api.onOpenFiles((paths) => void openFiles(paths))
     return () => {
       disposed = true
+      reopened.current = null
       document.removeEventListener('visibilitychange', flushRecovery)
       window.removeEventListener('pagehide', flushRecovery)
       unsubscribe()
@@ -292,7 +357,7 @@ export function App(): React.JSX.Element {
   const onOpen = useCallback(async (): Promise<void> => {
     try {
       const paths = await window.api.openFileDialog()
-      if (paths.length > 0) await openPaths(paths)
+      if (paths.length > 0) await openFiles(paths)
     } catch (error) {
       console.error('The open dialog failed:', error)
     }
@@ -328,15 +393,17 @@ export function App(): React.JSX.Element {
   const onOpenBeside = useCallback(async (): Promise<void> => {
     const from = useTabs.getState().activeId
     if (!from) return
+    let last: string
     try {
       const paths = await window.api.openFileDialog()
       if (paths.length === 0) return
-      await openPaths(paths)
+      last = pathKey(paths[paths.length - 1])
+      await openFiles(paths)
     } catch (error) {
       console.error('The open dialog failed:', error)
       return
     }
-    const id = useTabs.getState().activeId
+    const id = useTabs.getState().tabs.find((t) => pathKey(t.path) === last)?.id
     if (!id || id === from) return
     const opened = await settled(id)
     const { tabs: now, activeId: current, activate: activateTab } = useTabs.getState()
@@ -350,7 +417,7 @@ export function App(): React.JSX.Element {
   // A recent file that is gone is not opened in a tab: it leaves the list.
   const onOpenRecent = useCallback(
     async (path: string): Promise<void> => {
-      await openPaths([path])
+      await openFiles([path])
       const key = pathKey(path)
       const opened = useTabs.getState().tabs.find((t) => pathKey(t.path) === key)
       if (!opened) return
@@ -383,7 +450,10 @@ export function App(): React.JSX.Element {
     )
   }, [])
 
-  useFileDrop(openPaths, notify)
+  // A shortcut or another program named a file that is not there.
+  useEffect(() => window.api.onFileMissing(() => notifyRef.current('welcome.notFound')), [])
+
+  useFileDrop(openFiles, notify)
 
   // Read aloud (speech/): why a reading did not start or stopped early is told as a notice.
   const readAloud = useReadAloud({
@@ -523,17 +593,20 @@ export function App(): React.JSX.Element {
     if (focused && tabEl?.contains(focused)) return 'tab'
     return focused && mainRef.current?.contains(focused) ? 'document' : null
   }, [])
+  /** Hands the focus, lost with a tab's element, to the tab `next` or the document area (see above). */
+  const handFocus = useCallback((where: 'tab' | 'document' | null, next: string | null): void => {
+    if (!where) return
+    const now = document.activeElement
+    if (now && now !== document.body && now.isConnected) return
+    const target = (where === 'tab' && next && document.getElementById(`tab-${next}`)) || mainRef.current
+    target?.focus()
+  }, [])
   const closeNow = useCallback(
     (id: string, where: 'tab' | 'document' | null): void => {
       flushSync(() => close(id))
-      if (!where) return
-      const now = document.activeElement
-      if (now && now !== document.body && now.isConnected) return
-      const { activeId: next } = useTabs.getState()
-      const target = (where === 'tab' && next && document.getElementById(`tab-${next}`)) || mainRef.current
-      target?.focus()
+      handFocus(where, useTabs.getState().activeId)
     },
-    [close]
+    [close, handFocus]
   )
 
   // The question about unsaved changes (UnsavedDialog), one at a time. A
@@ -690,7 +763,15 @@ export function App(): React.JSX.Element {
     return saveTab(id, mode, {
       model,
       engine,
-      api: { saveFile: window.api.saveFile, showSaveDialog },
+      api: {
+        // The edits still waiting for the recovery log go out as well, so
+        // that main can note there that all of them are in the file.
+        saveFile: (req) => {
+          void backend.recovery.flushAll()
+          return window.api.saveFile({ ...req, log: id })
+        },
+        showSaveDialog
+      },
       getTab: (tabId) => useTabs.getState().tabs.find((t) => t.id === tabId),
       updateTab: (tabId, patch) => useTabs.getState().update(tabId, patch),
       isOpenElsewhere: (path, tabId) => {
@@ -830,6 +911,8 @@ export function App(): React.JSX.Element {
   const besideId = split ? (split.left === activeId ? split.right : split.left) : null
 
   const readyEdit = (ready && editDocs[ready.id]) || EMPTY_EDIT_STATE
+  // Text being typed into a field or a note, not sent yet: Save sends and writes it.
+  const readyOpenEdit = useSyncExternalStore(subscribeOpenEdits, () => ready !== undefined && hasOpenEdit(ready.id))
   const readyCanAnnotate = ready?.info?.permissions.annotate === true
   // The page organizer of the sidebar: its selection follows the pages
   // through page ops; the actions tell the user what went wrong.
@@ -841,8 +924,21 @@ export function App(): React.JSX.Element {
   const closePageDialog = useCallback((): void => setPageDialog(null), [])
   // A file a page tool wrote, opened from its message (main allows it to be read).
   const openWritten = useCallback(
-    (path: string): Promise<void> => openWrittenFile(path, { api: window.api, open: openPaths, notify }),
-    [notify]
+    (path: string): Promise<void> => openWrittenFile(path, { api: window.api, open: openFiles, notify }),
+    [notify, openFiles]
+  )
+  /** The button of a message about a file (or folder) just written. */
+  const writtenButton = useCallback(
+    (action: WrittenAction | undefined): NoticeAction | undefined =>
+      writtenAction(
+        action,
+        { open: t('pages.open'), show: t('convert.showInFolder') },
+        {
+          open: (path) => void openWritten(path),
+          show: (path) => void showWrittenFile(path, { api: window.api, notify })
+        }
+      ),
+    [t, openWritten, notify]
   )
   const pageDialogDeps = useMemo(
     (): PageDialogDeps | null =>
@@ -850,17 +946,24 @@ export function App(): React.JSX.Element {
         engine: backend.engine,
         api: window.api,
         model: backend.model,
-        notify: (notice, open) =>
+        notify: (notice, written, offer = 'open') =>
           showNotice(
             t(notice.key, notice.values ?? {}),
-            open === undefined ? undefined : { label: t('pages.open'), run: () => void openWritten(open) }
+            written === undefined ? undefined : writtenButton({ kind: offer, path: written })
           )
       },
-    [backend, t, showNotice, openWritten]
+    [backend, t, showNotice, writtenButton]
   )
   // The conversion asked for last (convert/ConvertDialogs.tsx), until its dialog closes.
   const [convertRequest, setConvertRequest] = useState<ConvertRequest | null>(null)
   const closeConvert = useCallback((): void => setConvertRequest(null), [])
+  // A document something works with is not taken away for a new version of its file.
+  docBusy.current = (id) =>
+    saves.inFlight(id) !== undefined ||
+    printing.progress !== null ||
+    exportingRef.current ||
+    recoveryBusy ||
+    [printDialogId, docOf(pageDialog), docOf(convertRequest)].includes(id)
   const onConvert = (kind: ConvertKind): void => {
     if (kind === 'images-to-pdf' || kind === 'word-to-pdf') setConvertRequest({ kind })
     else if (ready) setConvertRequest({ kind, docId: ready.id })
@@ -872,21 +975,10 @@ export function App(): React.JSX.Element {
         api: window.api,
         model: backend.model,
         t: (key, values) => t(key, values ?? {}),
-        notify: (notice, action) =>
-          showNotice(
-            t(notice.key, notice.values ?? {}),
-            writtenAction(
-              action,
-              { open: t('pages.open'), show: t('convert.showInFolder') },
-              {
-                open: (path) => void openWritten(path),
-                show: (path) => void showWrittenFile(path, { api: window.api, notify })
-              }
-            )
-          ),
+        notify: (notice, action) => showNotice(t(notice.key, notice.values ?? {}), writtenButton(action)),
         openWritten
       },
-    [backend, t, showNotice, openWritten, notify]
+    [backend, t, showNotice, openWritten, writtenButton]
   )
   const pageActions = useMemo(
     () =>
@@ -901,9 +993,13 @@ export function App(): React.JSX.Element {
           // Extracting from an encrypted document asks about a password first [KS-4].
           openExtractDialog: (docId, pages) => setPageDialog({ kind: 'extract', docId, pages })
         }),
-        (notice) => showNotice(t(notice.key, notice.values ?? {}))
+        (notice) =>
+          showNotice(
+            t(notice.key, notice.values ?? {}),
+            writtenButton(notice.open === undefined ? undefined : { kind: 'open', path: notice.open })
+          )
       ),
-    [backend, t, showNotice]
+    [backend, t, showNotice, writtenButton]
   )
   const readyPages = ready?.info?.permissions.pages === true
   // A selection the sidebar does not show (closed, or on another view) is
@@ -934,6 +1030,8 @@ export function App(): React.JSX.Element {
     nextTab: () => useTabs.getState().next(),
     prevTab: () => useTabs.getState().prev(),
     find: openSearch,
+    goToPage: () => void focusPageBox(),
+    goToEdge,
     print: onPrint,
     change: onChange,
     setFullscreen,
@@ -1005,7 +1103,19 @@ export function App(): React.JSX.Element {
         return
       }
       const command = matchShortcut(e, { presentation: ctx.presenting })
-      if (command && runCommand(command, ctx, e.repeat)) e.preventDefault()
+      if (command && runCommand(command, ctx, e.repeat)) {
+        e.preventDefault()
+        return
+      }
+      // A key that scrolls, where the browser would scroll nothing (the
+      // focus around the viewer, not inside it): it scrolls the document.
+      const scroll = matchScrollKey(e)
+      if (!scroll || scrollsNatively(e.target, scroll.axis)) return
+      const { activeId: id } = useTabs.getState()
+      const root = id === null ? null : document.querySelector<HTMLElement>(`[${VIEWER_DOC_ATTR}="${CSS.escape(id)}"]`)
+      if (!root) return
+      e.preventDefault()
+      scrollByKey(root, scroll)
     }
     // The presses of a held arrow key make one move (one undo step), sent when it is released.
     const onKeyUp = (e: KeyboardEvent): void => {
@@ -1044,7 +1154,13 @@ export function App(): React.JSX.Element {
         // The reading bar is shown: passing notices go above it (app.css).
         data-speech-bar={speechBarShown ? '' : undefined}
         data-reading-mode={readingMode}
-        style={{ '--reading-filter': reading.filter, '--reading-page-bg': reading.pageBackground } as React.CSSProperties}
+        style={
+          {
+            '--reading-filter': reading.filter,
+            '--reading-page-bg': reading.pageBackground,
+            '--reading-mark': reading.mark
+          } as React.CSSProperties
+        }
       >
         <ReadingFilters colors={contrastColors} />
         {engineStopped && <EngineStoppedBanner onRestart={onRestart} />}
@@ -1056,6 +1172,21 @@ export function App(): React.JSX.Element {
             isDirty={isDirty}
             onActivate={activate}
             onClose={closeTab}
+            onShowInFolder={(id) => {
+              const path = useTabs.getState().tabs.find((other) => other.id === id)?.path
+              if (path) void showWrittenFile(path, { api: window.api, notify })
+            }}
+            onCopyPath={(id) => {
+              const path = useTabs.getState().tabs.find((other) => other.id === id)?.path
+              if (!path) return
+              window.api.copyText(path).then(
+                (ok) => notify(ok ? 'tabs.pathCopied' : 'report.copyFailed'),
+                (error: unknown) => {
+                  console.error('The path could not be copied:', error)
+                  notify('report.copyFailed')
+                }
+              )
+            }}
           />
         )}
         {!presenting && (
@@ -1065,6 +1196,15 @@ export function App(): React.JSX.Element {
             onChange={onChange}
             sidebarOpen={sidebarOpen}
             onOpen={() => void onOpen()}
+            // As Ctrl+S and Ctrl+Shift+S: Save is off while there is nothing
+            // to save or the document is being saved.
+            onSave={() => {
+              if (ready) void save(ready.id, 'save')
+            }}
+            onSaveAs={() => {
+              if (ready) void save(ready.id, 'save-as')
+            }}
+            canSave={canSaveNow(readyEdit, saveMode, readyOpenEdit)}
             onToggleSidebar={() => setSidebarToggled(!sidebarOpen)}
             onSearch={openSearch}
             onPrint={onPrint}
@@ -1089,6 +1229,8 @@ export function App(): React.JSX.Element {
               onSwap: swapSplit,
               onClose: closeSplit
             }}
+            onNoSuchPage={(total) => showNotice(t('toolbar.noSuchPage', { total }))}
+            onLeavePageBox={() => mainRef.current?.focus({ preventScroll: true })}
             onReadAloud={() => {
               if (ready) readAloud.start(ready)
             }}
@@ -1119,6 +1261,7 @@ export function App(): React.JSX.Element {
                 loadRecent={loadRecent}
                 removeRecent={removeRecent}
                 onConvert={onConvert}
+                onMerge={() => setPageDialog({ kind: 'merge-files' })}
                 onSettings={openSettings}
                 onHelp={openHelp}
               />

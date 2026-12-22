@@ -7,17 +7,25 @@ Det här programmet öppnar, läser, kommenterar, fyller i, signerar och skriver
 - Verktygsfältet högst upp innehåller de mest använda kommandona. Peka på en knapp för att se dess namn och kortkommando.
 - Varje öppet dokument har en flik ovanför verktygsfältet. Klicka på en flik för att visa dess dokument; med [[shortcut:nextTab]] och [[shortcut:prevTab]] går du mellan flikarna.
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) visar sidofältet med sidorna, dokumentets innehåll och dina bokmärken.
-- [[icon:PenTool]] [[ui:toolbar.tools]] öppnar verktygspanelen till höger: anteckningar, ritning, signaturer, sidverktyg och konverteringar.
+- [[icon:PenTool]] [[ui:toolbar.tools]] öppnar verktygspanelen till höger: anteckningar, teckning, signaturer, sidverktyg och konverteringar.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) ändrar hur programmet ser ut och fungerar.
+- [[icon:CircleHelp]] [[ui:help.title]] öppnar den här hjälpen, [[ui:tour.show]] (den korta guiden från första starten) och [[ui:report.menu]], som gör en rapport om ett problem som du kan kopiera eller spara; programmet skickar ingenting.
 
 ## Första stegen
 
 1. Öppna en PDF med [[icon:FolderOpen]] [[ui:toolbar.open]] eller [[shortcut:open]]. Se [[page:open|Öppna dokument]].
-2. Gå mellan sidorna med rullhjulet, [[shortcut:nextPage]] och [[shortcut:prevPage]], eller skriv ett sidnummer i rutan i verktygsfältet.
+2. Gå mellan sidorna med rullhjulet, eller skriv ett sidnummer i rutan i verktygsfältet ([[shortcut:goToPage]] tar dig dit); i visningen med en sida i taget bläddrar [[shortcut:nextPage]] och [[shortcut:prevPage]] mellan sidorna.
 3. Lägg till anteckningar eller en signatur från [[icon:PenTool]] [[ui:toolbar.tools]]. Se [[page:notes|Anteckningar och markeringar]].
-4. Spara dina ändringar med [[shortcut:save]].
+4. Spara dina ändringar med [[icon:Save]] [[ui:settings.shortcuts.commands.save]] eller [[shortcut:save]]. Om du öppnade filen från listan över senaste filer eller drog den till fönstret frågar programmet första gången var den ska sparas.
 
 > Tryck på [[shortcut:help]] när som helst för att öppna den här hjälpen. Sökrutan hittar alla sidor som nämner ett ord.
+
+## Spara
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) i verktygsfältet sparar dokumentet. Knappen är nedtonad så länge det inte finns något att spara.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) sparar dokumentet med ett annat namn eller i en annan mapp.
+- I ett smalt fönster finns [[ui:settings.shortcuts.commands.saveAs]] i menyn [[icon:Ellipsis]] [[ui:toolbar.more]]; i ett mycket smalt fönster även [[ui:toolbar.print]].
+- I [[settings:saving|inställningarna för Spara]] väljer du om [[shortcut:save]] sparar över filen eller frågar var varje gång. Om den frågar varje gång är [[ui:settings.shortcuts.commands.save]] aldrig nedtonad.
 
 # Öppna dokument {#open}
 
@@ -31,6 +39,8 @@ Det här programmet öppnar, läser, kommenterar, fyller i, signerar och skriver
 ## Flikar
 
 Varje dokument öppnas på en egen flik. Stäng en flik med dess [[icon:X]] eller med [[shortcut:closeTab]]. Om dokumentet har ändringar som inte har sparats frågar programmet först om de ska sparas.
+
+Högerklicka på en flik, eller tryck på Skift+F10 på fliken, för två kommandon till: [[ui:convert.showInFolder]] visar filen i Utforskaren och [[ui:tabs.copyPath]] lägger filens fullständiga sökväg i Urklipp. För en fil på en nätverksresurs finns bara [[ui:tabs.copyPath]].
 
 ## Lösenordsskyddade dokument
 
@@ -57,7 +67,7 @@ Menyn [[ui:toolbar.viewMode]] väljer hur sidorna visas:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: sidorna under varandra.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: två sidor bredvid varandra, som en uppslagen bok.
 
-[[shortcut:firstPage]] och [[shortcut:lastPage]] går till den första och den sista sidan.
+[[shortcut:firstPage]] och [[shortcut:lastPage]] går till den första och den sista sidan. [[shortcut:goToPage]] sätter markören i rutan för sidnummer i verktygsfältet: skriv ett nummer och tryck på Retur.
 
 ## Rotera visningen
 
@@ -68,7 +78,7 @@ Menyn [[ui:toolbar.viewMode]] väljer hur sidorna visas:
 - [[icon:Maximize]] [[ui:toolbar.fullscreen]] ([[shortcut:fullscreen]]) döljer fönstrets ram. [[shortcut:exitFullscreen]] avslutar helskärmsläget.
 - [[shortcut:presentation]] startar en presentation: en sida fyller skärmen, utan fält. Blanksteg och [[shortcut:nextPage]] går framåt, Backsteg och [[shortcut:prevPage]] går bakåt, och [[shortcut:exitFullscreen]] avslutar.
 
-## Lägen för läsning
+## Läslägen
 
 Menyn [[ui:toolbar.viewMode]] ändrar också sidornas färger, så att de blir lättare att läsa. Bara sidorna på skärmen ändras: sökmarkeringar, formulärfält, utskrifter och sparade filer förblir som de är.
 
@@ -119,6 +129,8 @@ Klicka på [[icon:PenTool]] [[ui:toolbar.tools]] för att öppna verktygspanelen
 
 - [[icon:StickyNote]] [[ui:tools.note]]: klicka på sidan för att lägga till en fästisedel och skriv sedan dess kommentar.
 - [[icon:Type]] [[ui:tools.freetext]]: klicka på sidan och skriv text som visas på själva sidan.
+
+> Kinesisk, japansk eller koreansk text utan mellanslag stannar på en rad i en textruta och klipps av vid rutans kant, även i den sparade filen och vid utskrift: tryck på Retur där en ny rad ska börja. Kinesisk text i textrutor och formulärfält sparas med Windows teckensnitt Microsoft YaHei; där Windows saknar det (vissa utgåvor gör det) bäddas teckensnittet inte in i filen, och andra program visar texten bara om de har ett kinesiskt teckensnitt. Japansk och koreansk text i textrutor och formulärfält sparas utan sitt teckensnitt: på en dator eller telefon som saknar ett passande teckensnitt kan texten se annorlunda ut eller inte synas alls.
 
 ## Rita
 
@@ -199,6 +211,8 @@ Listan innehåller varje anteckning och kommentar med dess sida, typ, författar
 2. [[ui:pages.merge.add]] lägger till PDF-filer i listan; [[ui:pages.merge.up]], [[ui:pages.merge.down]] och [[ui:pages.merge.remove]] ordnar den.
 3. Välj [[ui:pages.merge.run]] och var den nya filen ska sparas.
 
+När inget dokument är öppet finns [[icon:Combine]] [[ui:pages.merge.label]] även på startskärmen. Listan börjar då tom, och när den nya filen har sparats erbjuder meddelandet att öppna den.
+
 ## Dela ett dokument
 
 1. Klicka på [[icon:Split]] [[ui:pages.split.label]] i verktygspanelen.
@@ -244,7 +258,7 @@ De två sista finns också på startskärmen när inget dokument är öppet. Var
 
 # Skriva ut {#print}
 
-1. Tryck på [[shortcut:print]] eller klicka på [[icon:Printer]] [[ui:toolbar.print]].
+1. Tryck på [[shortcut:print]] eller klicka på [[icon:Printer]] [[ui:toolbar.print]]. I ett mycket smalt fönster finns [[ui:toolbar.print]] i menyn [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Välj [[ui:printing.printer]], [[ui:printing.copies]] och [[ui:printing.range]].
 3. Kontrollera [[ui:printing.preview]] och välj sedan [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ De två sista finns också på startskärmen när inget dokument är öppet. Var
 - [[ui:printing.parts]]: dokumentet med dess anteckningar, endast dokumentet eller endast formulärfälten.
 
 [[ui:printing.systemDialog]] skriver i stället ut via den vanliga Windows-dialogrutan; [[ui:printing.preferences]] öppnar skrivarens egna inställningar. Dialogrutans standardval anges i [[settings:print|inställningarna för Utskrift]].
+
+> Med [[ui:printing.systemDialog]] kan du också välja en skrivare som skriver till en fil, till exempel Microsoft Print to PDF. En sådan skrivare frågar själv efter filnamnet: välj aldrig det öppna dokumentet, annars ersätts det av en utskriven bild av sig självt, där text, anteckningar och formulärfält inte längre kan markeras eller ändras.
 
 # Läsa upp {#read-aloud}
 
@@ -282,7 +298,17 @@ Medan du arbetar sparar programmet dina osparade ändringar åt sidan. Om det st
 
 Det här anges i [[settings:saving|inställningarna för Spara]] under [[ui:settings.saving.autoRecovery]].
 
-> Ändringar kan bara återställas i samma, oförändrade fil.
+> Ändringar kan bara återställas i samma, oförändrade fil. Lösenordsskyddade dokument registreras aldrig, så deras ändringar kan inte återställas: spara dem ofta.
+
+## När ingenting registreras
+
+I de här fallen registreras ändringarna inte och kan inte återställas efter en krasch, så spara ofta:
+
+- så länge [[ui:settings.saving.autoRecovery]] är avstängt;
+- för lösenordsskyddade dokument;
+- när ett annat program har ändrat filen efter att den öppnades här;
+- när återställning slogs på medan dokumentet redan hade osparade ändringar: registreringen börjar nästa gång det sparas;
+- när det som registreras för ett dokument blir mycket stort (efter att många sidor från stora filer har infogats, till exempel) eller ändringarna i 100 dokument redan sparas undan: registreringen stannar tills dokumentet sparas.
 
 # Inställningar {#settings}
 
@@ -293,13 +319,13 @@ Det här anges i [[settings:saving|inställningarna för Spara]] under [[ui:sett
 - [[settings:saving|Spara]]: om [[shortcut:save]] skriver över filen eller frågar var den ska sparas, samt återställning av ändringar.
 - [[settings:notes|Anteckningar och signaturer]]: ditt författarnamn, färgerna på nya anteckningar och sparade signaturer.
 - [[settings:print|Utskrift]]: valen som utskriftsdialogrutan börjar med.
-- [[settings:shortcuts|Kortkommandon]] och [[settings:about|Om]].
+- [[settings:shortcuts|Kortkommandon]] och [[settings:about|Om]]. Fliken Om visar versionen och licenserna, med en länk till programmets [[ui:about.sourceCode]], som öppnas i din webbläsare.
 
 # Frågor och svar {#faq}
 
 ## Visas mina anteckningar i Adobe Reader?
 
-Ja. Anteckningar, markeringar, ritningar och signaturer sparas i PDF-filen som standardannoteringar, som Adobe Reader och andra PDF-program visar. Spara dokumentet med [[shortcut:save]] först.
+Ja. Anteckningar, markeringar, teckningar och signaturer sparas i PDF-filen som standardannoteringar, som Adobe Reader och andra PDF-program visar. Spara dokumentet med [[shortcut:save]] först.
 
 ## Varför ser Word-filen lite annorlunda ut?
 
@@ -309,19 +335,29 @@ En PDF registrerar var varje bokstav står på sidan; en Word-fil registrerar st
 
 Öppna [[settings:general|inställningarna för Allmänt]] och välj [[ui:settings.general.defaultAppButton]] under [[ui:settings.general.defaultApp]]. Windows öppnar sedan sidan där du väljer vilket program som öppnar PDF-filer.
 
+## Hur avinstallerar jag programmet?
+
+Öppna [[settings:general|inställningarna för Allmänt]] och välj [[ui:uninstall.button]] längst ned. Programmet frågar om osparade ändringar och stängs, sedan öppnas avinstallationsprogrammet; inget tas bort förrän du bekräftar där. Om du installerade programmet från Microsoft Store heter knappen [[ui:uninstall.openApps]]: listan över installerade appar i Windows öppnas, där du letar upp programmet och väljer Avinstallera.
+
+Dina dokument tas aldrig bort. Avinstallationsprogrammet tar bara bort dina inställningar och sparade signaturer om du ber om det. Med Store-versionen tar Windows bort dem tillsammans med programmet.
+
 ## Varför räknar inte mitt formulär?
 
 Vissa formulär summerar fält med skript i PDF-filen. Programmet kör av säkerhetsskäl inga skript i PDF-filer, så sådana fält behåller värdet som filen har. Fyll i dem själv, eller använd ett program som kör formulärskript.
 
-## Hur lägger jag till en turkisk röst?
+## Hur lägger jag till en röst för ett annat språk?
 
 1. Öppna Windows-inställningar, sedan Tid och språk och sedan Tal.
-2. Under rösterna väljer du Lägg till röster och sedan Turkiska.
+2. Under rösterna väljer du Lägg till röster och sedan det språk du vill ha.
 3. När rösten är installerad väljer du den i [[settings:view|inställningarna för Visning]]. Starta om programmet om den inte visas i listan än.
 
 ## Behöver jag internet, skickas mina filer någonstans?
 
 Nej. Programmet fungerar utan internet och skickar ingenting: inga dokument och inga användningsdata. Bara länkar som du själv klickar på, till exempel nedladdningssidan för LibreOffice, öppnas i din webbläsare.
+
+## Hur kan jag betygsätta programmet?
+
+Öppna fliken [[settings:about|Om]] i inställningarna och välj [[ui:about.rate]]. Microsoft Store öppnas på programmets sida, där du kan ge stjärnor och skriva en recension. Programmet ber aldrig själv om ett betyg.
 
 # Kortkommandon {#shortcuts}
 

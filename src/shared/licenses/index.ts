@@ -15,6 +15,8 @@ export interface LicensedComponent {
   url: string
   /** Where the source code is offered (the AGPL components). */
   source?: string
+  /** Credits its licence asks to be shown with the program, word for word. */
+  notices?: string[]
   /** The licence text, where one is at hand; none yet for the others. */
   text?: string
 }

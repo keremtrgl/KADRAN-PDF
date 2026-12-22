@@ -1,8 +1,9 @@
-// The thin bar above the document: open and sidebar | pages | zoom | view
-// mode, rotation and side by side | tools, read aloud, search, print, full
-// screen, settings and help. Below 900 px the view mode, rotation, side by
-// side, read aloud and full screen buttons move into a "⋯" menu; the help
-// menu always stays.
+// The thin bar above the document: open, save, save as and sidebar | pages |
+// zoom | view mode, rotation and side by side | tools, read aloud, search,
+// print, full screen, settings and help. Below 900 px save as, the view mode,
+// rotation, side by side, read aloud and full screen buttons move into a "⋯"
+// menu, and below 720 px print too (a long document's page count needs the
+// room); the help menu always stays.
 import {
   BookOpen,
   Check,
@@ -20,6 +21,8 @@ import {
   PenTool,
   Printer,
   RotateCw,
+  Save,
+  SavePen,
   Search,
   Settings,
   StretchVertical,
@@ -28,7 +31,8 @@ import {
   ZoomOut,
   type LucideIcon
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { ReadingMode, ViewMode, ZoomSetting } from '../../shared/settings-schema'
 import { IconButton } from '../../shared/ui/IconButton'
@@ -39,6 +43,8 @@ import { ZOOM_STEPS, stepPage, zoomStep } from '../viewer/layout'
 
 /** Below this window width some buttons move into the "⋯" menu. */
 export const NARROW_WIDTH = 900
+/** Below this window width the print button moves into the "⋯" menu as well. */
+export const COMPACT_WIDTH = 720
 /** The zoom menu's percent entries: 50 % to 400 %. */
 const MENU_ZOOMS = ZOOM_STEPS.filter((step) => step >= 0.5 && step <= 4)
 
@@ -53,6 +59,12 @@ export interface ToolbarProps {
   /** Whether the sidebar is shown, for the state of its button. */
   sidebarOpen?: boolean
   onOpen(): void
+  /** Saves the active document to its file; without it (and `onSaveAs`) there are no save buttons. */
+  onSave?(): void
+  /** Saves the active document to a file the user picks. */
+  onSaveAs?(): void
+  /** Whether Save does something now (saveFlow.ts `canSaveNow`): Save is off otherwise. */
+  canSave?: boolean
   onToggleSidebar(): void
   onSearch(): void
   onPrint(): void
@@ -79,6 +91,10 @@ export interface ToolbarProps {
   split?: SplitMenu
   /** Reads the active document aloud; without it there is no such button. */
   onReadAloud?(): void
+  /** Says that the document has no page of the number typed, and how many (`total`) it has. */
+  onNoSuchPage?(total: number): void
+  /** Gives the focus back to the document: Enter or Esc in the page number box. */
+  onLeavePageBox?(): void
 }
 
 /** What the side by side menu offers. */
@@ -100,14 +116,21 @@ const VIEW_ICONS: Record<ViewMode, LucideIcon> = {
   'two-page': BookOpen
 }
 
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = useState(() => window.innerWidth < NARROW_WIDTH)
+type Width = 'wide' | 'narrow' | 'compact'
+
+function widthOf(px: number): Width {
+  return px < COMPACT_WIDTH ? 'compact' : px < NARROW_WIDTH ? 'narrow' : 'wide'
+}
+
+/** The toolbar's form for the window's width: wide, narrow (below 900 px) or compact (below 720 px). */
+function useWidth(): Width {
+  const [width, setWidth] = useState(() => widthOf(window.innerWidth))
   useEffect(() => {
-    const onResize = (): void => setNarrow(window.innerWidth < NARROW_WIDTH)
+    const onResize = (): void => setWidth(widthOf(window.innerWidth))
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
-  return narrow
+  return width
 }
 
 export function Toolbar({
@@ -116,6 +139,9 @@ export function Toolbar({
   onChange,
   sidebarOpen,
   onOpen,
+  onSave,
+  onSaveAs,
+  canSave = false,
   onToggleSidebar,
   onSearch,
   onPrint,
@@ -131,10 +157,14 @@ export function Toolbar({
   onToggleTools,
   fullscreen = false,
   split,
-  onReadAloud
+  onReadAloud,
+  onNoSuchPage,
+  onLeavePageBox
 }: ToolbarProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const narrow = useNarrow()
+  const width = useWidth()
+  const narrow = width !== 'wide'
+  const compact = width === 'compact'
   const keys = (command: Parameters<typeof formatShortcut>[0]): string => formatShortcut(command, t)
   const fullscreenLabel = t(fullscreen ? 'toolbar.exitFullscreen' : 'toolbar.fullscreen')
   const doc = tab?.status === 'ready' && tab.info ? tab : undefined
@@ -190,6 +220,7 @@ export function Toolbar({
       ? [
           ...split.others.map(({ id, name }) => ({
             label: named ? t('split.with', { name }) : name,
+            title: name,
             checked: id === split.besideId,
             onSelect: () => split.onBeside(id)
           })),
@@ -197,6 +228,14 @@ export function Toolbar({
           ...splitEnd
         ]
       : []
+
+  // Save As (narrow) and Print (compact) head the "⋯" menu, keys kept.
+  const fileItems: MenuEntry[] = [
+    ...(onSaveAs && narrow
+      ? [{ label: t('settings.shortcuts.commands.saveAs'), shortcut: keys('saveAs'), keys: 'Control+Shift+S', onSelect: onSaveAs }]
+      : []),
+    ...(compact ? [{ label: t('toolbar.print'), shortcut: keys('print'), keys: 'Control+P', onSelect: onPrint }] : [])
+  ]
 
   const helpItems: MenuEntry[] = [
     { label: t('help.topics'), shortcut: keys('help'), keys: SHORTCUTS.help[0], onSelect: () => onHelp() },
@@ -211,6 +250,29 @@ export function Toolbar({
     <div className="toolbar" role="toolbar" aria-orientation="horizontal">
       <div className="toolbar-side">
         <IconButton icon={FolderOpen} label={t('toolbar.open')} shortcut={keys('open')} onClick={onOpen} />
+        {onSave && (
+          <IconButton
+            icon={Save}
+            label={t('settings.shortcuts.commands.save')}
+            shortcut={keys('save')}
+            // Off with a document only for assistive technology: a button
+            // that went off under the keyboard's focus (saved) keeps it.
+            disabled={!doc}
+            aria-disabled={doc && !canSave ? true : undefined}
+            onClick={() => {
+              if (canSave) onSave()
+            }}
+          />
+        )}
+        {onSaveAs && !narrow && (
+          <IconButton
+            icon={SavePen}
+            label={t('settings.shortcuts.commands.saveAs')}
+            shortcut={keys('saveAs')}
+            disabled={!doc}
+            onClick={onSaveAs}
+          />
+        )}
         <IconButton
           icon={PanelLeft}
           label={t('toolbar.toggleSidebar')}
@@ -236,7 +298,15 @@ export function Toolbar({
           disabled={!doc || next === page}
           onClick={() => onChange({ currentPage: next })}
         />
-        {doc && <PageBox page={page} total={pageCount} onGo={(target) => onChange({ currentPage: target })} />}
+        {doc && (
+          <PageBox
+            page={page}
+            total={pageCount}
+            onGo={(target) => onChange({ currentPage: target })}
+            onNoSuchPage={() => onNoSuchPage?.(pageCount)}
+            onLeave={() => onLeavePageBox?.()}
+          />
+        )}
 
         <Divider />
         <IconButton
@@ -291,13 +361,17 @@ export function Toolbar({
           />
         )}
         <IconButton icon={Search} label={t('toolbar.search')} shortcut={keys('find')} disabled={!doc} onClick={onSearch} />
-        <IconButton icon={Printer} label={t('toolbar.print')} shortcut={keys('print')} disabled={!doc} onClick={onPrint} />
+        {!compact && (
+          <IconButton icon={Printer} label={t('toolbar.print')} shortcut={keys('print')} disabled={!doc} onClick={onPrint} />
+        )}
         {narrow ? (
           <MenuButton
             icon={Ellipsis}
             label={t('toolbar.more')}
             disabled={!doc}
             items={[
+              ...fileItems,
+              ...(fileItems.length > 0 ? ([SEPARATOR] satisfies MenuEntry[]) : []),
               ...viewMenu,
               SEPARATOR,
               { label: t('toolbar.rotate'), onSelect: rotate },
@@ -331,20 +405,54 @@ function Divider(): React.JSX.Element {
   return <span className="toolbar-divider" role="separator" aria-orientation="vertical" />
 }
 
+/** What marks the page number box, for `focusPageBox`. */
+const PAGE_BOX_CLASS = 'toolbar-page-input'
+
+/**
+ * Puts the focus in the page number box with its number selected, so a
+ * number typed replaces it (Ctrl+G). False when there is no box: no
+ * document is open.
+ */
+export function focusPageBox(): boolean {
+  const box = document.querySelector<HTMLInputElement>(`.${PAGE_BOX_CLASS}`)
+  if (!box) return false
+  box.focus()
+  box.select()
+  return true
+}
+
+interface PageBoxProps {
+  page: number
+  total: number
+  onGo(page: number): void
+  onNoSuchPage(): void
+  onLeave(): void
+}
+
 /**
  * The page number box: "[ 3 ] / 120". Shows 1-based numbers for the 0-based
- * `page`. A number that is not a page puts the current page back.
+ * `page`. Enter goes to the page and gives the focus back to the document,
+ * so the keys scroll it again; Esc only the latter. A number that is not a
+ * page is said to be none; the box shows the current page again, selected,
+ * so another one can be typed.
  */
-function PageBox({ page, total, onGo }: { page: number; total: number; onGo(page: number): void }): React.JSX.Element {
+function PageBox({ page, total, onGo, onNoSuchPage, onLeave }: PageBoxProps): React.JSX.Element {
   const { t } = useTranslation()
   const [draft, setDraft] = useState<string | null>(null)
 
-  const commit = (): void => {
-    if (draft === null) return
-    const text = draft.trim()
-    const n = /^\d+$/.test(text) ? Number(text) : NaN
-    if (n >= 1 && n <= total && n - 1 !== page) onGo(n - 1)
+  /** Goes to the page typed, if any; false when there is no such page. The box shows the current page again. */
+  const commit = (): boolean => {
+    const text = draft?.trim() ?? ''
     setDraft(null)
+    if (text !== '') {
+      const n = /^\d+$/.test(text) ? Number(text) : NaN
+      if (!(n >= 1 && n <= total)) {
+        onNoSuchPage()
+        return false
+      }
+      if (n - 1 !== page) onGo(n - 1)
+    }
+    return true
   }
 
   return (
@@ -352,21 +460,26 @@ function PageBox({ page, total, onGo }: { page: number; total: number; onGo(page
       <input
         type="text"
         inputMode="numeric"
-        className="toolbar-page-input"
+        className={PAGE_BOX_CLASS}
         aria-label={t('toolbar.pageNumber')}
+        aria-keyshortcuts="Control+G"
         style={{ width: `${String(total).length + 1.5}ch` }}
         value={draft ?? String(page + 1)}
         onFocus={(e) => e.currentTarget.select()}
         onChange={(e) => setDraft(e.currentTarget.value)}
-        onBlur={commit}
+        onBlur={() => commit()}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
-            commit()
-            e.currentTarget.select()
-          } else if (e.key === 'Escape' && draft !== null) {
-            // Esc drops the typed number; only a second one leaves full screen.
+            // Now, so that losing the focus finds nothing typed.
+            let done = false
+            flushSync(() => (done = commit()))
+            if (done) onLeave()
+            else e.currentTarget.select()
+          } else if (e.key === 'Escape') {
+            // Esc drops the typed number; only one in the document leaves full screen.
             e.preventDefault()
-            setDraft(null)
+            flushSync(() => setDraft(null))
+            onLeave()
           }
         }}
       />
@@ -377,6 +490,8 @@ function PageBox({ page, total, onGo }: { page: number; total: number; onGo(page
 
 interface MenuItem {
   label: string
+  /** The label in full, for one that may be cut (a file name). */
+  title?: string
   /** Set for a choice among several (a radio item); undefined for a command. */
   checked?: boolean
   /** The command's keys, shown after the label as the user reads them ("F1"). */
@@ -399,6 +514,9 @@ interface MenuButtonProps {
   children?: React.ReactNode
 }
 
+/** The room kept between a menu and the window's edges, in CSS pixels. */
+const MENU_MARGIN = 8
+
 /** A button that opens a list of choices under it. */
 function MenuButton({ icon, label, items, disabled, className, children }: MenuButtonProps): React.JSX.Element {
   const [open, setOpen] = useState(false)
@@ -409,6 +527,17 @@ function MenuButton({ icon, label, items, disabled, className, children }: MenuB
     setOpen(false)
     if (refocus) rootRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup]')?.focus()
   }
+
+  // A list longer than the room under the button scrolls (many tabs side by
+  // side); one wider than the room beside it moves over (a long file name).
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    if (!open || !menu) return
+    const { left, right } = menu.getBoundingClientRect()
+    if (right > window.innerWidth - MENU_MARGIN) menu.style.marginLeft = `${window.innerWidth - MENU_MARGIN - right}px`
+    else if (left < MENU_MARGIN) menu.style.marginRight = `${left - MENU_MARGIN}px`
+    menu.style.maxHeight = `${Math.max(120, window.innerHeight - menu.getBoundingClientRect().top - MENU_MARGIN)}px`
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -465,6 +594,7 @@ function MenuButton({ icon, label, items, disabled, className, children }: MenuB
                 aria-keyshortcuts={item.keys}
                 tabIndex={-1}
                 className="menu-item"
+                title={item.title}
                 onClick={() => {
                   close(true)
                   item.onSelect()
@@ -473,7 +603,7 @@ function MenuButton({ icon, label, items, disabled, className, children }: MenuB
                 <span className="menu-check" aria-hidden="true">
                   {item.checked && <Check size={16} strokeWidth={1.75} />}
                 </span>
-                {item.label}
+                <span className="menu-label">{item.label}</span>
                 {item.shortcut && (
                   <span className="menu-shortcut" aria-hidden="true">
                     {item.shortcut}

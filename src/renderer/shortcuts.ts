@@ -23,6 +23,7 @@ export type CommandId =
   | 'prevPage'
   | 'firstPage'
   | 'lastPage'
+  | 'goToPage'
   | 'fullscreen'
   | 'presentation'
   | 'exitFullscreen'
@@ -61,6 +62,8 @@ export const SHORTCUTS: Record<CommandId, string[]> = {
   prevPage: ['PageUp', 'ArrowLeft'],
   firstPage: ['Home'],
   lastPage: ['End'],
+  // The page number box of the toolbar, as in browsers' "go to line" and other PDF readers.
+  goToPage: ['Ctrl+G'],
   fullscreen: ['F11'],
   presentation: ['Ctrl+L'],
   exitFullscreen: ['Escape'],
@@ -277,8 +280,50 @@ function matchKey(e: KeyLike, options: { presentation?: boolean }): CommandId | 
   const exact = candidates.find((b) => b.shift === e.shiftKey && keyMatches(b, e))
   if (exact) return exact.command
   const fallback = fallbackKey(e)
-  if (fallback === null || e.shiftKey) return null
-  return candidates.find((b) => !b.shift && b.key.toLowerCase() === fallback.toLowerCase())?.command ?? null
+  if (fallback === null) return null
+  // A letter by position keeps its Shift (Ctrl+Shift+S on a Cyrillic or Greek
+  // layout); a digit or a zoom key only counts unshifted.
+  const letter = /^[A-Z]$/.test(fallback)
+  if (!letter && e.shiftKey) return null
+  return (
+    candidates.find(
+      (b) => (letter ? b.shift === e.shiftKey : !b.shift) && b.key.toLowerCase() === fallback.toLowerCase()
+    )?.command ?? null
+  )
+}
+
+/** A scroll the keyboard asks for: a line or a screen, down/right (1) or up/left (-1). */
+export interface ScrollKey {
+  axis: 'x' | 'y'
+  unit: 'line' | 'page'
+  dir: 1 | -1
+}
+
+const SCROLL_KEYS: Record<string, ScrollKey> = {
+  PageDown: { axis: 'y', unit: 'page', dir: 1 },
+  PageUp: { axis: 'y', unit: 'page', dir: -1 },
+  ArrowDown: { axis: 'y', unit: 'line', dir: 1 },
+  ArrowUp: { axis: 'y', unit: 'line', dir: -1 },
+  ArrowRight: { axis: 'x', unit: 'line', dir: 1 },
+  ArrowLeft: { axis: 'x', unit: 'line', dir: -1 }
+}
+
+/**
+ * The scroll a key stands for when the browser scrolls with it (PageUp/Down,
+ * the arrows, Space and Shift+Space), or null. Not while the focus is in a
+ * field (typing scrolls nothing), in a menu, tab list, tree or list (their
+ * own keys), or on a button (Space presses it); not with Ctrl or Alt, nor
+ * with Shift on an arrow (it extends a selection).
+ */
+export function matchScrollKey(e: KeyLike): ScrollKey | null {
+  if (e.ctrlKey || e.altKey || e.metaKey || isTextTarget(e.target)) return null
+  if (e.key === ' ') {
+    if (inside(e.target, PRESSABLE_SELECTOR)) return null
+    return { axis: 'y', unit: 'page', dir: e.shiftKey ? -1 : 1 }
+  }
+  const scroll = SCROLL_KEYS[e.key]
+  if (!scroll || e.shiftKey || inside(e.target, LIST_SELECTOR)) return null
+  return scroll
 }
 
 /** The keys of the page organizer (the sidebar's thumbnails). */
@@ -352,7 +397,7 @@ export function matchNudge(e: KeyLike): { dx: number; dy: number } | null {
 export const SHORTCUT_GROUPS: { id: string; commands: CommandId[] }[] = [
   { id: 'file', commands: ['open', 'save', 'saveAs', 'print'] },
   { id: 'view', commands: ['zoomIn', 'zoomOut', 'zoomReset', 'fitPage', 'fitWidth', 'rotateView', 'toggleSidebar'] },
-  { id: 'navigation', commands: ['nextPage', 'prevPage', 'firstPage', 'lastPage', 'find', 'addBookmark'] },
+  { id: 'navigation', commands: ['nextPage', 'prevPage', 'firstPage', 'lastPage', 'goToPage', 'find', 'addBookmark'] },
   { id: 'editing', commands: ['undo', 'redo', 'selectAll', 'deleteSelection'] },
   {
     id: 'window',

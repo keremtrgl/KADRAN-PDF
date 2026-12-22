@@ -1,4 +1,4 @@
-/* The app shell: tab bar, toolbar and the document area. Colours come from shared/ui/tokens.css. */
+/* The app shell: tab bar, toolbar and the document area. Colours come from packages/ui/src/ui/tokens.css. */
 
 *,
 *::before,
@@ -122,7 +122,9 @@ body {
 
 .toolbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* The middle group is centred while the sides have room; a side never gets
+     less than its buttons need, so no button covers another (640 px up). */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: var(--space-2);
   height: 44px;
@@ -200,12 +202,21 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 180px;
+  /* Never past the window, nor as wide as the longest file name in it; a longer list scrolls (MenuButton sets the room under it). */
+  max-width: min(420px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   padding: var(--space-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--popup-shadow);
   animation: ui-fade-in var(--duration) ease-out;
+}
+
+/* The entries keep their height; the list scrolls instead. */
+.menu-list > * {
+  flex-shrink: 0;
 }
 
 .toolbar-end .menu-list {
@@ -234,13 +245,21 @@ body {
   background: var(--surface-2);
 }
 
+/* What does not fit ends in "…" (its title says it in full); the check mark and the keys stay. */
+.menu-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .menu-check {
   display: inline-flex;
+  flex: none;
   width: 16px;
   color: var(--accent);
 }
 
 .menu-shortcut {
+  flex: none;
   margin-left: auto;
   padding-left: var(--space-5);
   color: var(--text-muted);
@@ -328,15 +347,27 @@ body {
   padding: var(--space-2) var(--space-2) 0;
 }
 
+/* Each as wide as its name asks for: with a table of contents there are
+   three, and in one row only some languages leave room to spare. */
 .sidebar-tab {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 28px;
+  padding: 0 1px;
+  overflow: hidden;
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: color var(--duration), border-color var(--duration);
+}
+
+/* The longest names: all three in full. */
+.sidebar-tabs:has(> :nth-child(3)) > .sidebar-tab:is(:lang(el), :lang(ru)) {
+  font-size: var(--font-size-small);
 }
 
 .sidebar-tab:hover {
@@ -685,20 +716,23 @@ button.outline-title:hover {
   color: var(--accent);
 }
 
+/* The marks on a page take the reading mode's colour (--reading-mark, at
+   least 3:1 against that mode's page): a frame on each, a light fill. */
 .search-hit {
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--reading-mark, var(--accent)) 25%, transparent);
+  outline: 1px solid var(--reading-mark, var(--accent));
   border-radius: 1px;
 }
 
 .search-hit-active {
-  background: color-mix(in srgb, var(--accent) 55%, transparent);
-  outline: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--reading-mark, var(--accent)) 45%, transparent);
+  outline: 2px solid var(--reading-mark, var(--accent));
 }
 
 /* The sentence read aloud: a light box with a line under it, unlike a search match. */
 .speech-hit {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  box-shadow: inset 0 -2px 0 var(--accent);
+  background: color-mix(in srgb, var(--reading-mark, var(--accent)) 18%, transparent);
+  box-shadow: inset 0 -2px 0 var(--reading-mark, var(--accent));
   border-radius: 1px;
 }
 
@@ -965,9 +999,10 @@ button.outline-title:hover {
 
 /* Text buttons, as in dialogs and the error banner. */
 
+/* 32px high like the fields beside them; higher when a long text needs a second line. */
 .button {
-  height: 32px;
-  padding: 0 var(--space-4);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -997,6 +1032,14 @@ button.outline-title:hover {
 .button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/*
+ * This app sizes its boxes with their padding (above), so a dialog may be as
+ * tall as the window less the margin it has at its sides.
+ */
+.ui-dialog-backdrop > .ui-dialog {
+  max-height: calc(100vh - 2 * var(--space-5));
 }
 
 .dialog-actions {
@@ -1383,29 +1426,34 @@ button.outline-title:hover {
 
 /* The print dialog: the preview on the left, the choices on the right. */
 
+/* In a low window only the choices scroll: the preview and the buttons stay. */
 .ui-dialog:has(> .print-dialog) {
+  display: flex;
+  flex-direction: column;
   max-width: min(900px, calc(100vw - 2 * var(--space-5)));
+  overflow: hidden;
 }
 
 .print-dialog {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-height: 0;
 }
 
 .print-dialog-body {
   display: flex;
   gap: var(--space-5);
-  align-items: flex-start;
+  min-height: 0;
 }
 
 .print-dialog-settings {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-2) var(--space-3);
+  align-content: start;
   align-items: start;
   width: 380px;
-  max-height: calc(100vh - 220px);
   overflow-y: auto;
 }
 
@@ -1425,6 +1473,24 @@ button.outline-title:hover {
 
 .print-dialog-preferences {
   align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* In a narrow window long names give way, so the choices keep their room. */
+@media (max-width: 760px) {
+  .print-dialog-settings {
+    grid-template-columns: fit-content(35%) minmax(0, 1fr);
+  }
+
+  .print-dialog-label {
+    padding-top: 8px;
+    line-height: 1.35;
+  }
+
+  .print-dialog-preferences {
+    padding-inline: var(--space-2);
+  }
 }
 
 .print-dialog-inline {
@@ -1690,9 +1756,29 @@ button.outline-title:hover {
   font-size: var(--font-size-small);
 }
 
+/* What is wrong or missing in the password fields: in a low window it waits above the buttons, not below the fold. */
+.page-dialog-protect > .page-dialog-problem:not(:empty) {
+  position: sticky;
+  bottom: calc(32px + var(--space-3));
+  background: var(--surface);
+}
+
+/* Why the dialog's job did not work: a line of its own above the buttons, in view with them. */
+.dialog-actions:has(> .page-dialog-failed) {
+  flex-wrap: wrap;
+}
+
+.page-dialog-failed {
+  flex: 1 0 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .notice-action {
-  height: 26px;
+  flex-shrink: 0;
+  min-height: 26px;
   padding: 0 var(--space-3);
+  white-space: nowrap;
 }
 
 /* How far a conversion is, with its Stop button. */
@@ -1721,6 +1807,13 @@ button.outline-title:hover {
 .convert-progress-done {
   height: 100%;
   background: var(--accent);
+}
+
+/* Stop, once pressed: off, but it keeps the focus. */
+.convert-progress .button[aria-disabled='true'],
+.convert-progress .button[aria-disabled='true']:hover {
+  background: var(--surface);
+  opacity: 0.6;
 }
 
 /* How far it is is not known. */
@@ -2503,7 +2596,16 @@ button.outline-title:hover {
     forced-color-adjust: none;
   }
 
-  /* The active tool and the other chosen things in Highlight, their text in HighlightText. */
+  /*
+   * The active tool, the other chosen things and the main buttons in
+   * Highlight, their text in HighlightText. `preserve-parent-color` keeps
+   * the browser from laying a backing in the page's colour behind that text,
+   * on which it could not be read (white on white).
+   */
+  .button-primary,
+  .button-primary:hover:not(:disabled),
+  .welcome-open,
+  .welcome-open:hover,
   .tools-button[aria-pressed='true'],
   .tools-choice[aria-pressed='true'],
   .thumbnail-selected,
@@ -2511,6 +2613,25 @@ button.outline-title:hover {
   .tab-active:hover {
     background: var(--tool-active-bg);
     color: var(--accent-text);
+    forced-color-adjust: preserve-parent-color;
+  }
+
+  /* The colours to choose from keep their own, or all of them would look alike. */
+  .annot-swatch {
+    forced-color-adjust: none;
+  }
+
+  /* A see-through line is drawn here: only the chosen tab has one. */
+  .sidebar-tab:not(.sidebar-tab-active),
+  .signature-tab:not([aria-selected='true']) {
+    border-bottom-color: var(--surface);
+  }
+
+  /* The menu entry with the focus or the pointer, which only a tint showed. */
+  .menu-item:hover,
+  .menu-item:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
   }
 
   /*
@@ -2539,4 +2660,47 @@ button.outline-title:hover {
   .search-hit-active {
     outline-width: 2px;
   }
+}
+
+/* About: the program's own links, under its version. */
+.about-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.about-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.about-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.about-link-address {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.about-links-status {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+/* Save, off while nothing is to be saved, keeps the focus (aria-disabled): it looks off like a disabled button. */
+.toolbar .ui-icon-button[aria-disabled='true'],
+.toolbar .ui-icon-button[aria-disabled='true']:hover,
+.toolbar .ui-icon-button[aria-disabled='true']:active {
+  color: var(--text-muted);
+  opacity: 0.45;
+  background: none;
+  cursor: default;
 }

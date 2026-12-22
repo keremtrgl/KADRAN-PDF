@@ -9,15 +9,23 @@ Tento program otevírá, zobrazuje, opatřuje anotacemi, vyplňuje, podepisuje a
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) zobrazí postranní panel se stránkami, obsahem dokumentu a vašimi záložkami.
 - [[icon:PenTool]] [[ui:toolbar.tools]] otevře vpravo panel nástrojů: poznámky, kreslení, podpisy, nástroje stránek a převody.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) mění vzhled a chování programu.
+- [[icon:CircleHelp]] [[ui:help.title]] otevře tuto nápovědu, příkaz [[ui:tour.show]] (krátkou prohlídku z prvního spuštění) a příkaz [[ui:report.menu]], který připraví zprávu o problému ke zkopírování nebo uložení; program nic neodesílá.
 
 ## První kroky
 
 1. Otevřete PDF tlačítkem [[icon:FolderOpen]] [[ui:toolbar.open]] nebo zkratkou [[shortcut:open]]. Viz [[page:open|Otevírání dokumentů]].
-2. Mezi stránkami se pohybujte kolečkem myši, zkratkami [[shortcut:nextPage]] a [[shortcut:prevPage]] nebo zadejte číslo stránky do pole na panelu nástrojů.
+2. Mezi stránkami se pohybujte kolečkem myši nebo zadejte číslo stránky do pole na panelu nástrojů (zkratka [[shortcut:goToPage]] vás do něj přenese); v zobrazení po jedné stránce otáčejí stránky zkratky [[shortcut:nextPage]] a [[shortcut:prevPage]].
 3. Poznámky nebo podpis přidáte pomocí tlačítka [[icon:PenTool]] [[ui:toolbar.tools]]. Viz [[page:notes|Poznámky a označení]].
-4. Změny uložte zkratkou [[shortcut:save]].
+4. Změny uložte tlačítkem [[icon:Save]] [[ui:settings.shortcuts.commands.save]] nebo zkratkou [[shortcut:save]]. Pokud jste soubor otevřeli ze seznamu posledních souborů nebo ho přetáhli do okna, program se při prvním uložení zeptá, kam ho uložit.
 
 > Stisknutím [[shortcut:help]] tuto nápovědu kdykoli otevřete. Její vyhledávací pole najde každou stránku, na které se dané slovo vyskytuje.
+
+## Ukládání
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) na panelu nástrojů uloží dokument. Dokud není co uložit, je tlačítko šedé.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) uloží dokument pod jiným názvem nebo do jiné složky.
+- V úzkém okně je příkaz [[ui:settings.shortcuts.commands.saveAs]] v nabídce [[icon:Ellipsis]] [[ui:toolbar.more]]; ve velmi úzkém okně je tam i [[ui:toolbar.print]].
+- V [[settings:saving|nastavení ukládání]] zvolíte, zda zkratka [[shortcut:save]] ukládá přes soubor, nebo se pokaždé zeptá, kam uložit. Pokud se ptá pokaždé, tlačítko [[ui:settings.shortcuts.commands.save]] nikdy není šedé.
 
 # Otevírání dokumentů {#open}
 
@@ -31,6 +39,8 @@ Tento program otevírá, zobrazuje, opatřuje anotacemi, vyplňuje, podepisuje a
 ## Karty
 
 Každý dokument se otevře na samostatné kartě. Kartu zavřete jejím tlačítkem [[icon:X]] nebo zkratkou [[shortcut:closeTab]]. Pokud dokument obsahuje neuložené změny, program se nejprve zeptá, zda je chcete uložit.
+
+Klikněte na kartu pravým tlačítkem nebo na ní stiskněte Shift+F10 a zobrazí se dva další příkazy: [[ui:convert.showInFolder]] ukáže soubor v Průzkumníku souborů a [[ui:tabs.copyPath]] zkopíruje úplnou cestu k souboru do schránky. U souboru ve sdílené síťové složce je k dispozici jen [[ui:tabs.copyPath]].
 
 ## Dokumenty chráněné heslem
 
@@ -57,7 +67,7 @@ Nabídka [[ui:toolbar.viewMode]] určuje, jak jsou stránky rozložené:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: stránky pod sebou.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: dvě stránky vedle sebe jako v otevřené knize.
 
-[[shortcut:firstPage]] a [[shortcut:lastPage]] přejdou na první a poslední stránku.
+[[shortcut:firstPage]] a [[shortcut:lastPage]] přejdou na první a poslední stránku. Zkratka [[shortcut:goToPage]] umístí kurzor do pole s číslem stránky na panelu nástrojů: zadejte číslo a stiskněte Enter.
 
 ## Otočení zobrazení
 
@@ -119,6 +129,8 @@ Kliknutím na [[icon:PenTool]] [[ui:toolbar.tools]] otevřete panel nástrojů. 
 
 - [[icon:StickyNote]] [[ui:tools.note]]: kliknutím na stránku přidáte rychlou poznámku, potom napište její komentář.
 - [[icon:Type]] [[ui:tools.freetext]]: klikněte na stránku a napište text, který se zobrazí přímo na stránce.
+
+> Čínský, japonský nebo korejský text bez mezer zůstane v textovém poli na jednom řádku a na okraji pole se ořízne, i v uloženém souboru a při tisku: stiskněte Enter tam, kde má začít nový řádek. Čínský text v textových polích a polích formulářů se ukládá písmem Microsoft YaHei ze systému Windows; kde ho Windows nemá (některé edice), písmo se do souboru nevloží a jiné programy text zobrazí, jen pokud mají čínské písmo. Japonský a korejský text v textových polích a polích formulářů se ukládá bez vloženého písma: v počítači nebo telefonu, kde vhodné písmo není, může vypadat jinak nebo se nezobrazit.
 
 ## Kreslení
 
@@ -199,6 +211,8 @@ Otevřete postranní panel ([[shortcut:toggleSidebar]]) a zvolte [[ui:sidebar.pa
 2. [[ui:pages.merge.add]] přidá soubory PDF do seznamu; [[ui:pages.merge.up]], [[ui:pages.merge.down]] a [[ui:pages.merge.remove]] ho uspořádají.
 3. Zvolte [[ui:pages.merge.run]] a místo, kam se má nový soubor uložit.
 
+Když není otevřený žádný dokument, je příkaz [[icon:Combine]] [[ui:pages.merge.label]] i na úvodní obrazovce. Seznam je pak na začátku prázdný a po uložení nového souboru nabídne zpráva jeho otevření.
+
 ## Rozdělení dokumentu
 
 1. Klikněte v panelu nástrojů na [[icon:Split]] [[ui:pages.split.label]].
@@ -244,7 +258,7 @@ Poslední dvě funkce jsou k dispozici i na úvodní obrazovce, když není otev
 
 # Tisk {#print}
 
-1. Stiskněte [[shortcut:print]] nebo klikněte na [[icon:Printer]] [[ui:toolbar.print]].
+1. Stiskněte [[shortcut:print]] nebo klikněte na [[icon:Printer]] [[ui:toolbar.print]]. Ve velmi úzkém okně je příkaz [[ui:toolbar.print]] v nabídce [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Zvolte možnosti [[ui:printing.printer]], [[ui:printing.copies]] a [[ui:printing.range]].
 3. Zkontrolujte [[ui:printing.preview]] a potom zvolte [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Poslední dvě funkce jsou k dispozici i na úvodní obrazovce, když není otev
 - [[ui:printing.parts]]: dokument s poznámkami, jen dokument, nebo jen pole formuláře.
 
 [[ui:printing.systemDialog]] místo toho tiskne přes obvyklé dialogové okno Windows; [[ui:printing.preferences]] otevře vlastní nastavení tiskárny. Výchozí volby dialogového okna nastavíte v [[settings:print|nastavení tisku]].
+
+> S volbou [[ui:printing.systemDialog]] můžete zvolit i tiskárnu, která zapisuje soubor, například Microsoft Print to PDF. Taková tiskárna se na název souboru ptá sama: nikdy nevybírejte otevřený dokument, jinak ho nahradí jeho vytištěný obraz, ve kterém už text, poznámky ani pole formuláře nepůjde vybrat ani změnit.
 
 # Čtení nahlas {#read-aloud}
 
@@ -282,7 +298,17 @@ Během práce program ukládá vaše neuložené změny stranou. Pokud se neoče
 
 Nastavuje se to v [[settings:saving|nastavení ukládání]] v části [[ui:settings.saving.autoRecovery]].
 
-> Změny lze obnovit jen do stejného, nezměněného souboru.
+> Změny lze obnovit jen do stejného, nezměněného souboru. Dokumenty chráněné heslem se nikdy nezaznamenávají, takže jejich změny nelze obnovit: ukládejte je často.
+
+## Kdy se nic nezaznamenává
+
+V těchto případech se změny nezaznamenávají a po selhání je nelze obnovit, proto ukládejte často:
+
+- když je volba [[ui:settings.saving.autoRecovery]] vypnutá;
+- u dokumentů chráněných heslem;
+- když jiný program změnil soubor poté, co byl otevřen zde;
+- když bylo obnovení zapnuto ve chvíli, kdy dokument už měl neuložené změny: zaznamenávání začne při příštím uložení;
+- když záznam jednoho dokumentu velmi naroste (například po vložení mnoha stránek z velkých souborů) nebo se už uchovávají změny 100 dokumentů: zaznamenávání se zastaví, dokud dokument neuložíte.
 
 # Nastavení {#settings}
 
@@ -293,7 +319,7 @@ Nastavení otevřete tlačítkem [[icon:Settings]] [[ui:settings.title]] nebo zk
 - [[settings:saving|Ukládání]]: zda [[shortcut:save]] přepíše soubor, nebo se zeptá kam, a obnovení změn.
 - [[settings:notes|Poznámky a podpisy]]: jméno autora, barvy nových poznámek a uložené podpisy.
 - [[settings:print|Tisk]]: volby, se kterými se otevírá dialogové okno tisku.
-- [[settings:shortcuts|Klávesové zkratky]] a [[settings:about|O programu]].
+- [[settings:shortcuts|Klávesové zkratky]] a [[settings:about|O programu]]. Karta O programu zobrazuje verzi a licence a odkaz na [[ui:about.sourceCode]] programu, který se otevře ve webovém prohlížeči.
 
 # Otázky a odpovědi {#faq}
 
@@ -309,19 +335,29 @@ PDF zaznamenává, kde na stránce stojí každé písmeno; soubor Wordu zazname
 
 Otevřete [[settings:general|obecné nastavení]] a v části [[ui:settings.general.defaultApp]] zvolte [[ui:settings.general.defaultAppButton]]. Systém Windows pak otevře stránku, kde zvolíte, který program otevírá soubory PDF.
 
+## Jak program odinstaluji?
+
+Otevřete [[settings:general|obecné nastavení]] a úplně dole zvolte [[ui:uninstall.button]]. Program se zeptá na neuložené změny a zavře se, potom se otevře odinstalační program; dokud to v něm nepotvrdíte, nic se neodebere. Pokud jste program nainstalovali z Microsoft Storu, tlačítko se jmenuje [[ui:uninstall.openApps]]: otevře se seznam nainstalovaných aplikací systému Windows, kde program najdete a zvolíte Odinstalovat.
+
+Vaše dokumenty se nikdy neodstraní. Odinstalační program odstraní nastavení a uložené podpisy, jen pokud o to požádáte. U verze ze Storu je systém Windows odstraní spolu s programem.
+
 ## Proč můj formulář nepočítá?
 
 Některé formuláře sčítají pole pomocí skriptů uvnitř PDF. Program z bezpečnostních důvodů nespouští žádné skripty v souborech PDF, takže taková pole si ponechají hodnotu uloženou v souboru. Vyplňte je sami, nebo použijte program, který skripty formulářů spouští.
 
-## Jak přidat turecký hlas?
+## Jak přidat hlas pro jiný jazyk?
 
 1. Otevřete Nastavení Windows, potom Čas a jazyk a potom Řeč.
-2. U hlasů zvolte Přidat hlasy a potom turečtinu.
+2. U hlasů zvolte Přidat hlasy a potom požadovaný jazyk.
 3. Po instalaci ho zvolte v [[settings:view|nastavení zobrazení]]. Pokud ještě není v seznamu, restartujte program.
 
 ## Potřebuji internet, odesílají se moje soubory někam?
 
 Ne. Program funguje bez internetu a nic neodesílá: žádné dokumenty ani údaje o používání. Ve webovém prohlížeči se otevřou jen odkazy, na které sami kliknete, například stránka pro stažení LibreOffice.
+
+## Jak mohu program ohodnotit?
+
+Otevřete v nastavení kartu [[settings:about|O programu]] a zvolte [[ui:about.rate]]. Microsoft Store otevře stránku programu, kde můžete udělit hvězdičky a napsat recenzi. Program sám o hodnocení nikdy nežádá.
 
 # Klávesové zkratky {#shortcuts}
 

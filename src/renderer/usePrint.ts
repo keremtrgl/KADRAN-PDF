@@ -6,6 +6,7 @@ import type { EngineClient } from './engine/client'
 import {
   createPrintController,
   editedBytes,
+  shownBytes,
   type DirectOptions,
   type PrintController,
   type PrintProgress
@@ -26,8 +27,8 @@ export interface Printing {
 
 /**
  * `notify` is given the i18n key of a message for the user. With `edits`, a
- * document with unsaved changes is printed as it is on screen (from a
- * snapshot), not as the file on disk.
+ * document with unsaved changes, or whose file another program replaced or
+ * removed, is printed as it is on screen (from a snapshot), not as the file on disk.
  */
 export function usePrint(
   notify: (key: string) => void,
@@ -54,7 +55,11 @@ export function usePrint(
             snapshot: (id) => current.engine.snapshot(id)
           }
         )
-      }
+      },
+      shownBytes: (tab) =>
+        shownBytes(tab, (id) =>
+          editsRef.current ? editsRef.current.engine.snapshot(id) : Promise.reject(new Error('The engine is not there.'))
+        )
     })
     controllerRef.current = controller
     const unsubscribe = useTabs.subscribe((state, previous) => {

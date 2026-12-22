@@ -1,17 +1,15 @@
-import { randomBytes } from 'node:crypto'
-import * as fsp from 'node:fs/promises'
-import type { FileHandle } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { looksLikePdf, nodeSafeSaveFs, suffixedName, writeFileSafely, type SafeSaveFs } from '@kadran/fs-safe/main/safeWrite'
 import { sniffImage } from '../shared/imageHeader'
 import {
   MAX_EXPORT_BYTES,
   type ExportKind,
   type FileStamp,
-  type SaveErrorCode,
   type SaveExportResult,
   type SaveResult
 } from '../shared/ipc'
-import { isRecord } from '../shared/util'
+import { isRecord, pathKey } from '../shared/util'
+import { isDocumentPathShape, volumeOf } from './docPath'
 import {
   allowList,
   exportDefaultName,
@@ -21,361 +19,145 @@ import {
   MAX_FILE_BYTES,
   noteExported,
   noteWritten,
-  toStamp,
+  sourcePaths,
   writeList
 } from './files'
-import { TRANSIENT_FS_ERRORS } from './jsonStore'
+
+// The crash-safe write itself (writeFileSafely, SafeSaveFs, looksLikePdf)
+// moved to the shared fs-safe package; this path re-exports it so PDF imports
+// keep working. What stays here is PDF's policy: which paths the page may
+// save or export to, and the checks on its requests.
+export * from '@kadran/fs-safe/main/safeWrite'
+
+type Stats = Awaited<ReturnType<SafeSaveFs['stat']>>
+
+/** How long an export waits for the listed files to answer (see createListedCheck). */
+const LISTED_LIMIT_MS = 2000
+
+/** `promise`'s value, or 'late' once `ms` passed. */
+function within<T>(promise: Promise<T>, ms: number): Promise<T | 'late'> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve('late'), ms)
+    promise.then(resolve, reject).finally(() => clearTimeout(timer))
+  })
+}
+
+/** True when an existing file, by its path and stats, is one of the listed files (see createListedCheck). */
+export type ListedCheck = (path: string, target: Stats) => Promise<boolean>
 
 /**
- * Crash-safe PDF writes. The bytes go to a temp file next to the target,
- * which is flushed and then renamed over the target. The replacement is
- * atomic, though possibly not yet durable: the temp file's content is on
- * disk before the rename, but the folder entry is not flushed (Windows has
- * no folder fsync), so after a power cut the disk holds either the old file
- * or the new one, whole, never a mix. Before writing, the target is compared
- * with the stamp it had when it was read, so a change made by another
- * program is never overwritten unasked.
+ * Whether the file at `path`, which answered, may be on the drive or share
+ * `silent` that did not: the same one, or a share under another name. A file
+ * on another drive letter is not: a dead network drive must not keep the
+ * user from replacing a file on this computer.
+ */
+function maybeOn(path: string, silent: string | null): boolean {
+  const volume = volumeOf(path)
+  return volume === null || silent === null || volume === silent || volume.startsWith('\\\\')
+}
+
+/**
+ * The check whether a file is the same one (volume and file index) as an
+ * existing entry of the read or write list, or of `others`: another name for
+ * a document the page may read or write (an 8.3 short name, a hard link, a
+ * junction or a network alias of its folder). Entries that are gone or
+ * cannot be looked at are skipped.
  *
- * There is no lock per path here: two saves of one file at once both run.
- * The renderer saves one tab at a time (Task 7/8 serialize per tab).
+ * One check is made for one export and remembers what each entry answered,
+ * so an export of many files looks at the list once. The entries are asked
+ * at once, but those of one drive or share only after its first one
+ * answered: the program has few threads for files, and a dead server would
+ * hold them all. An entry that does not answer within `limitMs` counts as
+ * the target where it might be it (see maybeOn).
  */
-
-type Stats = {
-  size: bigint
-  mtimeMs: bigint
-  mtimeNs: bigint
-  ino: bigint
-  mode: bigint
-  /** The volume; real stats have it, test doubles may not. */
-  dev?: bigint
-  isFile(): boolean
-}
-
-/** What `writeFileSafely` needs of the file system; tests replace single calls. */
-export interface SafeSaveFs {
-  /** `stat(path, { bigint: true })`. */
-  stat(path: string): Promise<Stats>
-  /** Creates the temp file; fails with EEXIST when it exists already. */
-  open(path: string): Promise<FileHandle>
-  /** Writes all of `bytes`. */
-  write(handle: FileHandle, bytes: Uint8Array): Promise<void>
-  fsync(handle: FileHandle): Promise<void>
-  close(handle: FileHandle): Promise<void>
-  /** Copies a small file or NTFS stream (`file:stream`) whole. */
-  copyStream(from: string, to: string): Promise<void>
-  rename(from: string, to: string): Promise<void>
-  /** Removes a file; no error when it is gone. */
-  rm(path: string): Promise<void>
-  readdir(dir: string): Promise<string[]>
-}
-
-/** Larger "streams" than this are not copied: a Zone.Identifier is a few lines. */
-const MAX_STREAM_BYTES = 64 * 1024
-
-export const nodeSafeSaveFs: SafeSaveFs = {
-  stat: (path) => fsp.stat(path, { bigint: true }),
-  open: (path) => fsp.open(path, 'wx'),
-  write: (handle, bytes) => handle.writeFile(bytes),
-  fsync: (handle) => handle.sync(),
-  close: (handle) => handle.close(),
-  // fs.copyFile cannot read an NTFS stream (EINVAL); reading and writing can.
-  copyStream: async (from, to) => {
-    const bytes = await fsp.readFile(from)
-    if (bytes.length <= MAX_STREAM_BYTES) await fsp.writeFile(to, bytes)
-  },
-  rename: (from, to) => fsp.rename(from, to),
-  rm: (path) => fsp.rm(path, { force: true }),
-  readdir: (dir) => fsp.readdir(dir)
-}
-
-/**
- * The waits between the tries of a rename that failed transiently (ms): six
- * tries over about 1.5 s, for a virus scanner or indexer that holds the file
- * for a moment. A program that keeps the file open outlasts them: 'locked'.
- */
-export const RENAME_RETRY_DELAYS_MS: readonly number[] = [50, 100, 200, 400, 800]
-
-/** Temp files of an interrupted save older than this are removed by the next save of the same file. */
-const LEFTOVER_AGE_MS = 60 * 60 * 1000
-
-/** Where a PDF's header may start: readers accept up to 1024 bytes of junk before it. */
-const HEADER_WINDOW = 1024
-const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d] // '%PDF-'
-
-/**
- * True when `bytes` carry a PDF header near the start. A backstop: empty
- * bytes (a buffer that was transferred away) or anything else that is not a
- * PDF must never replace the user's file.
- */
-export function looksLikePdf(bytes: Uint8Array): boolean {
-  const last = Math.min(bytes.length, HEADER_WINDOW) - PDF_HEADER.length
-  for (let start = 0; start <= last; start++) {
-    if (PDF_HEADER.every((byte, i) => bytes[start + i] === byte)) return true
-  }
-  return false
-}
-
-const errorCode = (error: unknown): string | undefined => (error as NodeJS.ErrnoException | null)?.code
-
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
-
-/**
- * A file name may have 255 characters; the temp name adds 16 (`~`, `.`, six
- * hex digits, `.pdfsave`). Longer names are cut to their first 200.
- */
-const LONG_NAME = 230
-const SHORT_STEM = 200
-
-/** The part of a temp name before its suffix: `~<name>`, `<name>` cut short when it is long. */
-function tempStem(target: string): string {
-  const name = basename(target)
-  if (name.length <= LONG_NAME) return `~${name}`
-  // Never cut a surrogate pair in half.
-  const end = /[\uD800-\uDBFF]/.test(name[SHORT_STEM - 1]) ? SHORT_STEM - 1 : SHORT_STEM
-  return `~${name.slice(0, end)}`
-}
-
-/** `.<6 hex>.pdfsave`, the end of every temp name; always 15 characters. */
-const TEMP_SUFFIX = /^\.[0-9a-f]{6}\.pdfsave$/
-const TEMP_SUFFIX_LENGTH = 15
-
-/** `~<name>.<6 hex>.pdfsave` in the target's folder. */
-function tempPathFor(target: string): string {
-  return join(dirname(target), `${tempStem(target)}.${randomBytes(3).toString('hex')}.pdfsave`)
-}
-
-async function removeQuietly(fs: SafeSaveFs, path: string): Promise<void> {
-  try {
-    await fs.rm(path)
-  } catch {
-    // Best effort: a leftover is removed by a later save (removeLeftovers).
-  }
-}
-
-/** Creates the temp file, with a second name should the first exist (a leftover). */
-async function openTemp(
+export function createListedCheck(
   fs: SafeSaveFs,
-  target: string
-): Promise<{ temp: string; handle: FileHandle } | { code: SaveErrorCode }> {
-  for (let attempt = 0; ; attempt++) {
-    const temp = tempPathFor(target)
-    try {
-      return { temp, handle: await fs.open(temp) }
-    } catch (error) {
-      const code = errorCode(error)
-      if (code === 'EEXIST' && attempt === 0) continue
-      if (code === 'EACCES' || code === 'EPERM') return { code: 'no-permission' }
-      return { code: code === 'ENOSPC' ? 'disk-full' : 'failed' }
-    }
+  { limitMs = LISTED_LIMIT_MS, others = [] }: { limitMs?: number; others?: readonly string[] } = {}
+): ListedCheck {
+  type Answer = Pick<Stats, 'ino' | 'dev'> | null | 'late'
+  const answers = new Map<string, Promise<Answer>>()
+  const firsts = new Map<string, Promise<Answer>>()
+  const answerOf = (entry: string): Promise<Answer> => {
+    const known = answers.get(entry)
+    if (known) return known
+    const look = (): Promise<Answer> => fs.stat(entry).catch(() => null)
+    const volume = volumeOf(entry) ?? ''
+    const first = firsts.get(volume)
+    const answer = first
+      ? first.then((before) => (before === 'late' ? before : within(look(), limitMs)))
+      : within(look(), limitMs)
+    if (!first) firsts.set(volume, answer)
+    answers.set(entry, answer)
+    return answer
   }
-}
-
-/** Writes, flushes and closes the temp file. Null when that worked. */
-async function writeTemp(fs: SafeSaveFs, handle: FileHandle, bytes: Uint8Array): Promise<SaveErrorCode | null> {
-  const codeOf = (error: unknown): SaveErrorCode => (errorCode(error) === 'ENOSPC' ? 'disk-full' : 'failed')
-  try {
-    await fs.write(handle, bytes)
-    await fs.fsync(handle)
-  } catch (error) {
-    try {
-      await fs.close(handle)
-    } catch {
-      // The write's error is the one to report.
-    }
-    return codeOf(error)
+  return async (path, target) => {
+    if (target.dev === undefined || target.ino === 0n) return false
+    const asked = [...new Set([...allowList, ...writeList, ...others])].map(async (entry) => {
+      const listed = await answerOf(entry)
+      if (listed === 'late') return maybeOn(path, volumeOf(entry))
+      return listed !== null && listed.ino === target.ino && listed.dev === target.dev
+    })
+    // The first one that is the target settles it, whatever the others still do.
+    return new Promise((resolve) => {
+      for (const same of asked) void same.then((yes) => yes && resolve(true))
+      void Promise.all(asked).then(() => resolve(false))
+    })
   }
-  try {
-    await fs.close(handle)
-  } catch (error) {
-    return codeOf(error)
-  }
-  return null
-}
-
-/**
- * Carries the target's Mark-of-the-Web (its `Zone.Identifier` stream, set on
- * downloaded files) over to the temp file, so the saved file still warns
- * like the one it replaces. Best effort: most files have none.
- */
-async function keepZoneIdentifier(fs: SafeSaveFs, target: string, temp: string): Promise<void> {
-  try {
-    await fs.copyStream(`${target}:Zone.Identifier`, `${temp}:Zone.Identifier`)
-  } catch {
-    // No such stream, or a file system without streams.
-  }
-}
-
-/** Renames the temp file over the target, retrying transient failures. Null when that worked. */
-async function renameWithRetry(
-  fs: SafeSaveFs,
-  from: string,
-  to: string,
-  delays: readonly number[]
-): Promise<SaveErrorCode | null> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      await fs.rename(from, to)
-      return null
-    } catch (error) {
-      const code = errorCode(error)
-      if (code === undefined || !TRANSIENT_FS_ERRORS.has(code)) return 'failed'
-      if (attempt >= delays.length) return 'locked'
-      await sleep(delays[attempt])
-    }
-  }
-}
-
-/**
- * Removes this target's temp files (`tempStem` + `.<6 hex>.pdfsave`) that an
- * interrupted save left behind more than an hour ago. Younger ones may belong
- * to a save still running (in another window or instance) and stay, as does
- * anything that is not a file. Errors are ignored.
- */
-async function removeLeftovers(fs: SafeSaveFs, target: string): Promise<void> {
-  const dir = dirname(target)
-  const stem = tempStem(target).toLowerCase()
-  try {
-    for (const entry of await fs.readdir(dir)) {
-      const split = entry.length - TEMP_SUFFIX_LENGTH
-      if (split <= 0 || !TEMP_SUFFIX.test(entry.slice(split)) || entry.slice(0, split).toLowerCase() !== stem) {
-        continue
-      }
-      const path = join(dir, entry)
-      try {
-        const info = await fs.stat(path)
-        if (info.isFile() && Date.now() - Number(info.mtimeMs) > LEFTOVER_AGE_MS) await fs.rm(path)
-      } catch {
-        // Gone already, or in use: the next save tries again.
-      }
-    }
-  } catch {
-    // The folder cannot be listed: nothing to clean up now.
-  }
-}
-
-const sameStamp = (a: FileStamp, b: FileStamp): boolean =>
-  a.size === b.size && a.mtimeMs === b.mtimeMs && a.ino === b.ino
-
-/**
- * Writes `bytes` to `target` crash-safely (see the module comment).
- *
- * 1. An existing target that no longer matches `expected` (size, time and
- *    file index) is not written ('changed-on-disk'; a target that is gone
- *    counts as changed), unless `overwriteChanged`; a read-only target is
- *    not written ('read-only').
- * 2. The bytes go to `~<name>.<6 hex>.pdfsave` in the same folder (a long
- *    name is cut short, see `tempStem`; a name taken already is tried once
- *    more with new digits), which is flushed and closed ('no-permission'
- *    when it cannot be created, 'disk-full' when space runs out). The
- *    target's Mark-of-the-Web is copied onto it.
- * 3. The temp file is renamed over the target; a rename that fails with
- *    EPERM, EBUSY or EACCES is tried again after each of `retryDelaysMs`
- *    ('locked' when it never works: the file is in use, or replacing it is
- *    not permitted).
- * 4. On any failure the temp file is removed; the target is untouched.
- * 5. On success the target's new stamp is returned, and this target's
- *    leftovers older than an hour are removed.
- *
- * Bytes that are empty or not a PDF are refused ('failed') before the disk
- * is touched. Unexpected errors are 'failed'.
- */
-export async function writeFileSafely(
-  target: string,
-  bytes: Uint8Array,
-  opts: {
-    expected: FileStamp | null
-    overwriteChanged: boolean
-    fs?: SafeSaveFs
-    retryDelaysMs?: readonly number[]
-    /** False for a file that is not a PDF (a notes export as text); only then may the bytes be anything. */
-    requirePdf?: boolean
-  }
-): Promise<SaveResult> {
-  if ((opts.requirePdf ?? true) && !looksLikePdf(bytes)) return { ok: false, code: 'failed' }
-  const fs = opts.fs ?? nodeSafeSaveFs
-
-  let current: Stats | null
-  try {
-    current = await fs.stat(target)
-  } catch (error) {
-    if (errorCode(error) !== 'ENOENT') return { ok: false, code: 'failed' }
-    current = null
-  }
-  if (current && !current.isFile()) return { ok: false, code: 'failed' }
-  if (opts.expected && !opts.overwriteChanged) {
-    if (current === null || !sameStamp(toStamp(current), opts.expected)) {
-      return { ok: false, code: 'changed-on-disk' }
-    }
-  }
-  if (current && (current.mode & 0o200n) === 0n) return { ok: false, code: 'read-only' }
-
-  const opened = await openTemp(fs, target)
-  if ('code' in opened) return { ok: false, code: opened.code }
-  const { temp, handle } = opened
-
-  let failure = await writeTemp(fs, handle, bytes)
-  if (!failure) {
-    if (current) await keepZoneIdentifier(fs, target, temp)
-    failure = await renameWithRetry(fs, temp, target, opts.retryDelaysMs ?? RENAME_RETRY_DELAYS_MS)
-  }
-  if (failure) {
-    await removeQuietly(fs, temp)
-    return { ok: false, code: failure }
-  }
-
-  let stamp: FileStamp
-  try {
-    stamp = toStamp(await fs.stat(target))
-  } catch {
-    // The file is saved but cannot be looked at now. A stamp that matches no
-    // file makes the next save ask the user instead of overwriting blindly.
-    stamp = { size: bytes.length, mtimeMs: -1, ino: '' }
-  }
-  await removeLeftovers(fs, target)
-  return { ok: true, stamp }
-}
-
-/**
- * True when `path` exists and is the same file (volume and file index) as an
- * existing entry of the read or write list: another name for a document the
- * page may read or write (an 8.3 short name, a hard link, a junction or a
- * network alias of its folder). Entries that are gone or cannot be looked at
- * are skipped; a target that cannot be looked at is not one (the write then
- * fails or creates a new file).
- */
-async function isListedFile(path: string, fs: SafeSaveFs): Promise<boolean> {
-  let target: Stats
-  try {
-    target = await fs.stat(path)
-  } catch {
-    return false
-  }
-  if (target.dev === undefined || target.ino === 0n) return false
-  for (const entry of new Set([...allowList, ...writeList])) {
-    try {
-      const listed = await fs.stat(entry)
-      if (listed.ino === target.ino && listed.dev === target.dev) return true
-    } catch {
-      // Gone, or not reachable: it cannot be the target.
-    }
-  }
-  return false
 }
 
 /**
  * True when an export may not be written to `path`: it is a document the
  * page may read or write (any open document is), by its string, or, when it
- * exists, by its file identity (`isListedFile`), so another name for the
- * same file (a short name, a hard link, a junction) is refused too. An
- * export never replaces the user's PDF.
+ * exists, by its file identity (`listed`, a check shared by all the files
+ * of one export), so another name for the same file (a short name, a hard
+ * link, a junction) is refused too. An export never replaces the user's PDF.
+ * A target that cannot be looked at is not one (the write then fails or
+ * creates a new file).
  *
  * That takes in documents opened earlier and the recent files, not only
  * those in a tab now: what is in a tab, main knows only from the page's
  * reports, which leave some out (network shares, a file still on its way to
  * its tab, one whose unsaved changes wait to be recovered after a crash).
  */
-export async function exportTargetRefused(path: string, fs: SafeSaveFs): Promise<boolean> {
-  return isAllowed(path) || isWriteAllowed(path) || (await isListedFile(path, fs))
+export async function exportTargetRefused(
+  path: string,
+  fs: SafeSaveFs,
+  listed: ListedCheck = createListedCheck(fs)
+): Promise<boolean> {
+  if (isAllowed(path) || isWriteAllowed(path)) return true
+  let target: Stats
+  try {
+    target = await fs.stat(path)
+  } catch {
+    return false
+  }
+  return listed(path, target)
+}
+
+/** At most this many names are tried for a free one (see freeTarget). */
+const MAX_FREE_NAMES = 100
+
+/**
+ * `path`, or with the first number (" (2)", " (3)"...) that makes it a name
+ * no file has and `refused` allows. When the folder does not answer within
+ * the limit, or no name is free, `path` as it is: the save dialog asks
+ * before it replaces a file.
+ */
+async function freeTarget(path: string, refused: (path: string) => boolean, fs: SafeSaveFs): Promise<string> {
+  for (let n = 1; n <= MAX_FREE_NAMES; n++) {
+    const name = n === 1 ? path : suffixedName(path, n)
+    if (refused(name)) continue
+    const taken = await within(
+      fs.stat(name).then(
+        () => true,
+        (error: NodeJS.ErrnoException) => (error?.code === 'ENOENT' ? false : 'late')
+      ),
+      LISTED_LIMIT_MS
+    )
+    if (taken === false) return name
+    if (taken === 'late') break
+  }
+  return path
 }
 
 /** An export is at most this large (defined in shared/ipc.ts, which the engine shares). */
@@ -417,6 +199,12 @@ export function exportBytesFit(kind: ExportKind, bytes: Uint8Array): boolean {
  * other file as exported (`noteExported`), so it can be shown in its folder.
  * The file is written like a save (temp file, rename), over an existing
  * file the dialog asked about. Failures are plain codes.
+ *
+ * `opts.sources` (untrusted too) names the picked files a merge is made
+ * from, by the ids `pickPdfs` gave. None of them is replaced, by any name
+ * for it ('not-allowed'). The dialog then starts on a name no file has yet,
+ * in the document's folder (on a share too: the user opened it from there)
+ * or, without one, in the folder of the first source.
  */
 export async function saveExport(
   kind: unknown,
@@ -424,7 +212,7 @@ export async function saveExport(
   bytes: unknown,
   docPath: unknown,
   choose: (defaultPath: string) => Promise<string | null>,
-  opts: { fs?: SafeSaveFs; maxBytes?: number; retryDelaysMs?: readonly number[] } = {}
+  opts: { fs?: SafeSaveFs; maxBytes?: number; retryDelaysMs?: readonly number[]; sources?: unknown } = {}
 ): Promise<SaveExportResult> {
   if (!isExportKind(kind) || typeof suggestedName !== 'string') return { ok: false, reason: 'failed' }
   if (!(bytes instanceof Uint8Array) || bytes.length > (opts.maxBytes ?? MAX_EXPORT_BYTES)) {
@@ -433,13 +221,22 @@ export async function saveExport(
   if (!exportBytesFit(kind, bytes)) return { ok: false, reason: 'failed' }
   const name = exportDefaultName(kind, suggestedName)
   // Checked before any file system call: the folder is only one the page may read from.
-  const inFolder = typeof docPath === 'string' && isLocalDrivePath(docPath) && isAllowed(docPath)
-  const path = await choose(inFolder ? join(dirname(docPath), name) : name)
+  const fs = opts.fs ?? nodeSafeSaveFs
+  const sources = sourcePaths(opts.sources)
+  const isSource = (path: string): boolean => sources.some((source) => pathKey(source) === pathKey(resolve(path)))
+  const usable = opts.sources === undefined ? isLocalDrivePath : isDocumentPathShape
+  const beside = typeof docPath === 'string' && usable(docPath) && isAllowed(docPath) ? docPath : sources[0]
+  let start = beside === undefined ? name : join(dirname(beside), name)
+  if (beside !== undefined && opts.sources !== undefined) {
+    start = await freeTarget(start, (path) => isSource(path) || isAllowed(path) || isWriteAllowed(path), fs)
+  }
+  const path = await choose(start)
   if (path === null) return { ok: false, reason: 'cancelled' }
   const lower = path.toLowerCase()
   if (
     !exportExtensions(kind).some((ext) => lower.endsWith(ext)) ||
-    (await exportTargetRefused(path, opts.fs ?? nodeSafeSaveFs))
+    isSource(path) ||
+    (await exportTargetRefused(path, fs, createListedCheck(fs, { others: sources })))
   ) {
     return { ok: false, reason: 'not-allowed' }
   }

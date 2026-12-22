@@ -47,6 +47,19 @@ export interface PrintDeps {
    * (see `editedBytes`): then no job is started.
    */
   documentBytes?(tab: Tab): Promise<Uint8Array> | null | 'too-large'
+  /**
+   * The bytes of the document on screen, when its file is no longer the one
+   * that was opened (another program replaced or removed it); 'too-large' as above.
+   */
+  shownBytes?(tab: Tab): Promise<Uint8Array> | 'too-large'
+}
+
+type Snapshot = (id: string) => Promise<{ bytes: Uint8Array }>
+
+/** `PrintDeps.shownBytes` for a tab: a snapshot of its document, unless its file is too large to save. */
+export function shownBytes(tab: Tab, snapshot: Snapshot): Promise<Uint8Array> | 'too-large' {
+  if (tab.stamp && tab.stamp.size > MAX_SAVE_BYTES) return 'too-large'
+  return snapshot(tab.id).then(({ bytes }) => bytes)
 }
 
 /**
@@ -57,11 +70,9 @@ export interface PrintDeps {
  */
 export function editedBytes(
   tab: Tab,
-  edits: { isDirty(id: string): boolean; snapshot(id: string): Promise<{ bytes: Uint8Array }> } | undefined
+  edits: { isDirty(id: string): boolean; snapshot: Snapshot } | undefined
 ): Promise<Uint8Array> | null | 'too-large' {
-  if (!edits?.isDirty(tab.id)) return null
-  if (tab.stamp && tab.stamp.size > MAX_SAVE_BYTES) return 'too-large'
-  return edits.snapshot(tab.id).then((snapshot) => snapshot.bytes)
+  return edits?.isDirty(tab.id) ? shownBytes(tab, edits.snapshot) : null
 }
 
 export interface PrintController {
@@ -87,7 +98,7 @@ export interface PrintController {
   dispose(): void
 }
 
-export function createPrintController({ api, notify, onProgress, documentBytes }: PrintDeps): PrintController {
+export function createPrintController({ api, notify, onProgress, documentBytes, shownBytes }: PrintDeps): PrintController {
   const passwords = new Map<string, string>()
   let busy = false
   let disposed = false
@@ -126,12 +137,9 @@ export function createPrintController({ api, notify, onProgress, documentBytes }
       sheets = direct !== undefined
       // A direct job's sheets are not known until the print window planned them.
       onProgress(sheets ? { done: 0, total: 0, sheets: true } : { done: 0, total: pages.length })
-      let sent: Promise<PrintResult>
-      if (bytes === null) {
-        sent = api.print(job)
-      } else {
+      const sendBytes = (made: Promise<Uint8Array>): Promise<PrintResult> => {
         preparing = true
-        sent = bytes.then((b): PrintResult | Promise<PrintResult> => {
+        const sent = made.then((b): PrintResult | Promise<PrintResult> => {
           preparing = false
           if (cancelled || disposed) return { ok: false, reason: 'cancelled' }
           job.bytes = b
@@ -140,10 +148,26 @@ export function createPrintController({ api, notify, onProgress, documentBytes }
         sent.catch(() => {
           preparing = false
         })
+        return sent
       }
+      /** The file, as long as it is the one that was opened; else the document as it is on screen. */
+      const sendFile = async (): Promise<PrintResult | 'too-large'> => {
+        if (tab.stamp) job.stamp = tab.stamp
+        const result = await api.print(job)
+        if (result.ok || result.reason !== 'changed' || !shownBytes || disposed) return result
+        const shown = shownBytes(tab)
+        if (shown === 'too-large') return shown
+        delete job.stamp
+        return sendBytes(shown)
+      }
+      const sent: Promise<PrintResult | 'too-large'> = bytes === null ? sendFile() : sendBytes(bytes)
       sent
         .then(
           (result) => {
+            if (result === 'too-large') {
+              if (!disposed) notify('print.tooLarge')
+              return
+            }
             if (result.ok || result.reason === 'cancelled' || disposed) return
             notify(MESSAGES[result.reason] ?? 'print.failed')
           },

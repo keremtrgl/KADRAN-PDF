@@ -27,7 +27,7 @@ export const NOTE_ICON_PT = 20
 
 export interface NotePopoverProps {
   annot: AnnotInfo
-  /** False shows the comment read-only (the annotation is locked, say, or a save is running). */
+  /** False shows the comment read-only (the annotation is locked, say). */
   editable: boolean
   /** Where the box's top-left corner goes, in CSS pixels inside the page's box. */
   anchor: { x: number; y: number }
@@ -59,6 +59,8 @@ export function NotePopover({ annot, editable, anchor, onCommit, onClose, docId,
 
   /** Commits the draft when it is a change. */
   const flushRef = useRef<() => void>(() => {})
+  /** Commits on their way: the annotation's comment is an older one until they are done. */
+  const sending = useRef(0)
   const [commitOpen] = useState(() => () => flushRef.current())
   flushRef.current = (): void => {
     const now = live.current
@@ -71,7 +73,9 @@ export function NotePopover({ annot, editable, anchor, onCommit, onClose, docId,
     setOpenGesture(commitOpen, null)
     const done = now.onCommit(text)
     if (!done) return
+    sending.current++
     void done.then((ok) => {
+      sending.current--
       if (ok || live.current.base !== text) return
       live.current.base = before
       setBase(before)
@@ -93,7 +97,7 @@ export function NotePopover({ annot, editable, anchor, onCommit, onClose, docId,
   // over unless the user is changing it.
   useEffect(() => {
     const now = live.current
-    if (now.draft !== now.base) return
+    if (now.draft !== now.base || sending.current > 0) return
     now.draft = annot.contents
     now.base = annot.contents
     setDraft(annot.contents)

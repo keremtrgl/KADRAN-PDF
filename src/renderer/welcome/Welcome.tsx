@@ -1,7 +1,7 @@
 // What the window shows while no document is open: a way to open one, the
-// conversions that need none, the settings, the help, and the files opened
-// lately.
-import { CircleHelp, FileInput, FileText, FolderOpen, Images, Settings, X } from 'lucide-react'
+// conversions and the merge that need none, the settings, the help, and the
+// files opened lately.
+import { CircleHelp, Combine, FileInput, FileText, FolderOpen, Images, Settings, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConvertKind } from '../convert/ConvertDialogs'
@@ -18,6 +18,8 @@ export interface WelcomeProps {
   removeRecent(path: string): Promise<void>
   /** Asks for a conversion (its dialog). */
   onConvert(kind: Extract<ConvertKind, 'images-to-pdf' | 'word-to-pdf'>): void
+  /** Opens the merge dialog without a document: the files to merge are all picked in it. */
+  onMerge(): void
   /** Opens the settings dialog. */
   onSettings(): void
   /** Shows the help panel. */
@@ -34,6 +36,7 @@ export function Welcome({
   loadRecent,
   removeRecent,
   onConvert,
+  onMerge,
   onSettings,
   onHelp
 }: WelcomeProps): React.JSX.Element {
@@ -77,6 +80,12 @@ export function Welcome({
           <button type="button" className="button welcome-convert-button" onClick={() => onConvert('word-to-pdf')}>
             <FileInput size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
             {t('convert.wordToPdf.label')}
+          </button>
+        </div>
+        <div className="welcome-more">
+          <button type="button" className="button welcome-convert-button" onClick={() => onMerge()}>
+            <Combine size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            {t('pages.merge.label')}
           </button>
         </div>
         <div className="welcome-more">

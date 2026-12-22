@@ -22,6 +22,7 @@
     "prevPage": "Page précédente",
     "nextPage": "Page suivante",
     "pageNumber": "Numéro de page",
+    "noSuchPage": "Cette page n’existe pas. La dernière page est la {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Zoom arrière",
     "zoomIn": "Zoom avant",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Fermer {{name}}",
     "list": "Documents ouverts",
-    "unsavedName": "{{name}}, modifications non enregistrées"
+    "unsavedName": "{{name}}, modifications non enregistrées",
+    "copyPath": "Copier le chemin d’accès",
+    "pathCopied": "Chemin d’accès copié dans le presse-papiers."
   },
   "split": {
     "menu": "Côte à côte",
@@ -94,7 +97,7 @@
     }
   },
   "sidebar": {
-    "label": "Barre latérale",
+    "label": "Panneau latéral",
     "pages": "Pages",
     "outline": "Sommaire",
     "thumbnail": "Page {{page}}",
@@ -128,6 +131,7 @@
     "wrong": "Mot de passe incorrect. Réessayez."
   },
   "print": {
+    "fileName": "{{name}} - imprimé",
     "preparing": "Préparation de l’impression… {{done}}/{{total}}",
     "printing": "Impression en cours…",
     "cancel": "Annuler",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Seuls les fichiers PDF peuvent être ouverts.",
     "closeTab": "Fermer l’onglet",
     "repaired": "Le fichier était endommagé et a été réparé pour l’ouvrir."
+  },
+  "reopen": {
+    "loaded": "« {{name}} » a été modifié sur le disque. La nouvelle version est affichée.",
+    "unsaved": "« {{name}} » a été modifié sur le disque. L’onglet affiche toujours votre version, car elle contient des modifications non enregistrées. Pour voir la nouvelle version, enregistrez la vôtre sous un autre nom avec Enregistrer sous, puis rouvrez le fichier.",
+    "notLoaded": "Impossible de charger « {{name}} » pour le moment. L’onglet affiche toujours l’ancienne version. Rouvrez le fichier dans un instant.",
+    "password": "« {{name}} » a été modifié sur le disque, et la nouvelle version demande un mot de passe. L’onglet affiche toujours l’ancienne version. Pour voir la nouvelle, fermez l’onglet et rouvrez le fichier.",
+    "notPdf": "« {{name}} » a été modifié sur le disque. Impossible d’ouvrir la nouvelle version. Elle est peut-être endommagée ou ce n’est pas un PDF. L’onglet affiche toujours l’ancienne version."
   },
   "notice": {
     "dismiss": "Fermer"
@@ -430,6 +441,7 @@
     "discardAll": "Tout supprimer",
     "later": "Plus tard",
     "missing": "Le fichier n’existe plus, les modifications ne peuvent donc pas être restaurées.",
+    "unreachable": "Le fichier est inaccessible pour le moment, les modifications ne peuvent donc pas encore être restaurées. Choisissez Plus tard pour réessayer au prochain démarrage.",
     "changed": "Le fichier a changé depuis, les modifications ne peuvent donc pas y être appliquées.",
     "truncated": "L’enregistrement de ces modifications est incomplet, elles ne peuvent donc pas être restaurées.",
     "failed": "Les modifications de « {{name}} » n’ont pas pu être restaurées.",
@@ -490,6 +502,7 @@
       "label": "Fusionner des fichiers",
       "title": "Fusionner des fichiers",
       "list": "Fichiers à fusionner",
+      "empty": "Ajoutez les PDF à fusionner, puis mettez-les dans l’ordre.",
       "thisDocument": "Ce document",
       "add": "Ajouter des fichiers…",
       "up": "Monter",
@@ -515,7 +528,7 @@
       "badRanges": "Saisissez des pages comme 1-3, 5, 8- (de 1 à {{last}}), chaque page une seule fois.",
       "badSize": "Le nombre de pages par fichier doit être un entier d’au moins 1.",
       "run": "Diviser",
-      "done": "{{files}} fichiers enregistrés dans « {{folder}} ».",
+      "done": "Fichiers enregistrés dans « {{folder}} » : {{files}}.",
       "failed": "Le document n’a pas pu être divisé."
     },
     "compress": {
@@ -549,6 +562,7 @@
       "noComma": "Un mot de passe ne peut pas contenir de virgule.",
       "same": "Les deux mots de passe doivent être différents.",
       "mismatch": "Les mots de passe ne correspondent pas.",
+      "needBoth": "Les deux mots de passe sont nécessaires : l’un pour ouvrir le fichier, celui du propriétaire pour modifier les autorisations.",
       "length": "Un mot de passe peut comporter au plus 64 caractères.",
       "run": "Enregistrer une copie",
       "fileName": "{{name}} - protégé",
@@ -600,6 +614,7 @@
     "progressPercent": "Conversion en cours… {{percent}} %",
     "finishedAnyway": "La conversion était déjà terminée ; le fichier a été enregistré sous « {{name}} ».",
     "stop": "Arrêter",
+    "stopping": "Arrêt en cours…",
     "showInFolder": "Afficher dans le dossier",
     "showFailed": "Le dossier n’a pas pu être affiché.",
     "close": "Fermer",
@@ -635,6 +650,7 @@
       "label": "Convertir en Word",
       "layoutNote": "Les pages à plusieurs colonnes, les tableaux et les images flottantes peuvent ne pas être conservés à l’identique.",
       "run": "Convertir",
+      "analysing": "Analyse des pages…",
       "done": "Fichier Word enregistré sous « {{name}} ».",
       "skipped": "« {{name}} » a été enregistré, mais sans les pages non converties : {{pages}}.",
       "encrypted": "Le document est protégé par mot de passe. Supprimez d’abord le mot de passe.",
@@ -800,6 +816,7 @@
         "prevPage": "Page précédente",
         "firstPage": "Première page",
         "lastPage": "Dernière page",
+        "goToPage": "Aller à la page",
         "find": "Rechercher dans le document",
         "addBookmark": "Ajouter un signet à la page",
         "undo": "Annuler",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Désinstaller {{product}}",
+    "hint": "{{product}} se ferme et son programme de désinstallation s’ouvre. Rien n’est supprimé tant que vous n’avez pas confirmé dans celui-ci.",
+    "storeHint": "Ouvre la liste des applications installées de Windows. Recherchez-y {{product}} et choisissez Désinstaller.",
+    "button": "Désinstaller…",
+    "openApps": "Ouvrir les applications installées",
+    "question": "Fermer {{product}} et ouvrir le programme de désinstallation ?",
+    "text": "Si des modifications ne sont pas enregistrées, la question vous est d’abord posée. Vos documents ne sont pas supprimés. Dans le programme de désinstallation, vous choisissez si vos paramètres et vos signatures sont supprimés aussi.",
+    "confirm": "Fermer et continuer",
+    "cancel": "Annuler",
+    "busy": "{{product}} ne peut pas se fermer tant que la fenêtre d’impression est ouverte. Terminez d’abord l’impression, puis réessayez.",
+    "missing": "Le programme de désinstallation est introuvable. Vous pouvez désinstaller {{product}} depuis la liste des applications installées de Windows.",
+    "settingsFailed": "Les Paramètres de Windows n’ont pas pu être ouverts. Ouvrez Paramètres depuis le menu Démarrer, puis Applications.",
+    "notStarted": {
+      "message": "Le programme de désinstallation n’a pas pu démarrer.",
+      "detail": "{{product}} est toujours installé. Vous pouvez le désinstaller depuis la liste des applications installées de Windows.",
+      "openApps": "Ouvrir les applications installées",
+      "close": "Fermer"
+    }
+  },
   "about": {
     "tab": "À propos",
     "version": "Version",
     "license": "Licence : {{license}}",
     "sourceCode": "Code source",
+    "rate": "Évaluer {{product}} dans le Microsoft Store",
     "components": "Composants tiers",
     "componentLicense": "Licence",
     "website": "Site web",
@@ -855,8 +893,8 @@
         "text": "Le bouton Outils réunit les notes, les surlignages, les signatures, les outils de pages et les conversions. Les outils de lecture (modes de lecture, lecture à voix haute, deux documents côte à côte) sont dans la barre d'outils."
       },
       "3": {
-        "title": "Aide et réglages",
-        "text": "Appuyez sur {{help}} à tout moment pour l'aide et sur {{settings}} pour les réglages."
+        "title": "Aide et paramètres",
+        "text": "Appuyez sur {{help}} à tout moment pour l'aide et sur {{settings}} pour les paramètres."
       }
     }
   },

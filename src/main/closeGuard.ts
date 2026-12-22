@@ -56,6 +56,12 @@ export interface CloseGuardDeps {
    * does not answer and unsaved changes may be lost. Resolves true to close.
    */
   confirmUnanswered(): Promise<boolean>
+  /**
+   * A close that was asked for will not happen: the user cancelled, nothing
+   * may close just now, or the page went away with the question open.
+   * Whatever was to follow the close is off (main/uninstall.ts).
+   */
+  onStay?(): void
 }
 
 export interface CloseGuard {
@@ -128,12 +134,15 @@ export function createCloseGuard(deps: CloseGuardDeps): CloseGuard {
         (close) => {
           q.confirming = false
           // Answered by the page meanwhile, or the page went away: nothing to do.
+          if (!close) deps.onStay?.()
           if (!close || question !== q) return
           question = null
           go(q.quitting, false)
         },
         () => {
+          // The question could not be shown: the window stays.
           q.confirming = false
+          deps.onStay?.()
         }
       )
       return
@@ -155,6 +164,7 @@ export function createCloseGuard(deps: CloseGuardDeps): CloseGuard {
       approved = false
       approvedByPage = false
       prevent()
+      deps.onStay?.()
       return false
     }
     if (approved) return true
@@ -190,11 +200,14 @@ export function createCloseGuard(deps: CloseGuardDeps): CloseGuard {
       question = null
       if (answer === true) go(q.quitting, true)
       else if (answer === CLOSE_UNATTENDED) go(q.quitting, false)
+      else deps.onStay?.()
     },
     hold(id) {
       if (question && id === question.id) question.held = true
     },
     reset() {
+      // Not without a question: a window that closes for good loses its page too.
+      if (question) deps.onStay?.()
       question = null
       approved = false
       approvedByPage = false

@@ -9,15 +9,23 @@ Este programa abre, lê, anota, preenche, assina e imprime arquivos PDF. Ele fun
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) mostra a barra lateral com as páginas, o sumário do documento e os seus marcadores.
 - [[icon:PenTool]] [[ui:toolbar.tools]] abre o painel de ferramentas à direita: anotações, desenho, assinaturas, ferramentas de página e conversões.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) altera a aparência e o funcionamento do programa.
+- [[icon:CircleHelp]] [[ui:help.title]] abre esta ajuda, [[ui:tour.show]] (o tour curto da primeira inicialização) e [[ui:report.menu]], que prepara um relatório de um problema para você copiar ou salvar; o programa não envia nada.
 
 ## Primeiros passos
 
 1. Abra um PDF com [[icon:FolderOpen]] [[ui:toolbar.open]] ou [[shortcut:open]]. Veja [[page:open|Abrir documentos]].
-2. Percorra as páginas com a roda do mouse, [[shortcut:nextPage]] e [[shortcut:prevPage]], ou digite um número de página na caixa da barra de ferramentas.
+2. Percorra as páginas com a roda do mouse, ou digite um número de página na caixa da barra de ferramentas ([[shortcut:goToPage]] leva você até ela); no modo de página única, [[shortcut:nextPage]] e [[shortcut:prevPage]] viram as páginas.
 3. Adicione anotações ou uma assinatura em [[icon:PenTool]] [[ui:toolbar.tools]]. Veja [[page:notes|Anotações e marcações]].
-4. Salve as alterações com [[shortcut:save]].
+4. Salve as alterações com [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ou [[shortcut:save]]. Se você abriu o arquivo pela lista de arquivos recentes ou o arrastou para a janela, o programa pergunta onde salvá-lo na primeira vez.
 
 > Pressione [[shortcut:help]] a qualquer momento para abrir esta ajuda. A caixa de pesquisa dela encontra todas as páginas que mencionam uma palavra.
+
+## Salvar
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]), na barra de ferramentas, salva o documento. Ele fica esmaecido enquanto não há nada para salvar.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) salva o documento com outro nome ou em outra pasta.
+- Em uma janela estreita, [[ui:settings.shortcuts.commands.saveAs]] fica no menu [[icon:Ellipsis]] [[ui:toolbar.more]]; em uma janela muito estreita, [[ui:toolbar.print]] também.
+- [[settings:saving|As configurações de Salvamento]] decidem se [[shortcut:save]] salva por cima do arquivo ou pergunta onde salvar a cada vez. Se pergunta a cada vez, [[ui:settings.shortcuts.commands.save]] nunca fica esmaecido.
 
 # Abrir documentos {#open}
 
@@ -31,6 +39,8 @@ Este programa abre, lê, anota, preenche, assina e imprime arquivos PDF. Ele fun
 ## Guias
 
 Cada documento é aberto em uma guia própria. Feche uma guia com o [[icon:X]] dela ou com [[shortcut:closeTab]]. Se o documento tiver alterações não salvas, o programa pergunta antes se você quer salvá-las.
+
+Clique com o botão direito em uma guia, ou pressione Shift+F10 nela, para mais dois comandos: [[ui:convert.showInFolder]] mostra o arquivo no Explorador de Arquivos, e [[ui:tabs.copyPath]] copia o caminho completo do arquivo para a área de transferência. Para um arquivo em um compartilhamento de rede, só [[ui:tabs.copyPath]] é oferecido.
 
 ## Documentos protegidos por senha
 
@@ -57,7 +67,7 @@ O menu [[ui:toolbar.viewMode]] escolhe como as páginas são dispostas:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: as páginas uma abaixo da outra.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: duas páginas lado a lado, como um livro aberto.
 
-[[shortcut:firstPage]] e [[shortcut:lastPage]] vão para a primeira e a última página.
+[[shortcut:firstPage]] e [[shortcut:lastPage]] vão para a primeira e a última página. [[shortcut:goToPage]] põe o cursor na caixa do número da página na barra de ferramentas: digite um número e pressione Enter.
 
 ## Girar a exibição
 
@@ -119,6 +129,8 @@ Clique em [[icon:PenTool]] [[ui:toolbar.tools]] para abrir o painel de ferrament
 
 - [[icon:StickyNote]] [[ui:tools.note]]: clique na página para adicionar uma nota adesiva e digite o comentário dela.
 - [[icon:Type]] [[ui:tools.freetext]]: clique na página e digite um texto que aparece na própria página.
+
+> Um texto em chinês, japonês ou coreano sem espaços fica em uma só linha em uma caixa de texto e é cortado na borda da caixa, também no arquivo salvo e na impressão: pressione Enter onde uma nova linha deve começar. O texto em chinês das caixas de texto e dos campos de formulário é salvo com a fonte Microsoft YaHei do Windows; onde o Windows não a tem (algumas edições não têm), a fonte não é incluída no arquivo, e outros programas só mostram o texto se tiverem uma fonte chinesa. O texto em japonês e coreano das caixas de texto e dos campos de formulário é salvo sem a fonte: em um computador ou celular sem uma fonte adequada, ele pode ficar diferente ou não aparecer.
 
 ## Desenho
 
@@ -199,6 +211,8 @@ Abra a barra lateral ([[shortcut:toggleSidebar]]) e escolha [[ui:sidebar.pages]]
 2. [[ui:pages.merge.add]] adiciona arquivos PDF à lista; [[ui:pages.merge.up]], [[ui:pages.merge.down]] e [[ui:pages.merge.remove]] a organizam.
 3. Escolha [[ui:pages.merge.run]] e onde salvar o novo arquivo.
 
+Sem nenhum documento aberto, [[icon:Combine]] [[ui:pages.merge.label]] também fica na tela inicial. A lista começa então vazia e, depois que o novo arquivo é salvo, a mensagem oferece abri-lo.
+
 ## Dividir um documento
 
 1. Clique em [[icon:Split]] [[ui:pages.split.label]] no painel de ferramentas.
@@ -244,7 +258,7 @@ As duas últimas também ficam na tela inicial, quando nenhum documento está ab
 
 # Imprimir {#print}
 
-1. Pressione [[shortcut:print]] ou clique em [[icon:Printer]] [[ui:toolbar.print]].
+1. Pressione [[shortcut:print]] ou clique em [[icon:Printer]] [[ui:toolbar.print]]. Em uma janela muito estreita, [[ui:toolbar.print]] fica no menu [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Escolha [[ui:printing.printer]], [[ui:printing.copies]] e [[ui:printing.range]].
 3. Confira a [[ui:printing.preview]] e escolha [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ As duas últimas também ficam na tela inicial, quando nenhum documento está ab
 - [[ui:printing.parts]]: o documento com as anotações, somente o documento ou somente os campos do formulário.
 
 [[ui:printing.systemDialog]] imprime pela caixa de diálogo habitual do Windows; [[ui:printing.preferences]] abre as configurações próprias da impressora. Os padrões da caixa de diálogo são definidos [[settings:print|nas configurações de Impressão]].
+
+> Com [[ui:printing.systemDialog]], você também pode escolher uma impressora que grava um arquivo, como a Microsoft Print to PDF. Essa impressora pede ela mesma o nome do arquivo: nunca escolha o documento aberto, ou ele será substituído por uma imagem impressa dele, cujo texto, anotações e campos de formulário não podem mais ser selecionados nem alterados.
 
 # Leitura em voz alta {#read-aloud}
 
@@ -282,7 +298,17 @@ Enquanto você trabalha, o programa guarda à parte as alterações não salvas.
 
 Isso é definido [[settings:saving|nas configurações de Salvamento]], em [[ui:settings.saving.autoRecovery]].
 
-> As alterações só podem ser restauradas no mesmo arquivo, sem alterações.
+> As alterações só podem ser restauradas no mesmo arquivo, desde que ele não tenha sido modificado. Documentos protegidos por senha nunca são registrados, então as alterações deles não podem ser recuperadas: salve-os com frequência.
+
+## Quando nada é registrado
+
+Nestes casos as alterações não são registradas e não podem ser restauradas após uma falha; por isso, salve com frequência:
+
+- enquanto [[ui:settings.saving.autoRecovery]] estiver desativado;
+- em documentos protegidos por senha;
+- quando outro programa alterou o arquivo depois de ele ser aberto aqui;
+- quando a recuperação foi ativada com o documento já tendo alterações não salvas: o registro começa no próximo salvamento;
+- quando o registro de um documento fica muito grande (ao inserir muitas páginas de arquivos grandes, por exemplo) ou as alterações de 100 documentos já estão guardadas: o registro para até o documento ser salvo.
 
 # Configurações {#settings}
 
@@ -293,7 +319,7 @@ Abra as configurações com [[icon:Settings]] [[ui:settings.title]] ou [[shortcu
 - [[settings:saving|Salvamento]]: se [[shortcut:save]] salva sobre o arquivo ou pergunta onde, e a recuperação de alterações.
 - [[settings:notes|Anotações e assinaturas]]: o seu nome de autor, as cores das novas anotações e as assinaturas salvas.
 - [[settings:print|Impressão]]: as opções com que a caixa de diálogo de impressão começa.
-- [[settings:shortcuts|Atalhos de teclado]] e [[settings:about|Sobre]].
+- [[settings:shortcuts|Atalhos de teclado]] e [[settings:about|Sobre]]. Sobre mostra a versão e as licenças, com um link para o [[ui:about.sourceCode]] do programa, que abre no seu navegador.
 
 # Perguntas e respostas {#faq}
 
@@ -309,19 +335,29 @@ Um PDF registra onde cada letra fica na página; um arquivo do Word registra par
 
 Abra [[settings:general|as configurações Gerais]] e escolha [[ui:settings.general.defaultAppButton]] em [[ui:settings.general.defaultApp]]. Em seguida, o Windows abre a página onde você escolhe qual programa abre os arquivos PDF.
 
+## Como desinstalo o programa?
+
+Abra [[settings:general|as configurações Gerais]] e escolha [[ui:uninstall.button]] no final. O programa pergunta sobre as alterações não salvas e é fechado; depois o desinstalador é aberto, e nada é removido até você confirmar nele. Se você instalou o programa pela Microsoft Store, o botão é [[ui:uninstall.openApps]]: a lista de aplicativos instalados do Windows é aberta, onde você encontra o programa e escolhe Desinstalar.
+
+Seus documentos nunca são excluídos. O desinstalador só exclui suas configurações e assinaturas salvas se você pedir. Na versão da Store, o Windows as exclui junto com o programa.
+
 ## Por que o meu formulário não calcula?
 
 Alguns formulários somam campos com scripts contidos no PDF. Por segurança, o programa não executa scripts em arquivos PDF, por isso esses campos mantêm o valor que o arquivo tem. Preencha-os você mesmo ou use um programa que execute scripts de formulário.
 
-## Como adicionar uma voz em turco?
+## Como adicionar uma voz para outro idioma?
 
 1. Abra as Configurações do Windows, depois Hora e idioma, depois Fala.
-2. Em vozes, escolha Adicionar vozes e, depois, Turco.
+2. Em vozes, escolha Adicionar vozes e, depois, o idioma que você quer.
 3. Quando ela estiver instalada, escolha-a [[settings:view|nas configurações de Exibição]]. Reinicie o programa se ela ainda não aparecer na lista.
 
 ## Preciso da internet? Meus arquivos são enviados para algum lugar?
 
 Não. O programa funciona sem a internet e não envia nada: nem documentos, nem dados de uso. Somente os links em que você mesmo clica, como a página de download do LibreOffice, são abertos no seu navegador.
+
+## Como posso avaliar o programa?
+
+Abra [[settings:about|Sobre]] nas configurações e escolha [[ui:about.rate]]. A Microsoft Store abre na página do programa, onde você pode dar estrelas e escrever uma avaliação. O programa nunca pede uma avaliação por conta própria.
 
 # Atalhos de teclado {#shortcuts}
 

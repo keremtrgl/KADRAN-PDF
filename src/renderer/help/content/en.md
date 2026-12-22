@@ -9,15 +9,23 @@ This program opens, reads, annotates, fills in, signs and prints PDF files. It w
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) shows the sidebar with the pages, the document's contents and your bookmarks.
 - [[icon:PenTool]] [[ui:toolbar.tools]] opens the tools panel on the right: notes, drawing, signatures, page tools and conversions.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) changes how the program looks and works.
+- [[icon:CircleHelp]] [[ui:help.title]] opens this help, [[ui:tour.show]] (the short tour of the first start) and [[ui:report.menu]], which prepares a report of a problem for you to copy or save; the program sends nothing.
 
 ## First steps
 
 1. Open a PDF with [[icon:FolderOpen]] [[ui:toolbar.open]] or [[shortcut:open]]. See [[page:open|Opening documents]].
-2. Move through the pages with the scroll wheel, [[shortcut:nextPage]] and [[shortcut:prevPage]], or type a page number in the box in the toolbar.
+2. Move through the pages with the scroll wheel, or type a page number in the box in the toolbar ([[shortcut:goToPage]] takes you there); in the single-page view [[shortcut:nextPage]] and [[shortcut:prevPage]] turn the pages.
 3. Add notes or a signature from [[icon:PenTool]] [[ui:toolbar.tools]]. See [[page:notes|Notes and markup]].
-4. Save your changes with [[shortcut:save]].
+4. Save your changes with [[icon:Save]] [[ui:settings.shortcuts.commands.save]] or [[shortcut:save]]. If you opened the file from the list of recent files or dropped it on the window, the program asks where to save it the first time.
 
 > Press [[shortcut:help]] at any time to open this help. Its search box finds every page that mentions a word.
+
+## Saving
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) in the toolbar saves the document. It is greyed out while there is nothing to save.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) saves the document under another name or in another folder.
+- In a narrow window [[ui:settings.shortcuts.commands.saveAs]] is in the [[icon:Ellipsis]] [[ui:toolbar.more]] menu; in a very narrow one, [[ui:toolbar.print]] is there too.
+- [[settings:saving|The Saving settings]] decide whether [[shortcut:save]] saves over the file or asks where each time. When it asks each time, [[ui:settings.shortcuts.commands.save]] is never greyed out.
 
 # Opening documents {#open}
 
@@ -31,6 +39,8 @@ This program opens, reads, annotates, fills in, signs and prints PDF files. It w
 ## Tabs
 
 Each document opens in a tab of its own. Close a tab with its [[icon:X]] or with [[shortcut:closeTab]]. If the document has changes that are not saved, the program asks whether to save them first.
+
+Right-click a tab, or press Shift+F10 on it, for two more commands: [[ui:convert.showInFolder]] shows its file in File Explorer, and [[ui:tabs.copyPath]] puts the file's full path on the clipboard. For a file on a network share, only [[ui:tabs.copyPath]] is offered.
 
 ## Password-protected documents
 
@@ -57,7 +67,7 @@ The [[ui:toolbar.viewMode]] menu chooses how the pages are laid out:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: the pages one below the other.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: two pages side by side, like an open book.
 
-[[shortcut:firstPage]] and [[shortcut:lastPage]] go to the first and the last page.
+[[shortcut:firstPage]] and [[shortcut:lastPage]] go to the first and the last page. [[shortcut:goToPage]] puts the cursor in the page number box in the toolbar: type a number and press Enter.
 
 ## Rotating the view
 
@@ -119,6 +129,8 @@ Click [[icon:PenTool]] [[ui:toolbar.tools]] to open the tools panel. Choose a to
 
 - [[icon:StickyNote]] [[ui:tools.note]]: click on the page to add a sticky note, then type its comment.
 - [[icon:Type]] [[ui:tools.freetext]]: click on the page and type text that shows on the page itself.
+
+> Chinese, Japanese or Korean text without spaces stays on one line in a text box and is cut off at the box's edge, also when saved and printed: press Enter where a new line should start. Chinese text in text boxes and form fields is saved with the Microsoft YaHei font of Windows; where Windows lacks it (some editions do), the font is not put in the file, and other programs show the text only if they have a Chinese font. Japanese and Korean text in text boxes and form fields is saved without its font: on a computer or phone that has no suitable font, it may look different or be missing.
 
 ## Drawing
 
@@ -199,6 +211,8 @@ Open the sidebar ([[shortcut:toggleSidebar]]) and choose [[ui:sidebar.pages]]. T
 2. [[ui:pages.merge.add]] adds PDF files to the list; [[ui:pages.merge.up]], [[ui:pages.merge.down]] and [[ui:pages.merge.remove]] arrange it.
 3. Choose [[ui:pages.merge.run]] and where to save the new file.
 
+With no document open, [[icon:Combine]] [[ui:pages.merge.label]] is also on the start screen. The list then starts empty, and once the new file is saved, the message offers to open it.
+
 ## Splitting a document
 
 1. Click [[icon:Split]] [[ui:pages.split.label]] in the tools panel.
@@ -244,7 +258,7 @@ The last two are also on the start screen, when no document is open. Every conve
 
 # Printing {#print}
 
-1. Press [[shortcut:print]] or click [[icon:Printer]] [[ui:toolbar.print]].
+1. Press [[shortcut:print]] or click [[icon:Printer]] [[ui:toolbar.print]]. In a very narrow window, [[ui:toolbar.print]] is in the [[icon:Ellipsis]] [[ui:toolbar.more]] menu.
 2. Choose the [[ui:printing.printer]], the [[ui:printing.copies]] and the [[ui:printing.range]].
 3. Check the [[ui:printing.preview]], then choose [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ The last two are also on the start screen, when no document is open. Every conve
 - [[ui:printing.parts]]: the document with its notes, the document only, or the form fields only.
 
 [[ui:printing.systemDialog]] prints through the usual Windows dialog instead; [[ui:printing.preferences]] opens the printer's own settings. The defaults of the dialog are set in [[settings:print|the Printing settings]].
+
+> With [[ui:printing.systemDialog]] you can also choose a printer that writes a file, such as Microsoft Print to PDF. Such a printer asks for the file's name itself: never choose the open document, or it is replaced by a printed image of it, whose text, notes and form fields can no longer be selected or changed.
 
 # Reading aloud {#read-aloud}
 
@@ -282,7 +298,17 @@ While you work, the program keeps your unsaved changes aside. If it closes unexp
 
 This is set in [[settings:saving|the Saving settings]] under [[ui:settings.saving.autoRecovery]].
 
-> Changes can be restored only onto the same, unchanged file.
+> Changes can be restored only onto the same, unchanged file. Documents protected with a password are never recorded, so their changes cannot be recovered: save them often.
+
+## When nothing is recorded
+
+In these cases the changes are not recorded and cannot be restored after a crash, so save often:
+
+- while [[ui:settings.saving.autoRecovery]] is off;
+- for documents protected with a password;
+- when another program changed the file after it was opened here;
+- when recovery was turned on while the document already had unsaved changes: recording starts at its next save;
+- when the record of one document grows very large (many pages inserted from large files, for example), or the changes of 100 documents are already kept: recording stops until the document is saved.
 
 # Settings {#settings}
 
@@ -293,7 +319,7 @@ Open the settings with [[icon:Settings]] [[ui:settings.title]] or [[shortcut:set
 - [[settings:saving|Saving]]: whether [[shortcut:save]] saves over the file or asks where, and change recovery.
 - [[settings:notes|Notes and signatures]]: your author name, the colours of new notes, and saved signatures.
 - [[settings:print|Printing]]: the choices the print dialog starts with.
-- [[settings:shortcuts|Keyboard shortcuts]] and [[settings:about|About]].
+- [[settings:shortcuts|Keyboard shortcuts]] and [[settings:about|About]]. About shows the version and the licences, and links to the program's [[ui:about.sourceCode]], which opens in your web browser.
 
 # Questions and answers {#faq}
 
@@ -309,19 +335,29 @@ A PDF records where each letter stands on the page; a Word file records paragrap
 
 Open [[settings:general|the General settings]] and choose [[ui:settings.general.defaultAppButton]] under [[ui:settings.general.defaultApp]]. Windows then opens the page where you choose which program opens PDF files.
 
+## How do I uninstall the program?
+
+Open [[settings:general|the General settings]] and choose [[ui:uninstall.button]] at the bottom. The program asks about unsaved changes and closes, then its uninstaller opens; nothing is removed until you confirm there. If you installed the program from the Microsoft Store, the button is [[ui:uninstall.openApps]]: Windows’ list of installed apps opens, where you find the program and choose Uninstall.
+
+Your documents are never deleted. The uninstaller deletes your settings and saved signatures only if you ask for it. With the Store version, Windows deletes them together with the program.
+
 ## Why does my form not calculate?
 
 Some forms add up fields with scripts inside the PDF. The program runs no scripts in PDF files, for safety, so such fields keep the value the file has. Fill them in yourself, or use a program that runs form scripts.
 
-## How do I add a Turkish voice?
+## How do I add a voice for another language?
 
 1. Open Windows Settings, then Time & language, then Speech.
-2. Under the voices, choose Add voices, then Turkish.
+2. Under the voices, choose Add voices, then the language you want.
 3. When it is installed, choose it in [[settings:view|the View settings]]. Restart the program if it is not listed yet.
 
 ## Do I need the internet, are my files sent anywhere?
 
 No. The program works without the internet and sends nothing: no documents, no usage data. Only links you click yourself, such as the LibreOffice download page, open in your web browser.
+
+## How can I rate the program?
+
+Open [[settings:about|About]] in the settings and choose [[ui:about.rate]]. The Microsoft Store opens at the program's page, where you can give stars and write a review. The program never asks you for a rating by itself.
 
 # Keyboard shortcuts {#shortcuts}
 

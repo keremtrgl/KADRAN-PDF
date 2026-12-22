@@ -22,6 +22,7 @@
     "prevPage": "Pagina anterioară",
     "nextPage": "Pagina următoare",
     "pageNumber": "Număr pagină",
+    "noSuchPage": "Această pagină nu există. Ultima pagină este {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Micșorare",
     "zoomIn": "Mărire",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Închidere {{name}}",
     "list": "Documente deschise",
-    "unsavedName": "{{name}}, modificări nesalvate"
+    "unsavedName": "{{name}}, modificări nesalvate",
+    "copyPath": "Copiere cale",
+    "pathCopied": "Calea a fost copiată în clipboard."
   },
   "split": {
     "menu": "Unul lângă altul",
@@ -128,6 +131,7 @@
     "wrong": "Parolă greșită. Încercați din nou."
   },
   "print": {
+    "fileName": "{{name}} - imprimat",
     "preparing": "Se pregătește imprimarea… {{done}}/{{total}}",
     "printing": "Se imprimă…",
     "cancel": "Revocare",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Se pot deschide doar fișiere PDF.",
     "closeTab": "Închidere filă",
     "repaired": "Fișierul era deteriorat și a fost reparat pentru a putea fi deschis."
+  },
+  "reopen": {
+    "loaded": "„{{name}}” s-a modificat pe disc. Este afișată versiunea nouă.",
+    "unsaved": "„{{name}}” s-a modificat pe disc. Fila afișează în continuare versiunea dumneavoastră, deoarece are modificări nesalvate. Pentru a vedea versiunea nouă, salvați-o pe a dumneavoastră sub alt nume cu Salvare ca, apoi deschideți din nou fișierul.",
+    "notLoaded": "„{{name}}” nu poate fi încărcat acum. Fila afișează în continuare versiunea veche. Deschideți din nou fișierul peste puțin timp.",
+    "password": "„{{name}}” s-a modificat pe disc, iar versiunea nouă necesită o parolă. Fila afișează în continuare versiunea veche. Pentru a o vedea pe cea nouă, închideți fila și deschideți din nou fișierul.",
+    "notPdf": "„{{name}}” s-a modificat pe disc. Versiunea nouă nu a putut fi deschisă: poate fi deteriorată sau poate să nu fie un PDF. Fila afișează în continuare versiunea veche."
   },
   "notice": {
     "dismiss": "Închidere"
@@ -426,10 +437,11 @@
     "title": "S-au găsit modificări nesalvate",
     "intro": "Aplicația s-a închis înainte ca aceste modificări să fie salvate.",
     "restore": "Restaurare",
-    "discard": "Elimină",
-    "discardAll": "Elimină tot",
+    "discard": "Eliminare",
+    "discardAll": "Eliminare totală",
     "later": "Mai târziu",
     "missing": "Fișierul nu mai există, așa că modificările nu pot fi restaurate.",
+    "unreachable": "Fișierul nu este accesibil acum, așa că modificările nu pot fi restaurate încă. Alegeți Mai târziu pentru a încerca din nou la următoarea pornire.",
     "changed": "Fișierul s-a modificat între timp, așa că modificările nu pot fi restaurate în el.",
     "truncated": "Înregistrarea acestor modificări este incompletă, așa că nu pot fi restaurate.",
     "failed": "Modificările la „{{name}}” nu au putut fi restaurate.",
@@ -490,6 +502,7 @@
       "label": "Îmbinare fișiere",
       "title": "Îmbinare fișiere",
       "list": "Fișiere de îmbinat",
+      "empty": "Adăugați fișierele PDF de îmbinat, apoi aranjați-le în ordine.",
       "thisDocument": "Acest document",
       "add": "Adăugare fișiere…",
       "up": "Mutare în sus",
@@ -549,6 +562,7 @@
       "noComma": "O parolă nu poate conține virgulă.",
       "same": "Cele două parole trebuie să fie diferite.",
       "mismatch": "Parolele nu se potrivesc.",
+      "needBoth": "Sunt necesare ambele parole: una pentru deschiderea fișierului, parola proprietarului pentru modificarea permisiunilor.",
       "length": "O parolă poate avea cel mult 64 de caractere.",
       "run": "Salvare copie",
       "fileName": "{{name}} - protejat",
@@ -600,6 +614,7 @@
     "progressPercent": "Se efectuează conversia… {{percent}}%",
     "finishedAnyway": "Conversia se terminase deja; fișierul a fost salvat ca „{{name}}”.",
     "stop": "Oprire",
+    "stopping": "Se oprește…",
     "showInFolder": "Afișare în folder",
     "showFailed": "Folderul nu a putut fi afișat.",
     "close": "Închidere",
@@ -635,6 +650,7 @@
       "label": "Conversie în Word",
       "layoutNote": "Paginile cu mai multe coloane, tabele și imagini flotante pot să nu fie păstrate exact.",
       "run": "Conversie",
+      "analysing": "Se analizează paginile…",
       "done": "Fișierul Word a fost salvat ca „{{name}}”.",
       "skipped": "„{{name}}” a fost salvat, dar următoarele pagini nu au putut fi convertite: {{pages}}.",
       "encrypted": "Documentul este protejat prin parolă. Eliminați mai întâi parola.",
@@ -800,6 +816,7 @@
         "prevPage": "Pagina anterioară",
         "firstPage": "Prima pagină",
         "lastPage": "Ultima pagină",
+        "goToPage": "Salt la o pagină",
         "find": "Căutare în document",
         "addBookmark": "Marcarea paginii",
         "undo": "Anulare",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Dezinstalare {{product}}",
+    "hint": "{{product}} se închide și se deschide programul de dezinstalare. Nu se elimină nimic până când nu confirmați acolo.",
+    "storeHint": "Deschide lista de aplicații instalate din Windows. Căutați {{product}} și alegeți Dezinstalare.",
+    "button": "Dezinstalare…",
+    "openApps": "Deschidere aplicații instalate",
+    "question": "Închideți {{product}} și deschideți programul de dezinstalare?",
+    "text": "Dacă există modificări nesalvate, sunteți întrebat mai întâi. Documentele dvs. nu se șterg. În programul de dezinstalare alegeți dacă se șterg și setările și semnăturile.",
+    "confirm": "Închidere și continuare",
+    "cancel": "Revocare",
+    "busy": "{{product}} nu se poate închide cât timp fereastra de imprimare este deschisă. Terminați mai întâi imprimarea, apoi încercați din nou.",
+    "missing": "Programul de dezinstalare nu a fost găsit. Puteți dezinstala {{product}} din lista de aplicații instalate din Windows.",
+    "settingsFailed": "Setările Windows nu au putut fi deschise. Deschideți Setări din meniul Start și accesați Aplicații.",
+    "notStarted": {
+      "message": "Programul de dezinstalare nu a putut fi pornit.",
+      "detail": "{{product}} este încă instalat. Îl puteți dezinstala din lista de aplicații instalate din Windows.",
+      "openApps": "Deschidere aplicații instalate",
+      "close": "Închidere"
+    }
+  },
   "about": {
     "tab": "Despre",
     "version": "Versiune",
     "license": "Licență: {{license}}",
     "sourceCode": "Cod sursă",
+    "rate": "Evaluare {{product}} în Microsoft Store",
     "components": "Componente terțe",
     "componentLicense": "Licență",
     "website": "Site web",

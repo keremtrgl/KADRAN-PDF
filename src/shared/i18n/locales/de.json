@@ -22,6 +22,7 @@
     "prevPage": "Vorherige Seite",
     "nextPage": "Nächste Seite",
     "pageNumber": "Seitenzahl",
+    "noSuchPage": "Diese Seite gibt es nicht. Die letzte Seite ist {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Verkleinern",
     "zoomIn": "Vergrößern",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "{{name}} schließen",
     "list": "Geöffnete Dokumente",
-    "unsavedName": "{{name}}, nicht gespeicherte Änderungen"
+    "unsavedName": "{{name}}, nicht gespeicherte Änderungen",
+    "copyPath": "Pfad kopieren",
+    "pathCopied": "Pfad in die Zwischenablage kopiert."
   },
   "split": {
     "menu": "Nebeneinander",
@@ -120,14 +123,15 @@
     "notFound": "Datei nicht gefunden."
   },
   "password": {
-    "title": "Passwort erforderlich",
-    "prompt": "„{{name}}“ ist passwortgeschützt.",
-    "label": "Passwort",
+    "title": "Kennwort erforderlich",
+    "prompt": "„{{name}}“ ist kennwortgeschützt.",
+    "label": "Kennwort",
     "ok": "OK",
     "cancel": "Abbrechen",
-    "wrong": "Falsches Passwort. Bitte erneut versuchen."
+    "wrong": "Falsches Kennwort. Bitte erneut versuchen."
   },
   "print": {
+    "fileName": "{{name}} - gedruckt",
     "preparing": "Druck wird vorbereitet… {{done}}/{{total}}",
     "printing": "Wird gedruckt…",
     "cancel": "Abbrechen",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Nur PDF-Dateien können geöffnet werden.",
     "closeTab": "Tab schließen",
     "repaired": "Die Datei war beschädigt und wurde zum Öffnen repariert."
+  },
+  "reopen": {
+    "loaded": "„{{name}}“ wurde auf dem Datenträger geändert. Die neue Version wird angezeigt.",
+    "unsaved": "„{{name}}“ wurde auf dem Datenträger geändert. Der Tab zeigt weiterhin Ihre Version, weil sie nicht gespeicherte Änderungen enthält. Um die neue Version zu sehen, speichern Sie Ihre mit „Speichern unter“ unter einem anderen Namen und öffnen Sie die Datei dann erneut.",
+    "notLoaded": "„{{name}}“ kann gerade nicht geladen werden. Der Tab zeigt weiterhin die alte Version. Öffnen Sie die Datei gleich noch einmal.",
+    "password": "„{{name}}“ wurde auf dem Datenträger geändert, und die neue Version erfordert ein Kennwort. Der Tab zeigt weiterhin die alte Version. Um die neue zu sehen, schließen Sie den Tab und öffnen Sie die Datei erneut.",
+    "notPdf": "„{{name}}“ wurde auf dem Datenträger geändert. Die neue Version konnte nicht geöffnet werden: Sie ist möglicherweise beschädigt oder kein PDF. Der Tab zeigt weiterhin die alte Version."
   },
   "notice": {
     "dismiss": "Schließen"
@@ -430,6 +441,7 @@
     "discardAll": "Alle verwerfen",
     "later": "Später",
     "missing": "Die Datei ist nicht mehr vorhanden, daher können die Änderungen nicht wiederhergestellt werden.",
+    "unreachable": "Die Datei ist gerade nicht erreichbar, daher können die Änderungen noch nicht wiederhergestellt werden. Wählen Sie „Später“, um es beim nächsten Start erneut zu versuchen.",
     "changed": "Die Datei wurde seitdem geändert, daher können die Änderungen nicht darauf angewendet werden.",
     "truncated": "Die Aufzeichnung dieser Änderungen ist unvollständig, daher können sie nicht wiederhergestellt werden.",
     "failed": "Die Änderungen an „{{name}}“ konnten nicht wiederhergestellt werden.",
@@ -490,6 +502,7 @@
       "label": "Dateien zusammenführen",
       "title": "Dateien zusammenführen",
       "list": "Zusammenzuführende Dateien",
+      "empty": "PDFs zum Zusammenführen hinzufügen und in die gewünschte Reihenfolge bringen.",
       "thisDocument": "Dieses Dokument",
       "add": "Dateien hinzufügen…",
       "up": "Nach oben",
@@ -515,7 +528,7 @@
       "badRanges": "Geben Sie Seiten wie 1-3, 5, 8- ein (1 bis {{last}}), jede Seite einmal.",
       "badSize": "Seiten pro Datei muss eine ganze Zahl ab 1 sein.",
       "run": "Aufteilen",
-      "done": "{{files}} Dateien in „{{folder}}“ gespeichert.",
+      "done": "In „{{folder}}“ gespeicherte Dateien: {{files}}.",
       "failed": "Das Dokument konnte nicht aufgeteilt werden."
     },
     "compress": {
@@ -549,6 +562,7 @@
       "noComma": "Ein Kennwort darf kein Komma enthalten.",
       "same": "Die beiden Kennwörter müssen sich unterscheiden.",
       "mismatch": "Die Kennwörter stimmen nicht überein.",
+      "needBoth": "Beide Kennwörter sind nötig: eines zum Öffnen der Datei, das Eigentümerkennwort, um zu ändern, was erlaubt ist.",
       "length": "Ein Kennwort darf höchstens 64 Zeichen haben.",
       "run": "Kopie speichern",
       "fileName": "{{name}} - geschützt",
@@ -600,6 +614,7 @@
     "progressPercent": "Wird umgewandelt… {{percent}} %",
     "finishedAnyway": "Die Umwandlung war schon fertig; die Datei wurde als „{{name}}“ gespeichert.",
     "stop": "Stoppen",
+    "stopping": "Wird gestoppt…",
     "showInFolder": "Im Ordner anzeigen",
     "showFailed": "Der Ordner konnte nicht angezeigt werden.",
     "close": "Schließen",
@@ -635,6 +650,7 @@
       "label": "In Word umwandeln",
       "layoutNote": "Mehrspaltige Seiten, Tabellen und frei platzierte Bilder bleiben möglicherweise nicht exakt erhalten.",
       "run": "Umwandeln",
+      "analysing": "Seiten werden analysiert…",
       "done": "Word-Datei als „{{name}}“ gespeichert.",
       "skipped": "„{{name}}“ wurde gespeichert, aber diese Seiten konnten nicht umgewandelt werden: {{pages}}.",
       "encrypted": "Das Dokument ist kennwortgeschützt. Entfernen Sie zuerst das Kennwort.",
@@ -800,6 +816,7 @@
         "prevPage": "Vorherige Seite",
         "firstPage": "Erste Seite",
         "lastPage": "Letzte Seite",
+        "goToPage": "Zu Seite springen",
         "find": "Im Dokument suchen",
         "addBookmark": "Lesezeichen für die Seite",
         "undo": "Rückgängig",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "{{product}} deinstallieren",
+    "hint": "{{product}} wird geschlossen und das Deinstallationsprogramm geöffnet. Entfernt wird erst etwas, wenn Sie es dort bestätigen.",
+    "storeHint": "Öffnet die Liste der installierten Apps von Windows. Suchen Sie dort {{product}} und wählen Sie „Deinstallieren“.",
+    "button": "Deinstallieren…",
+    "openApps": "Installierte Apps öffnen",
+    "question": "{{product}} schließen und das Deinstallationsprogramm öffnen?",
+    "text": "Bei nicht gespeicherten Änderungen werden Sie vorher gefragt. Ihre Dokumente werden nicht gelöscht. Ob auch Ihre Einstellungen und Unterschriften gelöscht werden, wählen Sie im Deinstallationsprogramm.",
+    "confirm": "Schließen und fortfahren",
+    "cancel": "Abbrechen",
+    "busy": "{{product}} kann nicht geschlossen werden, solange das Druckfenster geöffnet ist. Beenden Sie zuerst das Drucken und versuchen Sie es dann erneut.",
+    "missing": "Das Deinstallationsprogramm wurde nicht gefunden. Sie können {{product}} über die Liste der installierten Apps von Windows deinstallieren.",
+    "settingsFailed": "Die Windows-Einstellungen konnten nicht geöffnet werden. Öffnen Sie die Einstellungen über das Startmenü und gehen Sie zu „Apps“.",
+    "notStarted": {
+      "message": "Das Deinstallationsprogramm konnte nicht gestartet werden.",
+      "detail": "{{product}} ist weiterhin installiert. Sie können es über die Liste der installierten Apps von Windows deinstallieren.",
+      "openApps": "Installierte Apps öffnen",
+      "close": "Schließen"
+    }
+  },
   "about": {
     "tab": "Über",
     "version": "Version",
     "license": "Lizenz: {{license}}",
     "sourceCode": "Quellcode",
+    "rate": "{{product}} im Microsoft Store bewerten",
     "components": "Komponenten von Drittanbietern",
     "componentLicense": "Lizenz",
     "website": "Website",
@@ -844,7 +882,7 @@
     "steps": {
       "0": {
         "title": "Willkommen",
-        "text": "Diese App öffnet, liest, bearbeitet und konvertiert PDF-Dateien auf Ihrem Computer. Es wird nichts irgendwohin gesendet. Wählen Sie Ihre Sprache; sie wechselt sofort."
+        "text": "Diese App öffnet, liest und bearbeitet PDF-Dateien auf Ihrem Computer und wandelt sie um. Es wird nichts irgendwohin gesendet. Wählen Sie Ihre Sprache; sie wechselt sofort."
       },
       "1": {
         "title": "PDF öffnen",
@@ -852,7 +890,7 @@
       },
       "2": {
         "title": "Ihre Werkzeuge",
-        "text": "Unter „Werkzeuge“ finden Sie Notizen, Markierungen, Signaturen, Seitenwerkzeuge und Konvertierungen. Die Lesewerkzeuge (Lesemodi, Vorlesen, zwei Dokumente nebeneinander) sind in der Symbolleiste."
+        "text": "Unter „Werkzeuge“ finden Sie Notizen, Markierungen, Unterschriften, Seitenwerkzeuge und Umwandlungen. Die Lesewerkzeuge (Lesemodi, Vorlesen, zwei Dokumente nebeneinander) sind in der Symbolleiste."
       },
       "3": {
         "title": "Hilfe und Einstellungen",
@@ -978,7 +1016,7 @@
       "title": "{{product}} deinstallieren",
       "question": "{{product}} deinstallieren?",
       "text": "Das Programm, seine Verknüpfungen und seine Dateizuordnungen werden entfernt.",
-      "deleteUserData": "Auch meine Einstellungen und Signaturen löschen",
+      "deleteUserData": "Auch meine Einstellungen und Unterschriften löschen",
       "deleteUserDataHint": "Ohne diese Option findet eine spätere Installation Ihre Einstellungen wieder.",
       "confirm": "Deinstallieren",
       "progress": "Deinstallation läuft",

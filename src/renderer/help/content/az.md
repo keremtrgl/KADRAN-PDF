@@ -9,15 +9,23 @@ Bu proqram PDF fayllarını açır, oxuyur, onlara qeydlər əlavə edir, formal
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) səhifələri, sənədin mündəricatını və əlfəcinlərinizi göstərən yan paneli açır.
 - [[icon:PenTool]] [[ui:toolbar.tools]] sağdakı alətlər panelini açır: qeydlər, rəsm, imzalar, səhifə alətləri və çevirmə.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) proqramın görünüşünü və işini dəyişir.
+- [[icon:CircleHelp]] [[ui:help.title]] bu yardımı, [[ui:tour.show]] əmrini (ilk başlanğıcdakı qısa tanışlıq) və [[ui:report.menu]] əmrini açır; sonuncu problem barədə kopyalaya və ya yadda saxlaya biləcəyiniz hesabat hazırlayır. Proqram heç nə göndərmir.
 
 ## İlk addımlar
 
 1. [[icon:FolderOpen]] [[ui:toolbar.open]] düyməsi və ya [[shortcut:open]] ilə PDF açın. Bax: [[page:open|Sənədlərin açılması]].
-2. Səhifələr arasında siçanın təkəri, [[shortcut:nextPage]] və [[shortcut:prevPage]] ilə hərəkət edin və ya alətlər zolağındakı xanaya səhifə nömrəsini yazın.
+2. Səhifələr arasında siçanın təkəri ilə hərəkət edin və ya alətlər zolağındakı xanaya səhifə nömrəsini yazın ([[shortcut:goToPage]] sizi o xanaya aparır); tək səhifə görünüşündə [[shortcut:nextPage]] və [[shortcut:prevPage]] səhifələri çevirir.
 3. [[icon:PenTool]] [[ui:toolbar.tools]] vasitəsilə qeyd və ya imza əlavə edin. Bax: [[page:notes|Qeydlər və işarələmə]].
-4. Dəyişikliklərinizi [[shortcut:save]] ilə yadda saxlayın.
+4. Dəyişikliklərinizi [[icon:Save]] [[ui:settings.shortcuts.commands.save]] düyməsi və ya [[shortcut:save]] ilə yadda saxlayın. Faylı son fayllar siyahısından açmısınızsa və ya pəncərəyə sürükləmisinizsə, proqram ilk yadda saxlamada onu haraya saxlayacağınızı soruşur.
 
 > Bu yardımı istənilən vaxt açmaq üçün [[shortcut:help]] düyməsini basın. Onun axtarış xanası sözün keçdiyi bütün səhifələri tapır.
+
+## Yadda saxlama
+
+- Alətlər zolağındakı [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) sənədi yadda saxlayır. Yadda saxlanılacaq heç nə olmadıqda solğun görünür.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) sənədi başqa adla və ya başqa qovluğa yadda saxlayır.
+- Dar pəncərədə [[ui:settings.shortcuts.commands.saveAs]] [[icon:Ellipsis]] [[ui:toolbar.more]] menyusundadır; çox dar pəncərədə [[ui:toolbar.print]] də oradadır.
+- [[shortcut:save]] ilə faylın üzərinə yazılması və ya hər dəfə haraya saxlanılacağının soruşulması [[settings:saving|Yadda saxlama parametrlərində]] təyin edilir. Hər dəfə soruşulursa, [[ui:settings.shortcuts.commands.save]] heç vaxt solğun olmur.
 
 # Sənədlərin açılması {#open}
 
@@ -31,6 +39,8 @@ Bu proqram PDF fayllarını açır, oxuyur, onlara qeydlər əlavə edir, formal
 ## Tablar
 
 Hər sənəd öz tabında açılır. Tabı onun [[icon:X]] işarəsi və ya [[shortcut:closeTab]] ilə bağlayın. Sənəddə yadda saxlanılmamış dəyişikliklər varsa, proqram əvvəlcə onları yadda saxlamaq istəyib-istəmədiyinizi soruşur.
+
+Taba sağ klikləsəniz və ya tabda Shift+F10 düymələrini bassanız, daha iki əmr çıxır: [[ui:convert.showInFolder]] faylı Fayl Bələdçisində göstərir, [[ui:tabs.copyPath]] isə faylın tam yolunu mübadilə buferinə kopyalayır. Şəbəkə qovluğundakı fayl üçün yalnız [[ui:tabs.copyPath]] təklif olunur.
 
 ## Parolla qorunan sənədlər
 
@@ -57,7 +67,7 @@ Fayl zədələnibsə, proqram onu açmaq üçün bərpa etməyə çalışır və
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: səhifələr bir-birinin altında.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: açıq kitab kimi yan-yana iki səhifə.
 
-[[shortcut:firstPage]] və [[shortcut:lastPage]] ilk və son səhifəyə keçir.
+[[shortcut:firstPage]] və [[shortcut:lastPage]] ilk və son səhifəyə keçir. [[shortcut:goToPage]] kursoru alətlər zolağındakı səhifə nömrəsi xanasına qoyur: nömrəni yazın və Enter düyməsini basın.
 
 ## Görünüşün döndərilməsi
 
@@ -119,6 +129,8 @@ Alətlər panelini açmaq üçün [[icon:PenTool]] [[ui:toolbar.tools]] düyməs
 
 - [[icon:StickyNote]] [[ui:tools.note]]: yapışqan qeyd əlavə etmək üçün səhifəyə klikləyin, sonra onun şərhini yazın.
 - [[icon:Type]] [[ui:tools.freetext]]: səhifəyə klikləyin və səhifənin özündə görünəcək mətni yazın.
+
+> Mətn qutusunda boşluqsuz Çin, Yapon və ya Koreya dilində mətn bir sətirdə qalır və qutunun kənarında kəsilir; yadda saxlanılan faylda və çapda da belədir. Yeni sətrin başlayacağı yerdə Enter düyməsini basın. Mətn qutularındakı və forma sahələrindəki Çin dilində mətn Windows-un Microsoft YaHei şrifti ilə yadda saxlanılır; bu şrift olmayan Windows-da (bəzi nəşrlərdə yoxdur) şrift fayla daxil edilmir və digər proqramlar mətni yalnız kompüterdə Çin şrifti olduqda göstərir. Mətn qutularındakı və forma sahələrindəki Yapon və ya Koreya dilində mətnin şrifti fayla daxil edilmir; uyğun şrift olmayan kompüterdə və ya telefonda belə mətn fərqli görünə bilər və ya heç görünməyə bilər.
 
 ## Rəsm
 
@@ -199,6 +211,8 @@ Yan paneli açın ([[shortcut:toggleSidebar]]) və [[ui:sidebar.pages]] seçin. 
 2. [[ui:pages.merge.add]] siyahıya PDF faylları əlavə edir; [[ui:pages.merge.up]], [[ui:pages.merge.down]] və [[ui:pages.merge.remove]] siyahını nizamlayır.
 3. [[ui:pages.merge.run]] seçin və yeni faylın harada saxlanılacağını seçin.
 
+Heç bir sənəd açıq olmadıqda [[icon:Combine]] [[ui:pages.merge.label]] başlanğıc ekranında da var. Siyahı o zaman boş başlayır; yeni fayl yadda saxlanılandan sonra çıxan bildiriş onu açmağı təklif edir.
+
 ## Sənədin bölünməsi
 
 1. Alətlər panelində [[icon:Split]] [[ui:pages.split.label]] düyməsinə klikləyin.
@@ -244,7 +258,7 @@ Son ikisi heç bir sənəd açıq olmadıqda başlanğıc ekranında da var. Hə
 
 # Çap {#print}
 
-1. [[shortcut:print]] düymələrini basın və ya [[icon:Printer]] [[ui:toolbar.print]] düyməsinə klikləyin.
+1. [[shortcut:print]] düymələrini basın və ya [[icon:Printer]] [[ui:toolbar.print]] düyməsinə klikləyin. Çox dar pəncərədə [[ui:toolbar.print]] [[icon:Ellipsis]] [[ui:toolbar.more]] menyusundadır.
 2. [[ui:printing.printer]], [[ui:printing.copies]] və [[ui:printing.range]] seçin.
 3. [[ui:printing.preview]] hissəsini yoxlayın, sonra [[ui:printing.print]] seçin.
 
@@ -257,6 +271,8 @@ Son ikisi heç bir sənəd açıq olmadıqda başlanğıc ekranında da var. Hə
 - [[ui:printing.parts]]: qeydləri ilə sənəd, yalnız sənəd və ya yalnız forma sahələri.
 
 [[ui:printing.systemDialog]] bunun əvəzinə adi Windows pəncərəsi ilə çap edir; [[ui:printing.preferences]] printerin öz parametrlərini açır. Pəncərənin defolt seçimləri [[settings:print|Çap parametrlərində]] təyin edilir.
+
+> [[ui:printing.systemDialog]] ilə Microsoft Print to PDF kimi fayl yazan printer də seçə bilərsiniz. Belə printer faylın adını özü soruşur: açıq sənədi heç vaxt seçməyin, əks halda sənəd öz çap təsviri ilə əvəz olunur və onun mətni, qeydləri, forma sahələri artıq seçilə və dəyişdirilə bilməz.
 
 # Səsli oxuma {#read-aloud}
 
@@ -282,7 +298,17 @@ Siz işləyərkən proqram yadda saxlanılmamış dəyişikliklərinizi kənarda
 
 Bu, [[settings:saving|Yadda saxlama parametrlərində]] [[ui:settings.saving.autoRecovery]] seçimi ilə təyin edilir.
 
-> Dəyişiklikləri yalnız eyni, dəyişməmiş fayla bərpa etmək olar.
+> Dəyişiklikləri yalnız eyni, dəyişməmiş fayla bərpa etmək olar. Parolla qorunan sənədlərin dəyişiklikləri heç vaxt saxlanılmır və bərpa edilə bilməz; onları tez-tez yadda saxlayın.
+
+## Dəyişikliklərin saxlanılmadığı hallar
+
+Bu hallarda dəyişikliklər saxlanılmır və qəzadan sonra bərpa edilə bilməz, ona görə də tez-tez yadda saxlayın:
+
+- [[ui:settings.saving.autoRecovery]] söndürülü olduqda;
+- parolla qorunan sənədlərdə;
+- fayl burada açıldıqdan sonra başqa proqram onu dəyişdirdikdə;
+- bərpa sənəddə yadda saxlanılmamış dəyişikliklər olarkən yandırıldıqda: saxlama sənədin növbəti yadda saxlanılmasında başlayır;
+- bir sənəd üçün saxlanılan dəyişikliklərin həcmi çox böyüdükdə (məsələn, böyük fayllardan çoxlu səhifə əlavə edildikdə) və ya artıq 100 sənədin dəyişiklikləri saxlanıldıqda: saxlama sənəd yadda saxlanılana qədər dayanır.
 
 # Parametrlər {#settings}
 
@@ -293,7 +319,7 @@ Parametrləri [[icon:Settings]] [[ui:settings.title]] düyməsi və ya [[shortcu
 - [[settings:saving|Yadda saxlama]]: [[shortcut:save]] faylın üzərinə yazsın, yoxsa harada saxlanılacağını soruşsun, həmçinin dəyişikliklərin bərpası.
 - [[settings:notes|Qeydlər və imzalar]]: müəllif adınız, yeni qeydlərin rəngləri və saxlanılmış imzalar.
 - [[settings:print|Çap]]: çap pəncərəsinin başlanğıc seçimləri.
-- [[settings:shortcuts|Klaviatura qısayolları]] və [[settings:about|Haqqında]].
+- [[settings:shortcuts|Klaviatura qısayolları]] və [[settings:about|Haqqında]]. Haqqında versiyanı və lisenziyaları göstərir, həmçinin veb brauzerinizdə açılan [[ui:about.sourceCode]] keçidini də ehtiva edir.
 
 # Suallar və cavablar {#faq}
 
@@ -309,19 +335,29 @@ PDF hər hərfin səhifədə harada durduğunu qeyd edir; Word faylı isə axan 
 
 [[settings:general|Ümumi parametrləri]] açın və [[ui:settings.general.defaultApp]] altında [[ui:settings.general.defaultAppButton]] seçin. Sonra Windows PDF fayllarını hansı proqramın açacağını seçdiyiniz səhifəni açır.
 
+## Proqramı necə silə bilərəm?
+
+[[settings:general|Ümumi parametrləri]] açın və ən aşağıda [[ui:uninstall.button]] seçin. Proqram yadda saxlanılmamış dəyişiklikləri soruşduqdan sonra bağlanır və silmə proqramı açılır; siz orada təsdiqləməyincə heç nə silinmir. Proqramı Microsoft Store-dan quraşdırmısınızsa, düymənin adı [[ui:uninstall.openApps]] olur: Windows-un quraşdırılmış tətbiqlər siyahısı açılır, orada proqramı tapıb silin.
+
+Sənədləriniz heç vaxt silinmir. Silmə proqramı parametrlərinizi və saxlanılmış imzalarınızı yalnız siz istəsəniz silir. Store versiyasında Windows onları proqramla birlikdə silir.
+
 ## Formam niyə hesablamır?
 
 Bəzi formalar sahələri PDF-in içindəki skriptlərlə toplayır. Proqram təhlükəsizlik üçün PDF fayllarında skriptləri işə salmır, buna görə belə sahələr faylda olan dəyəri saxlayır. Onları özünüz doldurun və ya forma skriptlərini işə salan proqramdan istifadə edin.
 
-## Türk dilində səsi necə əlavə edə bilərəm?
+## Başqa dil üçün səsi necə əlavə edə bilərəm?
 
 1. Windows Parametrlərini açın, sonra Vaxt və dil, sonra Nitq.
-2. Səslər bölməsində Səslər əlavə et seçin, sonra Türk dilini seçin.
+2. Səslər bölməsində Səslər əlavə et seçin, sonra istədiyiniz dili seçin.
 3. Quraşdırıldıqdan sonra onu [[settings:view|Görünüş parametrlərində]] seçin. Hələ siyahıda yoxdursa, proqramı yenidən başladın.
 
 ## İnternet lazımdırmı, fayllarım hara isə göndərilirmi?
 
 Xeyr. Proqram internetsiz işləyir və heç nə göndərmir: nə sənədləri, nə də istifadə məlumatlarını. Yalnız özünüzün kliklədiyiniz keçidlər, məsələn, LibreOffice endirmə səhifəsi, veb brauzerinizdə açılır.
+
+## Proqramı necə qiymətləndirə bilərəm?
+
+Parametrlərdə [[settings:about|Haqqında]] tabını açın və [[ui:about.rate]] düyməsinə klikləyin. Microsoft Store proqramın səhifəsində açılır; orada ulduz verə və rəy yaza bilərsiniz. Proqram heç vaxt özü sizdən qiymətləndirmə istəmir.
 
 # Klaviatura qısayolları {#shortcuts}
 

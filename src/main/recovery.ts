@@ -4,7 +4,8 @@ import * as fsp from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { MAX_SOURCES, type FileStamp, type RecoveryLog, type RecoveryOffer, type SourceId } from '../shared/ipc'
 import { isRecord } from '../shared/util'
-import { MAX_FILE_BYTES, allowPath, allowWrite, isAllowed, isLocalDrivePath, isWriteAllowed, toStamp } from './files'
+import { isDocumentPathShape, volumeOf } from './docPath'
+import { MAX_FILE_BYTES, allowPath, allowWrite, isAllowed, isWriteAllowed, toStamp } from './files'
 import { writeJsonAtomic } from './jsonStore'
 import { removeTree, removeTreeSync, type RemoveRetries } from './safeRemove'
 import { readBounded } from './signatures'
@@ -13,11 +14,15 @@ import { readBounded } from './signatures'
  * Auto-recovery logs: the unsaved edits of each tab, one action per line, in
  * `<userData>/recovery/<tab id>/log.jsonl`, with `meta.json` beside it:
  * `{ version: 1, path, stamp, sha256, writable, createdAt, updatedAt,
- * truncated, sources? }`. `path` and `stamp` name the file the edits apply
+ * truncated, sources?, saved? }`. `path` and `stamp` name the file the edits apply
  * to (the tab's base) and `sha256` its bytes when the log began, so a log
  * is offered for replay only onto that very file. `writable` is whether the
  * main process let the page write that file when the log began (as for the
  * session, the page has no say), and it is given back exactly so.
+ *
+ * `saved` is there once the edits were written into that file (`noteSave`):
+ * the stamp the file got and how long the log was. After a crash between the
+ * save and the page's word that the log is done, such a log is not offered.
  *
  * The page only appends; a line is written whole with its line break and
  * synced to disk, so after a crash at most the last line is cut short (and
@@ -82,10 +87,26 @@ interface Meta {
   truncated: boolean
   /** Left out of a log without sources (and of logs written before there were any). */
   sources?: SourceEntry[]
+  /** The log's first `size` bytes are in the file, which had this stamp then (noteSave). Left out until a save. */
+  saved?: SavedNote
+}
+
+interface SavedNote {
+  stamp: FileStamp
+  size: number
 }
 
 let root: string | null = null
-let limits = { maxLineBytes: MAX_LINE_BYTES, maxLogBytes: MAX_LOG_BYTES }
+/** How long the list waits for the next bytes of a file it hashes, and for all of them (hashWithin). */
+export const HASH_STALL_MS = 5000
+export const HASH_TOTAL_MS = 60_000
+
+let limits = {
+  maxLineBytes: MAX_LINE_BYTES,
+  maxLogBytes: MAX_LOG_BYTES,
+  hashStallMs: HASH_STALL_MS,
+  hashTotalMs: HASH_TOTAL_MS
+}
 /**
  * The logs the page now loaded began (or is beginning), and those a log it
  * began replaces: a quit on the page's word removes them (see
@@ -96,9 +117,14 @@ const pageLogs = new Set<string>()
 let closing = false
 
 /** Where the logs live from now on: `<userData>/recovery`. Nothing is created. `options` are for tests. */
-export function initRecovery(userData: string, options: { maxLineBytes?: number; maxLogBytes?: number } = {}): void {
+export function initRecovery(userData: string, options: Partial<typeof limits> = {}): void {
   root = resolve(userData, RECOVERY_DIR)
-  limits = { maxLineBytes: options.maxLineBytes ?? MAX_LINE_BYTES, maxLogBytes: options.maxLogBytes ?? MAX_LOG_BYTES }
+  limits = {
+    maxLineBytes: options.maxLineBytes ?? MAX_LINE_BYTES,
+    maxLogBytes: options.maxLogBytes ?? MAX_LOG_BYTES,
+    hashStallMs: options.hashStallMs ?? HASH_STALL_MS,
+    hashTotalMs: options.hashTotalMs ?? HASH_TOTAL_MS
+  }
   closing = false
 }
 
@@ -141,11 +167,47 @@ async function stampNow(path: string): Promise<FileStamp | null> {
   }
 }
 
+/**
+ * How long the list waits for a file's first answer before it offers the log
+ * as out of reach: a server that is gone (or a drive that sleeps) must not hold up
+ * the start, which waits for the list.
+ */
+export const LIST_STAT_LIMIT_MS = 2000
+
+/**
+ * The file's stamp, null when it is not there, or 'late' when it has not
+ * answered within LIST_STAT_LIMIT_MS. A volume (drive or share) that did not answer is noted
+ * in `dead` and not asked again in the same list: the question still going
+ * holds a thread of Node's file system pool.
+ */
+async function stampWithin(path: string, dead: Set<string>): Promise<FileStamp | null | 'late'> {
+  const volume = volumeOf(path)
+  if (volume !== null && dead.has(volume)) return 'late'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<'late'>((resolve) => {
+    timer = setTimeout(() => resolve('late'), LIST_STAT_LIMIT_MS)
+  })
+  const result = await Promise.race([stampNow(path), late])
+  clearTimeout(timer)
+  if (result !== 'late') return result
+  if (volume !== null) dead.add(volume)
+  return 'late'
+}
+
+/** A hash that is watched: `signal` ends it, `alive` is called whenever the file answered. */
+interface HashWatch {
+  signal: AbortSignal
+  alive(): void
+}
+
 /** The SHA-256 of the file's bytes, as hex; null when it cannot be read. */
-async function hashFile(path: string): Promise<string | null> {
+async function hashFile(path: string, watch?: HashWatch): Promise<string | null> {
   try {
     const hash = createHash('sha256')
-    for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer)
+    for await (const chunk of createReadStream(path, { signal: watch?.signal })) {
+      watch?.alive()
+      hash.update(chunk as Buffer)
+    }
     return hash.digest('hex')
   } catch {
     return null
@@ -153,12 +215,40 @@ async function hashFile(path: string): Promise<string | null> {
 }
 
 /** The file is still as `stamp` says (checked before and after it is hashed); its hash, else null. */
-async function hashIfStill(path: string, stamp: FileStamp): Promise<string | null> {
+async function hashIfStill(path: string, stamp: FileStamp, watch?: HashWatch): Promise<string | null> {
   const before = await stampNow(path)
+  watch?.alive()
   if (!before || !sameStamp(before, stamp) || before.size > MAX_FILE_BYTES) return null
-  const sha256 = await hashFile(path)
+  const sha256 = await hashFile(path, watch)
   const after = await stampNow(path)
   return sha256 !== null && after && sameStamp(after, stamp) ? sha256 : null
+}
+
+/**
+ * `hashIfStill` for the list, which the start waits for: 'late' when the
+ * file's bytes stop coming for HASH_STALL_MS, or take longer than
+ * HASH_TOTAL_MS in all (a share that is slow or gone). Its volume is then
+ * given up for the rest of the list (`dead`), as in `stampWithin`.
+ */
+async function hashWithin(path: string, stamp: FileStamp, dead: Set<string>): Promise<string | null | 'late'> {
+  const reading = new AbortController()
+  let giveUp!: (late: 'late') => void
+  const late = new Promise<'late'>((resolve) => (giveUp = resolve))
+  let stall: ReturnType<typeof setTimeout> | undefined
+  const alive = (): void => {
+    clearTimeout(stall)
+    if (!reading.signal.aborted) stall = setTimeout(() => giveUp('late'), limits.hashStallMs)
+  }
+  const total = setTimeout(() => giveUp('late'), limits.hashTotalMs)
+  alive()
+  const result = await Promise.race([hashIfStill(path, stamp, { signal: reading.signal, alive }), late])
+  // Ends a read that is still going; one that is done is not touched.
+  reading.abort()
+  clearTimeout(stall)
+  clearTimeout(total)
+  const volume = volumeOf(path)
+  if (result === 'late' && volume !== null) dead.add(volume)
+  return result
 }
 
 /** The sources of a meta.json; null unless each is well formed and named once. */
@@ -177,14 +267,21 @@ function validSources(x: unknown): SourceEntry[] | null {
   return sources
 }
 
+/** The note of a save (noteSave); undefined when there is none, or none that can be trusted. */
+function validSaved(x: unknown): SavedNote | undefined {
+  if (!isRecord(x) || !isStamp(x.stamp) || typeof x.size !== 'number' || !Number.isSafeInteger(x.size)) return undefined
+  return { stamp: { size: x.stamp.size, mtimeMs: x.stamp.mtimeMs, ino: x.stamp.ino }, size: x.size }
+}
+
 function validMeta(x: unknown): Meta | null {
   if (!isRecord(x) || x.version !== 1) return null
   const { path, stamp, sha256, writable, createdAt, updatedAt, truncated } = x
-  if (typeof path !== 'string' || !isLocalDrivePath(path) || !isStamp(stamp)) return null
+  if (typeof path !== 'string' || !isDocumentPathShape(path) || !isStamp(stamp)) return null
   if (typeof sha256 !== 'string' || !SHA256.test(sha256) || typeof writable !== 'boolean') return null
   if (!isTime(createdAt) || !isTime(updatedAt) || typeof truncated !== 'boolean') return null
   const sources = x.sources === undefined ? undefined : validSources(x.sources)
   if (sources === null) return null
+  const saved = validSaved(x.saved)
   return {
     version: 1,
     path,
@@ -194,7 +291,8 @@ function validMeta(x: unknown): Meta | null {
     createdAt,
     updatedAt,
     truncated,
-    ...(sources === undefined ? {} : { sources })
+    ...(sources === undefined ? {} : { sources }),
+    ...(saved === undefined ? {} : { saved })
   }
 }
 
@@ -274,11 +372,105 @@ function serial<T>(id: string, fn: () => Promise<T>): Promise<T> {
 
 /** How many log folders there are, those in `except` not counted. */
 async function countLogs(except: string[]): Promise<number> {
+  let names: string[]
   try {
-    return (await fsp.readdir(recoveryRoot())).filter((name) => ID.test(name) && !except.includes(name)).length
+    names = (await fsp.readdir(recoveryRoot())).filter((name) => ID.test(name) && !except.includes(name))
   } catch {
     return 0
   }
+  let count = 0
+  // A folder that can never be offered and is old does not count: it goes at the next list.
+  for (const name of names) if (!(await isDeadLog(name, join(recoveryRoot(), name)))) count++
+  return count
+}
+
+/** A folder that can never be offered is removed once nothing in it changed for this long (30 days). */
+export const DEAD_LOG_AGE_MS = 30 * 24 * 60 * 60 * 1000
+
+/** When anything in the folder last changed (the folder, meta.json, the log); 0 when that cannot be told. */
+async function lastChanged(dir: string): Promise<number> {
+  let latest = 0
+  for (const path of [dir, join(dir, META_FILE), join(dir, LOG_FILE)]) {
+    try {
+      latest = Math.max(latest, (await fsp.lstat(path)).mtimeMs)
+    } catch {
+      // Not there.
+    }
+  }
+  return latest
+}
+
+/** The meta of folder `dir`; 'broken' when meta.json is missing or no valid meta, null when it cannot be read now. */
+async function metaState(dir: string): Promise<Meta | 'broken' | null> {
+  let text: string
+  try {
+    text = await fsp.readFile(join(dir, META_FILE), 'utf8')
+  } catch (error) {
+    return isMissing(error) ? 'broken' : null
+  }
+  try {
+    return validMeta(JSON.parse(text)) ?? 'broken'
+  } catch {
+    return 'broken'
+  }
+}
+
+/** How much of a log `logState` reads to find its first line break. */
+const LOG_HEAD_BYTES = 64 * 1024
+
+/**
+ * What the log of folder `dir` holds, as `readLines` would take it, without
+ * reading it through: 'none' when there is no log (or none a log can be),
+ * 'empty' when it has no line, 'lines' when it has one; null when it cannot
+ * be read now. Only its head is read, unless its first line is longer.
+ */
+async function logState(dir: string): Promise<'none' | 'empty' | 'lines' | null> {
+  const file = join(dir, LOG_FILE)
+  let handle: fsp.FileHandle | null = null
+  try {
+    const info = await fsp.stat(file)
+    if (!info.isFile() || info.size > limits.maxLogBytes + limits.maxLineBytes) return 'none'
+    if (info.size === 0) return 'empty'
+    handle = await fsp.open(file, 'r')
+    const head = Buffer.alloc(Math.min(info.size, LOG_HEAD_BYTES))
+    const { bytesRead } = await handle.read(head, 0, head.length, 0)
+    if (head.subarray(0, bytesRead).includes(0x0a)) return 'lines'
+    if (info.size > bytesRead) {
+      const lines = await readLines(dir)
+      return lines === null ? null : lines.length > 0 ? 'lines' : 'empty'
+    }
+    try {
+      // One line with no break after it: kept when it is whole (see readLines).
+      JSON.parse(head.subarray(0, bytesRead).toString('utf8'))
+      return 'lines'
+    } catch {
+      return 'empty'
+    }
+  } catch (error) {
+    return isMissing(error) ? 'none' : null
+  } finally {
+    await handle?.close().catch(() => {})
+  }
+}
+
+/**
+ * True for a log folder that can never be offered (meta.json broken or
+ * missing, no log, or an empty log that is not marked truncated: a crash
+ * before the first edit was written), that this run's page did not begin,
+ * and in which nothing changed for DEAD_LOG_AGE_MS. A folder whose time,
+ * meta.json or log cannot be read now is not; a log is not read through.
+ */
+async function isDeadLog(name: string, dir: string): Promise<boolean> {
+  if (pageLogs.has(name)) return false
+  // The age first: it is cheap, and a young folder is never read through.
+  const changed = await lastChanged(dir)
+  if (changed === 0 || Date.now() - changed <= DEAD_LOG_AGE_MS) return false
+  if ((await discardMark(dir)) !== 'no') return false
+  const meta = await metaState(dir)
+  if (meta === null) return false
+  if (meta === 'broken') return true
+  const log = await logState(dir)
+  return log === 'none' || (log === 'empty' && !meta.truncated)
 }
 
 /**
@@ -294,7 +486,10 @@ export function recoveryStart(meta: unknown): Promise<boolean> {
   if (!isRecord(meta)) return Promise.resolve(false)
   const { id, path, stamp, replaces } = meta
   const dir = folderOf(id)
-  if (dir === null || typeof path !== 'string' || !isLocalDrivePath(path) || !isAllowed(path) || !isStamp(stamp)) {
+  // A file on a network share counts as one on a drive: the allow list,
+  // asked before any file system call, holds a share path only when the
+  // user opened it.
+  if (dir === null || typeof path !== 'string' || !isDocumentPathShape(path) || !isAllowed(path) || !isStamp(stamp)) {
     return Promise.resolve(false)
   }
   if (replaces !== undefined && folderOf(replaces) === null) return Promise.resolve(false)
@@ -411,6 +606,57 @@ export function recoveryAppend(id: unknown, lines: unknown): Promise<boolean> {
     }
     return true
   })
+}
+
+/** How long a save's answer to the page waits for the note in the log. */
+const SAVE_NOTE_LIMIT_MS = 1000
+
+/**
+ * For a save of the document of log `id` to `path`, called as it begins; the
+ * function it returns is given the written file's stamp, before the page
+ * hears of the save. It notes in meta.json that the edits logged so far are
+ * in that file. The page makes no edit until it has heard (the save flow
+ * holds the document's queue), so all of them are; one that comes later makes
+ * the log longer than noted, and it is offered again. Nothing is noted for a
+ * log this page did not begin, one of another file (Save As), or a stopped
+ * one; nor, so that a save never waits long, when the log is busy (its file
+ * still being hashed) for SAVE_NOTE_LIMIT_MS. Never rejects.
+ */
+export function noteSave(id: unknown, path: unknown): (stamp: FileStamp) => Promise<void> {
+  const dir = folderOf(id)
+  if (dir === null || typeof path !== 'string' || !pageLogs.has(id as string)) return async () => {}
+  return async (stamp) => {
+    // Once the page has heard, more edits may come: a note then would be wrong.
+    let heard = false
+    const noted = serial(id as string, async () => {
+      if (heard || closing) return
+      const meta = await readMeta(dir)
+      if (!meta || meta.truncated || meta.path !== path) return
+      const { size } = await fsp.stat(join(dir, LOG_FILE))
+      if (!heard) writeMeta(dir, { ...meta, saved: { stamp, size } })
+    }).catch(() => {
+      // Without the note the log is offered, as one whose file has changed.
+    })
+    let timer: ReturnType<typeof setTimeout> | undefined
+    await Promise.race([
+      noted,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, SAVE_NOTE_LIMIT_MS)
+      })
+    ])
+    clearTimeout(timer)
+    heard = true
+  }
+}
+
+/** Every edit of the log is in its file, which is still as that save left it (`now`). */
+async function isSaved(dir: string, meta: Meta, now: FileStamp): Promise<boolean> {
+  if (!meta.saved || meta.truncated || !sameStamp(now, meta.saved.stamp)) return false
+  try {
+    return (await fsp.stat(join(dir, LOG_FILE))).size === meta.saved.size
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -556,10 +802,13 @@ export function recoveryRead(id: unknown): Promise<RecoveryLog | null> {
 
 /**
  * The logs on disk, the most recently written first. A folder whose
- * meta.json is broken, or a log without a line, is left out (and left as it
- * is). A log is applicable when it is complete and its file is still there,
+ * meta.json is broken, or a log without a line, is left out, and removed
+ * once nothing in it changed for DEAD_LOG_AGE_MS (see isDeadLog). A log is applicable when it is complete and its file is still there
+ * (one that does not answer in time, see `stampWithin` and `hashWithin`, is
+ * offered as out of reach: its log stays for a later start),
  * as it was when the log began (stamp and hash); the file then becomes
- * readable for the page again, and writable when it was then.
+ * readable for the page again, and writable when it was then. A log whose
+ * edits were all saved into its file (`noteSave`) is removed instead.
  */
 export async function recoveryList(): Promise<RecoveryOffer[]> {
   let names: string[]
@@ -569,6 +818,8 @@ export async function recoveryList(): Promise<RecoveryOffer[]> {
     return []
   }
   const offers: RecoveryOffer[] = []
+  /** Volumes that did not answer in this list (see stampWithin). */
+  const dead = new Set<string>()
   for (const name of names) {
     const dir = folderOf(name)
     if (dir === null) continue
@@ -587,13 +838,25 @@ export async function recoveryList(): Promise<RecoveryOffer[]> {
       if (mark !== 'no') return null
       const meta = await readMeta(dir)
       const lines = meta ? await readLines(dir) : null
-      if (!meta || lines === null || (lines.length === 0 && !meta.truncated)) return null
+      if (!meta || lines === null || (lines.length === 0 && !meta.truncated)) {
+        // Never to be offered: removed once it is old (it would count against MAX_LOGS for good).
+        if (await isDeadLog(name, dir)) await removeTree(dir, RETRIES).catch(() => {})
+        return null
+      }
       let reason: RecoveryOffer['reason'] = null
       if (meta.truncated) reason = 'truncated'
       else {
-        const now = await stampNow(meta.path)
-        if (!now) reason = 'missing'
-        else if (!sameStamp(now, meta.stamp) || (await hashIfStill(meta.path, meta.stamp)) !== meta.sha256) reason = 'changed'
+        const now = await stampWithin(meta.path, dead)
+        if (now === 'late') reason = 'unreachable'
+        else if (!now) reason = 'missing'
+        else if (await isSaved(dir, meta, now)) {
+          await discard(dir)
+          return null
+        } else if (!sameStamp(now, meta.stamp)) reason = 'changed'
+        else {
+          const sha256 = await hashWithin(meta.path, meta.stamp, dead)
+          if (sha256 !== meta.sha256) reason = sha256 === 'late' ? 'unreachable' : 'changed'
+        }
       }
       if (reason === null) {
         allowPath(meta.path)

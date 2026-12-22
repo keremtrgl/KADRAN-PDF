@@ -12,7 +12,10 @@ const RESOLVED_ID = `\0${MODULE_ID}`
 /** The texts picked, as [group, key] of a locale file. */
 const PICKED = [
   ['unsaved', 'notAnswering'],
-  ['export', 'splitOverwrite']
+  ['export', 'splitOverwrite'],
+  ['print', 'fileName'],
+  ['pages', 'saveError'],
+  ['uninstall', 'notStarted']
 ]
 
 /** language → group → key → texts, from the locale files in `root`; and those files. */

@@ -9,15 +9,23 @@
 - [[icon:PanelLeft]]“[[ui:toolbar.toggleSidebar]]”（[[shortcut:toggleSidebar]]）可显示侧边栏，其中包含页面、文档目录和你的书签。
 - [[icon:PenTool]]“[[ui:toolbar.tools]]”会在右侧打开工具面板：注释、绘图、签名、页面工具和转换。
 - [[icon:Settings]]“[[ui:settings.title]]”（[[shortcut:settings]]）可更改程序的外观和工作方式。
+- [[icon:CircleHelp]]“[[ui:help.title]]”可打开本帮助、“[[ui:tour.show]]”（首次启动时的简短导览）和“[[ui:report.menu]]”；后者会准备一份问题报告，供你复制或保存。程序不会发送任何内容。
 
 ## 第一步
 
 1. 使用 [[icon:FolderOpen]]“[[ui:toolbar.open]]”或 [[shortcut:open]] 打开 PDF。请参阅[[page:open|打开文档]]。
-2. 使用鼠标滚轮、[[shortcut:nextPage]] 和 [[shortcut:prevPage]] 翻页，或在工具栏的框中输入页码。
+2. 使用鼠标滚轮翻页，或在工具栏的框中输入页码（按 [[shortcut:goToPage]] 可转到该框）；在单页视图中，[[shortcut:nextPage]] 和 [[shortcut:prevPage]] 用于翻页。
 3. 从 [[icon:PenTool]]“[[ui:toolbar.tools]]”添加注释或签名。请参阅[[page:notes|注释和标记]]。
-4. 按 [[shortcut:save]] 保存更改。
+4. 单击 [[icon:Save]]“[[ui:settings.shortcuts.commands.save]]”或按 [[shortcut:save]] 保存更改。如果文件是从最近的文件列表中打开的，或是拖到窗口中的，程序会在第一次保存时询问保存位置。
 
 > 随时按 [[shortcut:help]] 打开此帮助。帮助的搜索框可以找到提及某个字词的所有页面。
+
+## 保存
+
+- 工具栏中的 [[icon:Save]]“[[ui:settings.shortcuts.commands.save]]”（[[shortcut:save]]）保存文档。没有需要保存的内容时，该按钮显示为灰色。
+- [[icon:SavePen]]“[[ui:settings.shortcuts.commands.saveAs]]”（[[shortcut:saveAs]]）以其他名称或在其他文件夹中保存文档。
+- 窗口较窄时，“[[ui:settings.shortcuts.commands.saveAs]]”位于 [[icon:Ellipsis]]“[[ui:toolbar.more]]”菜单中；窗口很窄时，“[[ui:toolbar.print]]”也在其中。
+- [[settings:saving|“保存”设置]]决定按 [[shortcut:save]] 是覆盖文件还是每次询问保存位置。如果每次都询问，“[[ui:settings.shortcuts.commands.save]]”就不会显示为灰色。
 
 # 打开文档 {#open}
 
@@ -31,6 +39,8 @@
 ## 标签页
 
 每个文档都在自己的标签页中打开。使用标签页上的 [[icon:X]] 或 [[shortcut:closeTab]] 关闭标签页。如果文档有未保存的更改，程序会先询问是否保存。
+
+右键单击标签页，或在标签页上按 Shift+F10，可使用另外两个命令：“[[ui:convert.showInFolder]]”在文件资源管理器中显示其文件，“[[ui:tabs.copyPath]]”将文件的完整路径复制到剪贴板。对于网络共享上的文件，只提供“[[ui:tabs.copyPath]]”。
 
 ## 受密码保护的文档
 
@@ -57,7 +67,7 @@
 - [[icon:StretchVertical]]“[[ui:toolbar.viewContinuous]]”：页面上下依次排列。
 - [[icon:BookOpen]]“[[ui:toolbar.viewTwoPage]]”：两页并排显示，就像打开的书一样。
 
-[[shortcut:firstPage]] 和 [[shortcut:lastPage]] 分别转到第一页和最后一页。
+[[shortcut:firstPage]] 和 [[shortcut:lastPage]] 分别转到第一页和最后一页。按 [[shortcut:goToPage]] 会将光标放到工具栏的页码框中：输入页码后按 Enter。
 
 ## 旋转视图
 
@@ -119,6 +129,8 @@
 
 - [[icon:StickyNote]]“[[ui:tools.note]]”：在页面上单击以添加附注，然后输入批注内容。
 - [[icon:Type]]“[[ui:tools.freetext]]”：在页面上单击并输入直接显示在页面上的文本。
+
+> 文本框中没有空格的中文、日文或韩文文本会保持在一行中，并在文本框边缘被截断，保存的文件和打印结果中也是如此：请在需要换行的地方按 Enter。文本框和表单域中的中文文本使用 Windows 的 Microsoft YaHei（微软雅黑）字体保存；如果 Windows 中没有该字体（部分版本没有），字体不会嵌入文件，其他程序只有在装有中文字体时才能显示这些文字。文本框和表单域中的日文和韩文文本保存时不嵌入字体，因此在没有合适字体的电脑或手机上，这些文字可能显示得不一样，或者无法显示。
 
 ## 绘图
 
@@ -199,6 +211,8 @@
 2. “[[ui:pages.merge.add]]”将 PDF 文件添加到列表中；“[[ui:pages.merge.up]]”、“[[ui:pages.merge.down]]”和“[[ui:pages.merge.remove]]”用于调整列表。
 3. 选择“[[ui:pages.merge.run]]”以及新文件的保存位置。
 
+没有打开任何文档时，开始屏幕上也有 [[icon:Combine]]“[[ui:pages.merge.label]]”。此时列表最初为空；新文件保存后，消息会提供打开它的选项。
+
 ## 拆分文档
 
 1. 单击工具面板中的 [[icon:Split]]“[[ui:pages.split.label]]”。
@@ -244,7 +258,7 @@
 
 # 打印 {#print}
 
-1. 按 [[shortcut:print]] 或单击 [[icon:Printer]]“[[ui:toolbar.print]]”。
+1. 按 [[shortcut:print]] 或单击 [[icon:Printer]]“[[ui:toolbar.print]]”。窗口很窄时，“[[ui:toolbar.print]]”位于 [[icon:Ellipsis]]“[[ui:toolbar.more]]”菜单中。
 2. 选择“[[ui:printing.printer]]”、“[[ui:printing.copies]]”和“[[ui:printing.range]]”。
 3. 查看“[[ui:printing.preview]]”，然后选择“[[ui:printing.print]]”。
 
@@ -257,6 +271,8 @@
 - “[[ui:printing.parts]]”：文档及其注释、仅文档或仅表单域。
 
 “[[ui:printing.systemDialog]]”改为通过常用的 Windows 对话框打印；“[[ui:printing.preferences]]”打开打印机自身的设置。对话框的默认值可在[[settings:print|“打印”设置]]中设置。
+
+> 使用“[[ui:printing.systemDialog]]”时，也可以选择写入文件的打印机，例如 Microsoft Print to PDF。这类打印机会自行询问文件名：切勿选择当前打开的文档，否则它会被自身的打印图像替换，其中的文字、注释和表单域将无法再选择或更改。
 
 # 大声朗读 {#read-aloud}
 
@@ -282,7 +298,17 @@
 
 此功能可在[[settings:saving|“保存”设置]]的“[[ui:settings.saving.autoRecovery]]”下设置。
 
-> 只有在文件相同且未更改的情况下，才能将更改恢复到该文件上。
+> 只有在文件相同且未更改的情况下，才能将更改恢复到该文件上。受密码保护的文档的更改从不记录，因此无法恢复：请经常保存。
+
+## 不记录更改的情况
+
+在以下情况下，更改不会被记录，崩溃后也无法恢复，因此请经常保存：
+
+- 关闭“[[ui:settings.saving.autoRecovery]]”时；
+- 受密码保护的文档；
+- 文件在此处打开后被其他程序更改时；
+- 在文档已有未保存更改时才开启恢复：记录从下一次保存开始；
+- 某个文档的记录变得很大时（例如插入了大文件中的许多页面），或已保留 100 个文档的更改时：记录会停止，直到保存该文档。
 
 # 设置 {#settings}
 
@@ -293,7 +319,7 @@
 - [[settings:saving|保存]]：[[shortcut:save]] 是覆盖原文件还是询问保存位置，以及更改恢复。
 - [[settings:notes|注释和签名]]：你的作者名称、新注释的颜色以及已保存的签名。
 - [[settings:print|打印]]：打印对话框开始时使用的选项。
-- [[settings:shortcuts|键盘快捷方式]]和[[settings:about|关于]]。
+- [[settings:shortcuts|键盘快捷方式]]和[[settings:about|关于]]。“关于”显示版本和许可证，并提供指向程序“[[ui:about.sourceCode]]”的链接，该链接在 Web 浏览器中打开。
 
 # 常见问题 {#faq}
 
@@ -309,19 +335,29 @@ PDF 记录的是每个字符在页面上的位置；Word 文件记录的是可�
 
 打开[[settings:general|“常规”设置]]，然后在“[[ui:settings.general.defaultApp]]”下选择“[[ui:settings.general.defaultAppButton]]”。随后 Windows 会打开一个页面，你可以在其中选择用哪个程序打开 PDF 文件。
 
+## 如何卸载程序？
+
+打开[[settings:general|“常规”设置]]，然后选择最下方的“[[ui:uninstall.button]]”。程序会先询问未保存的更改再关闭，然后打开卸载程序；在你于卸载程序中确认之前，不会删除任何内容。如果你是从 Microsoft Store 安装的，按钮为“[[ui:uninstall.openApps]]”：Windows 会打开“安装的应用”列表，请在其中找到程序，然后选择“卸载”。
+
+你的文档绝不会被删除。只有在你要求时，卸载程序才会删除你的设置和已保存的签名。对于 Store 版本，Windows 会将它们与程序一起删除。
+
 ## 为什么我的表单不能自动计算？
 
 某些表单使用 PDF 中的脚本对字段进行求和。出于安全考虑，此程序不运行 PDF 文件中的脚本，因此这类字段会保留文件中已有的值。请自行填写这些字段，或使用可运行表单脚本的程序。
 
-## 如何添加土耳其语语音？
+## 如何添加其他语言的语音？
 
 1. 打开 Windows 设置，然后依次选择“时间和语言”、“语音”。
-2. 在语音下选择“添加语音”，然后选择“土耳其语”。
+2. 在语音下选择“添加语音”，然后选择所需的语言。
 3. 安装完成后，在[[settings:view|“视图”设置]]中选择该语音。如果尚未列出，请重新启动此程序。
 
 ## 我需要连接 Internet 吗？我的文件会被发送到任何地方吗？
 
 不需要，也不会。此程序无需连接 Internet 即可工作，并且不发送任何内容：既不发送文档，也不发送使用数据。只有你自己单击的链接（例如 LibreOffice 下载页面）才会在你的 Web 浏览器中打开。
+
+## 如何为程序评分？
+
+在设置中打开[[settings:about|关于]]，然后选择“[[ui:about.rate]]”。Microsoft Store 会打开程序的页面，你可以在那里打星并撰写评论。程序从不主动请求你评分。
 
 # 键盘快捷方式 {#shortcuts}
 

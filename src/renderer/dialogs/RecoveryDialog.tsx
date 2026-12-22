@@ -1,8 +1,8 @@
 // Offers the unsaved edits found as the app starts (auto-recovery, see
 // state/recovery.ts): each document with its folder and when it was last
 // edited, to restore or to discard. One that cannot be restored (its file is
-// gone or changed, or its log is not complete) says why and can only be
-// discarded. Esc and Later keep them all for the next start.
+// gone or changed or does not answer, or its log is not complete) says why
+// and can only be discarded. Esc and Later keep them all for the next start.
 import { useTranslation } from 'react-i18next'
 import type { RecoveryOffer } from '../../shared/ipc'
 import { Dialog } from '../../shared/ui/Dialog'
@@ -24,6 +24,7 @@ function folderOf(path: string): string {
 
 const REASONS: Record<NonNullable<RecoveryOffer['reason']>, string> = {
   missing: 'recovery.missing',
+  unreachable: 'recovery.unreachable',
   changed: 'recovery.changed',
   truncated: 'recovery.truncated'
 }

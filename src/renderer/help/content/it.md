@@ -9,15 +9,23 @@ Questo programma apre, legge, annota, compila, firma e stampa file PDF. Funziona
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) mostra la barra laterale con le pagine, il sommario del documento e i tuoi segnalibri.
 - [[icon:PenTool]] [[ui:toolbar.tools]] apre a destra il pannello degli strumenti: note, disegno, firme, strumenti per le pagine e conversioni.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) cambia l’aspetto e il funzionamento del programma.
+- [[icon:CircleHelp]] [[ui:help.title]] apre questa guida, [[ui:tour.show]] (la breve presentazione del primo avvio) e [[ui:report.menu]], che prepara un resoconto di un problema da copiare o salvare; il programma non invia nulla.
 
 ## I primi passi
 
 1. Apri un PDF con [[icon:FolderOpen]] [[ui:toolbar.open]] o con [[shortcut:open]]. Vedi [[page:open|Aprire i documenti]].
-2. Scorri le pagine con la rotellina del mouse, con [[shortcut:nextPage]] e [[shortcut:prevPage]], oppure scrivi un numero di pagina nella casella della barra degli strumenti.
+2. Scorri le pagine con la rotellina del mouse, oppure scrivi un numero di pagina nella casella della barra degli strumenti ([[shortcut:goToPage]] ti porta lì); nella visualizzazione a pagina singola [[shortcut:nextPage]] e [[shortcut:prevPage]] voltano le pagine.
 3. Aggiungi note o una firma da [[icon:PenTool]] [[ui:toolbar.tools]]. Vedi [[page:notes|Note e annotazioni]].
-4. Salva le modifiche con [[shortcut:save]].
+4. Salva le modifiche con [[icon:Save]] [[ui:settings.shortcuts.commands.save]] o [[shortcut:save]]. Se hai aperto il file dall’elenco dei file recenti o l’hai trascinato sulla finestra, la prima volta il programma chiede dove salvarlo.
 
 > Premi [[shortcut:help]] in qualsiasi momento per aprire questa guida. La sua casella di ricerca trova ogni pagina in cui compare una parola.
+
+## Salvare
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) nella barra degli strumenti salva il documento. È disattivato finché non c’è nulla da salvare.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) salva il documento con un altro nome o in un’altra cartella.
+- In una finestra stretta [[ui:settings.shortcuts.commands.saveAs]] si trova nel menu [[icon:Ellipsis]] [[ui:toolbar.more]]; in una finestra molto stretta, anche [[ui:toolbar.print]].
+- Le [[settings:saving|impostazioni di salvataggio]] decidono se [[shortcut:save]] salva sopra il file o chiede ogni volta dove salvare. Se lo chiede ogni volta, [[ui:settings.shortcuts.commands.save]] non è mai disattivato.
 
 # Aprire i documenti {#open}
 
@@ -31,6 +39,8 @@ Questo programma apre, legge, annota, compila, firma e stampa file PDF. Funziona
 ## Schede
 
 Ogni documento si apre in una scheda tutta sua. Chiudi una scheda con la sua [[icon:X]] o con [[shortcut:closeTab]]. Se il documento ha modifiche non salvate, il programma chiede prima se salvarle.
+
+Fai clic con il pulsante destro su una scheda, oppure premi Maiusc+F10 sulla scheda, per due comandi in più: [[ui:convert.showInFolder]] mostra il suo file in Esplora file e [[ui:tabs.copyPath]] copia negli appunti il percorso completo del file. Per un file su una condivisione di rete c’è solo [[ui:tabs.copyPath]].
 
 ## Documenti protetti da password
 
@@ -57,7 +67,7 @@ Il menu [[ui:toolbar.viewMode]] sceglie come disporre le pagine:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: le pagine una sotto l’altra.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: due pagine affiancate, come in un libro aperto.
 
-[[shortcut:firstPage]] e [[shortcut:lastPage]] vanno alla prima e all’ultima pagina.
+[[shortcut:firstPage]] e [[shortcut:lastPage]] vanno alla prima e all’ultima pagina. [[shortcut:goToPage]] porta il cursore nella casella del numero di pagina della barra degli strumenti: scrivi un numero e premi Invio.
 
 ## Ruotare la visualizzazione
 
@@ -75,11 +85,11 @@ Il menu [[ui:toolbar.viewMode]] cambia anche i colori delle pagine, per leggerle
 - [[ui:toolbar.readingNormal]]: le pagine come sono.
 - [[ui:toolbar.readingNight]]: pagine scure con testo chiaro, per leggere al buio.
 - [[ui:toolbar.readingSepia]]: colori caldi, simili alla carta.
-- [[ui:toolbar.readingContrast]]: solo due colori intensi. Sceglieteli nelle [[settings:view|impostazioni di visualizzazione]], sotto [[ui:settings.view.contrastColors]].
+- [[ui:toolbar.readingContrast]]: solo due colori intensi. Sceglili nelle [[settings:view|impostazioni di visualizzazione]], sotto [[ui:settings.view.contrastColors]].
 
 ## Due documenti affiancati
 
-[[icon:Columns2]] [[ui:split.menu]] mostra un altro documento aperto accanto a quello attivo. Sceglilo dal menu, oppure scegli [[ui:split.openOther]] per aprire un file al suo posto.
+[[icon:Columns2]] [[ui:split.menu]] mostra un altro documento aperto accanto a quello attivo. Sceglilo dal menu, oppure scegli [[ui:split.openOther]] per aprire un altro file da affiancare.
 
 - Ogni lato scorre e ingrandisce per conto suo. Fai clic su un lato per rendere attivo il suo documento: la barra degli strumenti, la barra laterale, la ricerca e gli strumenti lavorano su quel documento.
 - [[ui:split.swap]] scambia i due lati; [[ui:split.close]] mostra di nuovo un solo documento.
@@ -89,7 +99,7 @@ Il menu [[ui:toolbar.viewMode]] cambia anche i colori delle pagine, per leggerle
 
 1. Premi [[shortcut:find]] oppure fai clic su [[icon:Search]] [[ui:toolbar.search]].
 2. Scrivi ciò che cerchi. La ricerca parte mentre scrivi e ogni risultato è evidenziato sulle pagine.
-3. Invio o [[icon:ChevronDown]] [[ui:search.next]] va al risultato successivo, Shift+Invio o [[icon:ChevronUp]] [[ui:search.prev]] a quello precedente. Il contatore indica a quale risultato sei.
+3. Invio o [[icon:ChevronDown]] [[ui:search.next]] va al risultato successivo, Maiusc+Invio o [[icon:ChevronUp]] [[ui:search.prev]] a quello precedente. Il contatore indica a quale risultato sei.
 
 - [[ui:search.caseSensitive]] trova solo i risultati con le stesse maiuscole e minuscole.
 - [[shortcut:exitFullscreen]] oppure [[icon:X]] [[ui:search.close]] chiude la ricerca.
@@ -120,10 +130,12 @@ Fai clic su [[icon:PenTool]] [[ui:toolbar.tools]] per aprire il pannello degli s
 - [[icon:StickyNote]] [[ui:tools.note]]: fai clic sulla pagina per aggiungere una nota adesiva, poi scrivi il commento.
 - [[icon:Type]] [[ui:tools.freetext]]: fai clic sulla pagina e scrivi un testo che compare sulla pagina stessa.
 
+> Un testo cinese, giapponese o coreano senza spazi resta su una sola riga in una casella di testo e viene tagliato al bordo della casella, anche nel file salvato e in stampa: premi Invio dove deve iniziare una nuova riga. Il testo cinese delle caselle di testo e dei campi dei moduli viene salvato con il carattere Microsoft YaHei di Windows; dove Windows non lo ha (in alcune edizioni manca), il carattere non viene incluso nel file e gli altri programmi mostrano il testo solo se hanno un carattere cinese. Il testo giapponese e coreano delle caselle di testo e dei campi dei moduli viene salvato senza includere il carattere nel file: su un computer o un telefono senza un carattere adatto può apparire diverso o non comparire.
+
 ## Disegnare
 
 - [[icon:Pen]] [[ui:tools.pen]] disegna a mano libera; [[icon:Eraser]] [[ui:tools.eraser]] cancella ciò che la penna ha disegnato.
-- [[icon:Square]] [[ui:tools.rect]], [[icon:Circle]] [[ui:tools.ellipse]], [[icon:Minus]] [[ui:tools.line]] e [[icon:MoveUpRight]] [[ui:tools.arrow]] disegnano forme. Tieni premuto Shift per mantenere una forma quadrata o rotonda, o una linea a scatti di 45°.
+- [[icon:Square]] [[ui:tools.rect]], [[icon:Circle]] [[ui:tools.ellipse]], [[icon:Minus]] [[ui:tools.line]] e [[icon:MoveUpRight]] [[ui:tools.arrow]] disegnano forme. Tieni premuto Maiusc per mantenere una forma quadrata o rotonda, o una linea a scatti di 45°.
 
 ## Modificare una nota
 
@@ -149,7 +161,7 @@ Con [[icon:MousePointer2]] [[ui:tools.select]], fai clic su una nota per selezio
 # Compilare i moduli {#forms}
 
 - Fai clic su un campo del modulo e scrivi. Le caselle di controllo e i pulsanti di opzione si cliccano; gli elenchi si aprono con un clic.
-- Tab va al campo successivo, Shift+Tab a quello precedente, anche nelle pagine seguenti.
+- Tab va al campo successivo, Maiusc+Tab a quello precedente, anche nelle pagine seguenti.
 - Salva il modulo compilato con [[shortcut:save]], o una copia con [[shortcut:saveAs]].
 - Per stampare solo ciò che hai compilato, su un modulo stampato, scegli [[ui:printing.partsOf.forms]] sotto [[ui:printing.parts]] nella finestra di stampa.
 
@@ -181,7 +193,7 @@ L’elenco contiene ogni nota e commento con la sua pagina, il suo tipo, il suo 
 
 Apri la barra laterale ([[shortcut:toggleSidebar]]) e scegli [[ui:sidebar.pages]]. Le miniature mostrano ogni pagina.
 
-- Fai clic su una pagina per selezionarla; Ctrl+clic e Shift+clic ne selezionano altre. Su e Giù scorrono l’elenco.
+- Fai clic su una pagina per selezionarla; Ctrl+clic e Maiusc+clic ne selezionano altre. Su e Giù scorrono l’elenco.
 - Trascina le pagine selezionate per spostarle, oppure premi Ctrl+Su e Ctrl+Giù.
 - I pulsanti sopra le miniature agiscono sulle pagine selezionate: [[icon:RotateCcw]] [[ui:pages.rotateLeft]], [[icon:RotateCw]] [[ui:pages.rotateRight]], [[icon:Trash2]] [[ui:pages.delete]], [[icon:FilePlus]] [[ui:pages.insertBlank]], [[icon:FileInput]] [[ui:pages.insertFile]] e [[icon:FileOutput]] [[ui:pages.extract.label]].
 - Fai clic con il pulsante destro su una miniatura per gli stessi comandi. Canc elimina le pagine selezionate; Ctrl+A seleziona ogni pagina.
@@ -198,6 +210,8 @@ Apri la barra laterale ([[shortcut:toggleSidebar]]) e scegli [[ui:sidebar.pages]
 1. Apri [[icon:PenTool]] [[ui:toolbar.tools]] e fai clic su [[icon:Combine]] [[ui:pages.merge.label]].
 2. [[ui:pages.merge.add]] aggiunge file PDF all’elenco; [[ui:pages.merge.up]], [[ui:pages.merge.down]] e [[ui:pages.merge.remove]] lo ordinano.
 3. Scegli [[ui:pages.merge.run]] e dove salvare il nuovo file.
+
+Quando nessun documento è aperto, [[icon:Combine]] [[ui:pages.merge.label]] si trova anche nella schermata iniziale. L’elenco parte allora vuoto e, una volta salvato il nuovo file, il messaggio propone di aprirlo.
 
 ## Dividere un documento
 
@@ -244,7 +258,7 @@ Le ultime due si trovano anche nella schermata iniziale, quando nessun documento
 
 # Stampare {#print}
 
-1. Premi [[shortcut:print]] oppure fai clic su [[icon:Printer]] [[ui:toolbar.print]].
+1. Premi [[shortcut:print]] oppure fai clic su [[icon:Printer]] [[ui:toolbar.print]]. In una finestra molto stretta, [[ui:toolbar.print]] si trova nel menu [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Scegli [[ui:printing.printer]], [[ui:printing.copies]] e [[ui:printing.range]].
 3. Controlla l’[[ui:printing.preview]], poi scegli [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Le ultime due si trovano anche nella schermata iniziale, quando nessun documento
 - [[ui:printing.parts]]: il documento con le sue note, solo il documento o solo i campi del modulo.
 
 [[ui:printing.systemDialog]] stampa invece con la consueta finestra di Windows; [[ui:printing.preferences]] apre le impostazioni proprie della stampante. I valori iniziali della finestra si impostano nelle [[settings:print|impostazioni di stampa]].
+
+> Con [[ui:printing.systemDialog]] puoi scegliere anche una stampante che scrive un file, come Microsoft Print to PDF. Questa stampante chiede da sé il nome del file: non scegliere mai il documento aperto, altrimenti viene sostituito dalla sua immagine stampata, in cui testo, note e campi dei moduli non si possono più selezionare né modificare.
 
 # Lettura ad alta voce {#read-aloud}
 
@@ -282,7 +298,17 @@ Mentre lavori, il programma tiene da parte le tue modifiche non salvate. Se si c
 
 Questo si imposta nelle [[settings:saving|impostazioni di salvataggio]], sotto [[ui:settings.saving.autoRecovery]].
 
-> Le modifiche si possono ripristinare solo sullo stesso file, rimasto invariato.
+> Le modifiche si possono ripristinare solo sullo stesso file, rimasto invariato. I documenti protetti da password non vengono mai registrati, quindi le loro modifiche non si possono recuperare: salvali spesso.
+
+## Quando non viene registrato nulla
+
+In questi casi le modifiche non vengono registrate e non si possono ripristinare dopo un arresto anomalo, quindi salva spesso:
+
+- finché [[ui:settings.saving.autoRecovery]] è disattivato;
+- per i documenti protetti da password;
+- quando un altro programma ha modificato il file dopo che è stato aperto qui;
+- quando il recupero è stato attivato mentre il documento aveva già modifiche non salvate: la registrazione inizia al salvataggio successivo;
+- quando la registrazione di un documento diventa molto grande (dopo aver inserito molte pagine da file grandi, per esempio) o sono già conservate le modifiche di 100 documenti: la registrazione si ferma finché il documento non viene salvato.
 
 # Impostazioni {#settings}
 
@@ -293,7 +319,7 @@ Apri le impostazioni con [[icon:Settings]] [[ui:settings.title]] oppure con [[sh
 - [[settings:saving|Salvataggio]]: se [[shortcut:save]] sovrascrive il file o chiede dove salvare, e il recupero delle modifiche.
 - [[settings:notes|Note e firme]]: il tuo nome d’autore, i colori delle nuove note e le firme salvate.
 - [[settings:print|Stampa]]: i valori con cui parte la finestra di stampa.
-- [[settings:shortcuts|Scorciatoie da tastiera]] e [[settings:about|Informazioni]].
+- [[settings:shortcuts|Scorciatoie da tastiera]] e [[settings:about|Informazioni]]. Informazioni mostra la versione e le licenze, con un collegamento al [[ui:about.sourceCode]] del programma, che si apre nel tuo browser.
 
 # Domande e risposte {#faq}
 
@@ -303,25 +329,35 @@ Sì. Note, annotazioni, disegni e firme vengono salvati nel PDF come annotazioni
 
 ## Perché il file Word sembra un po’ diverso?
 
-Un PDF registra dove si trova ogni lettera sulla pagina; un file Word registra paragrafi che scorrono. La conversione ricostruisce i paragrafi, quindi le pagine con più colonne, le tabelle o le immagini libere potrebbero non essere conserva esattamente.
+Un PDF registra dove si trova ogni lettera sulla pagina; un file Word registra paragrafi che scorrono. La conversione ricostruisce i paragrafi, quindi le pagine con più colonne, le tabelle o le immagini libere potrebbero non essere conservate esattamente.
 
 ## Come rendo questo il programma PDF predefinito?
 
 Apri le [[settings:general|impostazioni generali]] e scegli [[ui:settings.general.defaultAppButton]] sotto [[ui:settings.general.defaultApp]]. Windows apre quindi la pagina in cui scegli quale programma apre i file PDF.
 
+## Come disinstallo il programma?
+
+Apri le [[settings:general|impostazioni generali]] e scegli [[ui:uninstall.button]] in fondo. Il programma chiede delle modifiche non salvate e si chiude, poi si apre il programma di disinstallazione; non viene rimosso nulla finché non confermi lì. Se hai installato il programma dal Microsoft Store, il pulsante è [[ui:uninstall.openApps]]: si apre l’elenco delle app installate di Windows, dove cerchi il programma e scegli Disinstalla.
+
+I tuoi documenti non vengono mai eliminati. Il programma di disinstallazione elimina le impostazioni e le firme salvate solo se lo chiedi. Con la versione dello Store, Windows le elimina insieme al programma.
+
 ## Perché il mio modulo non calcola?
 
 Alcuni moduli sommano i campi con script all’interno del PDF. Per sicurezza il programma non esegue script nei file PDF, quindi tali campi mantengono il valore presente nel file. Compilali tu, oppure usa un programma che esegue gli script dei moduli.
 
-## Come aggiungo una voce turca?
+## Come aggiungo una voce per un’altra lingua?
 
-1. Apri Impostazioni di Windows, poi Ora e lingua, poi Voce.
-2. Sotto le voci scegli Aggiungi voci, poi Turco.
+1. Apri Impostazioni di Windows, poi Data/ora e lingua, poi la pagina sulla voce (Riconoscimento vocale o Comandi vocali).
+2. Sotto le voci scegli Aggiungi voci, poi la lingua che vuoi.
 3. Quando è installata, sceglila nelle [[settings:view|impostazioni di visualizzazione]]. Riavvia il programma se non è ancora nell’elenco.
 
 ## Serve internet, i miei file vengono inviati da qualche parte?
 
 No. Il programma funziona senza internet e non invia nulla: né documenti né dati d’uso. Solo i collegamenti su cui fai clic, come la pagina di download di LibreOffice, si aprono nel tuo browser.
+
+## Come posso valutare il programma?
+
+Apri [[settings:about|Informazioni]] nelle impostazioni e scegli [[ui:about.rate]]. Il Microsoft Store si apre sulla pagina del programma, dove puoi dare le stelle e scrivere una recensione. Il programma non ti chiede mai una valutazione di sua iniziativa.
 
 # Scorciatoie da tastiera {#shortcuts}
 

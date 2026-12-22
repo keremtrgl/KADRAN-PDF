@@ -309,7 +309,13 @@ export function NewSignature({ saveLabel, onSave, onCancel }: NewSignatureProps)
               data-signature-canvas=""
               width={DRAW_WIDTH * DRAW_SCALE}
               height={DRAW_HEIGHT * DRAW_SCALE}
-              style={{ width: DRAW_WIDTH, height: DRAW_HEIGHT, touchAction: 'none' }}
+              // In a narrow window the pad is smaller, in the same shape (canvasPoint measures it).
+              style={{
+                width: DRAW_WIDTH,
+                maxWidth: '100%',
+                aspectRatio: `${DRAW_WIDTH} / ${DRAW_HEIGHT}`,
+                touchAction: 'none'
+              }}
               onPointerDown={(e) => {
                 if (e.button !== 0) return
                 e.preventDefault()
@@ -379,11 +385,11 @@ export function NewSignature({ saveLabel, onSave, onCancel }: NewSignatureProps)
         )}
       </div>
       <div className="dialog-actions">
-        <button type="button" className="button button-primary" disabled={!ready} onClick={() => void save()}>
-          {saveLabel}
-        </button>
         <button type="button" className="button" onClick={onCancel}>
           {t('signature.cancel')}
+        </button>
+        <button type="button" className="button button-primary" disabled={!ready} onClick={() => void save()}>
+          {saveLabel}
         </button>
       </div>
     </>

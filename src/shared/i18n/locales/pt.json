@@ -22,6 +22,7 @@
     "prevPage": "Página anterior",
     "nextPage": "Próxima página",
     "pageNumber": "Número da página",
+    "noSuchPage": "Essa página não existe. A última página é a {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Reduzir",
     "zoomIn": "Ampliar",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Fechar {{name}}",
     "list": "Documentos abertos",
-    "unsavedName": "{{name}}, alterações não salvas"
+    "unsavedName": "{{name}}, alterações não salvas",
+    "copyPath": "Copiar caminho",
+    "pathCopied": "Caminho copiado para a área de transferência."
   },
   "split": {
     "menu": "Lado a lado",
@@ -128,6 +131,7 @@
     "wrong": "Senha incorreta. Tente novamente."
   },
   "print": {
+    "fileName": "{{name}} - impresso",
     "preparing": "Preparando a impressão… {{done}}/{{total}}",
     "printing": "Imprimindo…",
     "cancel": "Cancelar",
@@ -193,7 +197,7 @@
     "bookletOneSided": "Esta impressora imprime somente em um lado: cada lado do livreto sai em uma folha separada.",
     "color": "Cor",
     "colors": {
-      "color": "Cor",
+      "color": "Colorido",
       "grey": "Preto e branco"
     },
     "noColor": "Esta impressora imprime somente em preto e branco.",
@@ -219,8 +223,15 @@
     "closeTab": "Fechar a guia",
     "repaired": "O arquivo estava danificado e foi reparado para poder ser aberto."
   },
+  "reopen": {
+    "loaded": "“{{name}}” foi alterado no disco. A nova versão está sendo exibida.",
+    "unsaved": "“{{name}}” foi alterado no disco. A guia ainda mostra a sua versão, porque ela tem alterações não salvas. Para ver a nova versão, salve a sua com outro nome com Salvar como e depois abra o arquivo novamente.",
+    "notLoaded": "Não é possível carregar “{{name}}” no momento. A guia ainda mostra a versão antiga. Abra o arquivo novamente daqui a pouco.",
+    "password": "“{{name}}” foi alterado no disco, e a nova versão precisa de uma senha. A guia ainda mostra a versão antiga. Para ver a nova, feche a guia e abra o arquivo novamente.",
+    "notPdf": "“{{name}}” foi alterado no disco. Não foi possível abrir a nova versão: ela pode estar danificada ou não ser um PDF. A guia ainda mostra a versão antiga."
+  },
   "notice": {
-    "dismiss": "Ignorar"
+    "dismiss": "Fechar"
   },
   "keys": {
     "ctrl": "Ctrl",
@@ -430,6 +441,7 @@
     "discardAll": "Descartar tudo",
     "later": "Mais tarde",
     "missing": "O arquivo não está mais lá, por isso as alterações não podem ser restauradas.",
+    "unreachable": "O arquivo não está acessível no momento, por isso as alterações ainda não podem ser restauradas. Escolha Mais tarde para tentar de novo na próxima inicialização.",
     "changed": "O arquivo foi alterado desde então, por isso as alterações não podem ser restauradas nele.",
     "truncated": "O registro destas alterações está incompleto, por isso elas não podem ser restauradas.",
     "failed": "Não foi possível restaurar as alterações em “{{name}}”.",
@@ -490,6 +502,7 @@
       "label": "Mesclar arquivos",
       "title": "Mesclar arquivos",
       "list": "Arquivos a mesclar",
+      "empty": "Adicione os PDFs a mesclar e coloque-os em ordem.",
       "thisDocument": "Este documento",
       "add": "Adicionar arquivos…",
       "up": "Mover para cima",
@@ -549,6 +562,7 @@
       "noComma": "Uma senha não pode conter vírgula.",
       "same": "As duas senhas precisam ser diferentes.",
       "mismatch": "As senhas não coincidem.",
+      "needBoth": "As duas senhas são necessárias: uma para abrir o arquivo, a do proprietário para alterar as permissões.",
       "length": "Uma senha pode ter no máximo 64 caracteres.",
       "run": "Salvar cópia",
       "fileName": "{{name}} - protegido",
@@ -600,6 +614,7 @@
     "progressPercent": "Convertendo… {{percent}}%",
     "finishedAnyway": "A conversão já havia terminado; o arquivo foi salvo como “{{name}}”.",
     "stop": "Parar",
+    "stopping": "Parando…",
     "showInFolder": "Mostrar na pasta",
     "showFailed": "Não foi possível mostrar a pasta.",
     "close": "Fechar",
@@ -635,6 +650,7 @@
       "label": "Converter para Word",
       "layoutNote": "Páginas com várias colunas, tabelas e imagens flutuantes podem não ser mantidas exatamente.",
       "run": "Converter",
+      "analysing": "Analisando as páginas…",
       "done": "Arquivo do Word salvo como “{{name}}”.",
       "skipped": "“{{name}}” foi salvo, mas estas páginas não puderam ser convertidas: {{pages}}.",
       "encrypted": "O documento está protegido por senha. Remova a senha primeiro.",
@@ -800,6 +816,7 @@
         "prevPage": "Página anterior",
         "firstPage": "Primeira página",
         "lastPage": "Última página",
+        "goToPage": "Ir para a página",
         "find": "Pesquisar no documento",
         "addBookmark": "Marcar a página",
         "undo": "Desfazer",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Desinstalar o {{product}}",
+    "hint": "O {{product}} é fechado e o desinstalador é aberto. Nada é removido até você confirmar nele.",
+    "storeHint": "Abre a lista de aplicativos instalados do Windows. Encontre o {{product}} e escolha Desinstalar.",
+    "button": "Desinstalar…",
+    "openApps": "Abrir aplicativos instalados",
+    "question": "Fechar o {{product}} e abrir o desinstalador?",
+    "text": "Se houver alterações não salvas, você será perguntado antes. Seus documentos não são excluídos. No desinstalador, você escolhe se suas configurações e assinaturas também serão excluídas.",
+    "confirm": "Fechar e continuar",
+    "cancel": "Cancelar",
+    "busy": "O {{product}} não pode ser fechado enquanto a janela de impressão está aberta. Termine de imprimir e tente novamente.",
+    "missing": "O desinstalador não foi encontrado. Você pode desinstalar o {{product}} na lista de aplicativos instalados do Windows.",
+    "settingsFailed": "Não foi possível abrir as Configurações do Windows. Abra Configurações no menu Iniciar e vá para Aplicativos.",
+    "notStarted": {
+      "message": "Não foi possível iniciar o desinstalador.",
+      "detail": "O {{product}} continua instalado. Você pode desinstalá-lo na lista de aplicativos instalados do Windows.",
+      "openApps": "Abrir aplicativos instalados",
+      "close": "Fechar"
+    }
+  },
   "about": {
     "tab": "Sobre",
     "version": "Versão",
     "license": "Licença: {{license}}",
     "sourceCode": "Código-fonte",
+    "rate": "Avaliar o {{product}} na Microsoft Store",
     "components": "Componentes de terceiros",
     "componentLicense": "Licença",
     "website": "Site",

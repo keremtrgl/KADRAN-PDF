@@ -22,6 +22,7 @@
     "prevPage": "Poprzednia strona",
     "nextPage": "Następna strona",
     "pageNumber": "Numer strony",
+    "noSuchPage": "Nie ma takiej strony. Ostatnia strona to {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Pomniejsz",
     "zoomIn": "Powiększ",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Zamknij: {{name}}",
     "list": "Otwarte dokumenty",
-    "unsavedName": "{{name}}, niezapisane zmiany"
+    "unsavedName": "{{name}}, niezapisane zmiany",
+    "copyPath": "Kopiuj ścieżkę",
+    "pathCopied": "Skopiowano ścieżkę do schowka."
   },
   "split": {
     "menu": "Obok siebie",
@@ -128,6 +131,7 @@
     "wrong": "Nieprawidłowe hasło. Spróbuj ponownie."
   },
   "print": {
+    "fileName": "{{name}} - wydrukowany",
     "preparing": "Przygotowywanie do drukowania… {{done}}/{{total}}",
     "printing": "Drukowanie…",
     "cancel": "Anuluj",
@@ -219,8 +223,15 @@
     "closeTab": "Zamknij kartę",
     "repaired": "Plik był uszkodzony i został naprawiony, aby można go było otworzyć."
   },
+  "reopen": {
+    "loaded": "Plik „{{name}}” zmienił się na dysku. Wyświetlana jest nowa wersja.",
+    "unsaved": "Plik „{{name}}” zmienił się na dysku. Karta nadal pokazuje Twoją wersję, ponieważ zawiera ona niezapisane zmiany. Aby zobaczyć nową wersję, zapisz swoją pod inną nazwą za pomocą polecenia Zapisz jako, a następnie ponownie otwórz plik.",
+    "notLoaded": "Nie można teraz wczytać pliku „{{name}}”. Karta nadal pokazuje starą wersję. Otwórz plik ponownie za chwilę.",
+    "password": "Plik „{{name}}” zmienił się na dysku, a nowa wersja wymaga hasła. Karta nadal pokazuje starą wersję. Aby zobaczyć nową, zamknij kartę i ponownie otwórz plik.",
+    "notPdf": "Plik „{{name}}” zmienił się na dysku. Nie można otworzyć nowej wersji: może być uszkodzona lub nie jest plikiem PDF. Karta nadal pokazuje starą wersję."
+  },
   "notice": {
-    "dismiss": "Odrzuć"
+    "dismiss": "Zamknij"
   },
   "keys": {
     "ctrl": "Ctrl",
@@ -430,6 +441,7 @@
     "discardAll": "Odrzuć wszystkie",
     "later": "Później",
     "missing": "Pliku już nie ma, więc nie można przywrócić zmian.",
+    "unreachable": "Plik jest teraz niedostępny, więc nie można jeszcze przywrócić zmian. Wybierz Później, aby spróbować ponownie przy następnym uruchomieniu.",
     "changed": "Plik od tego czasu się zmienił, więc nie można przywrócić w nim zmian.",
     "truncated": "Zapis tych zmian jest niekompletny, więc nie można ich przywrócić.",
     "failed": "Nie można przywrócić zmian w pliku „{{name}}”.",
@@ -490,6 +502,7 @@
       "label": "Scal pliki",
       "title": "Scalanie plików",
       "list": "Pliki do scalenia",
+      "empty": "Dodaj pliki PDF do scalenia, a potem ustaw ich kolejność.",
       "thisDocument": "Ten dokument",
       "add": "Dodaj pliki…",
       "up": "Przenieś w górę",
@@ -549,6 +562,7 @@
       "noComma": "Hasło nie może zawierać przecinka.",
       "same": "Oba hasła muszą być różne.",
       "mismatch": "Hasła nie są zgodne.",
+      "needBoth": "Potrzebne są oba hasła: jedno do otwarcia pliku, hasło właściciela do zmiany uprawnień.",
       "length": "Hasło może mieć maksymalnie 64 znaki.",
       "run": "Zapisz kopię",
       "fileName": "{{name}} - chroniony",
@@ -600,6 +614,7 @@
     "progressPercent": "Konwertowanie… {{percent}}%",
     "finishedAnyway": "Konwersja była już zakończona; plik zapisano jako „{{name}}”.",
     "stop": "Zatrzymaj",
+    "stopping": "Zatrzymywanie…",
     "showInFolder": "Pokaż w folderze",
     "showFailed": "Nie można pokazać folderu.",
     "close": "Zamknij",
@@ -635,6 +650,7 @@
       "label": "Konwertuj na Word",
       "layoutNote": "Strony z kilkoma kolumnami, tabelami i swobodnie rozmieszczonymi obrazami mogą nie zostać dokładnie odwzorowane.",
       "run": "Konwertuj",
+      "analysing": "Analizowanie stron…",
       "done": "Plik programu Word zapisano jako „{{name}}”.",
       "skipped": "Plik „{{name}}” został zapisany, ale nie można było przekonwertować tych stron: {{pages}}.",
       "encrypted": "Dokument jest chroniony hasłem. Najpierw usuń hasło.",
@@ -800,6 +816,7 @@
         "prevPage": "Poprzednia strona",
         "firstPage": "Pierwsza strona",
         "lastPage": "Ostatnia strona",
+        "goToPage": "Przejdź do strony",
         "find": "Wyszukaj w dokumencie",
         "addBookmark": "Dodaj zakładkę do strony",
         "undo": "Cofnij",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Odinstaluj program {{product}}",
+    "hint": "Program {{product}} zostanie zamknięty i otworzy się jego dezinstalator. Nic nie zostanie usunięte, dopóki tego tam nie potwierdzisz.",
+    "storeHint": "Otwiera listę zainstalowanych aplikacji systemu Windows. Znajdź na niej {{product}} i wybierz „Odinstaluj”.",
+    "button": "Odinstaluj…",
+    "openApps": "Otwórz zainstalowane aplikacje",
+    "question": "Czy zamknąć program {{product}} i otworzyć dezinstalator?",
+    "text": "Jeśli są niezapisane zmiany, najpierw pojawi się pytanie o nie. Twoje dokumenty nie zostaną usunięte. O tym, czy usunąć także ustawienia i podpisy, decydujesz w dezinstalatorze.",
+    "confirm": "Zamknij i kontynuuj",
+    "cancel": "Anuluj",
+    "busy": "Nie można zamknąć programu {{product}}, gdy otwarte jest okno drukowania. Najpierw zakończ drukowanie, a potem spróbuj ponownie.",
+    "missing": "Nie znaleziono dezinstalatora. Program {{product}} można odinstalować z listy zainstalowanych aplikacji systemu Windows.",
+    "settingsFailed": "Nie można otworzyć Ustawień systemu Windows. Otwórz Ustawienia z menu Start i przejdź do sekcji Aplikacje.",
+    "notStarted": {
+      "message": "Nie można uruchomić dezinstalatora.",
+      "detail": "Program {{product}} jest nadal zainstalowany. Można go odinstalować z listy zainstalowanych aplikacji systemu Windows.",
+      "openApps": "Otwórz zainstalowane aplikacje",
+      "close": "Zamknij"
+    }
+  },
   "about": {
     "tab": "Informacje",
     "version": "Wersja",
     "license": "Licencja: {{license}}",
     "sourceCode": "Kod źródłowy",
+    "rate": "Oceń {{product}} w Microsoft Store",
     "components": "Składniki innych firm",
     "componentLicense": "Licencja",
     "website": "Witryna internetowa",

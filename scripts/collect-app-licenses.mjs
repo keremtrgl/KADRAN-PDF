@@ -1,12 +1,15 @@
 // Collects the licences the About tab shows, as the renderer is built.
 //
 // Only texts already here are used, nothing is downloaded: the program's
-// own licence (the repository's LICENSE, its SPDX id from package.json) and
+// own licence (the repository's LICENSE, its SPDX id from package.json),
 // the licence file of each npm package the app ships (package.json's
-// dependencies and electron, from node_modules). Every entry of
-// src/shared/third-party.json, app and converter, is listed; the others
-// have no text here yet (they are to be fetched later) and the About tab
-// shows their SPDX id and address instead.
+// dependencies and electron, from node_modules) and, for every other entry
+// of src/shared/third-party.json, the files its `texts` names (paths in
+// the repository: licenses/, or node_modules). Several files are shown one
+// after the other. An entry with neither has no text, and the About tab
+// shows its SPDX id and address instead; tests/unit/thirdParty.test.ts keeps
+// the list of those. An entry's `notices` (credits its licence asks to
+// be shown) are passed on as they are.
 //
 // The renderer gets the result through the virtual module
 // `virtual:app-licenses` (appLicenses, the Vite plugin below), which only
@@ -44,9 +47,26 @@ export function collectAppLicenses(root) {
   const npm = new Set([...Object.keys(pkg.dependencies ?? {}), 'electron'])
   const files = [pkgPath, programPath, listPath]
 
-  const components = entries.map(({ part, name, version, license, url, source }) => {
-    const component = { part, name, version, license, url, ...(source === undefined ? {} : { source }) }
-    if (part !== 'app' || !npm.has(name)) return component
+  const components = entries.map(({ part, name, version, license, url, source, texts, notices }) => {
+    const component = {
+      part,
+      name,
+      version,
+      license,
+      url,
+      ...(source === undefined ? {} : { source }),
+      ...(notices === undefined ? {} : { notices })
+    }
+    if (part !== 'app' || !npm.has(name)) {
+      if (texts === undefined || texts.length === 0) return component
+      const paths = texts.map((path) => join(root, path))
+      for (const path of paths) {
+        if (!existsSync(path)) throw new Error(`collect-app-licenses: ${name} names ${path}, which is missing`)
+      }
+      files.push(...paths)
+      const read = paths.map(readText)
+      return { ...component, text: read.length === 1 ? read[0] : read.map((t) => t.replace(/\s+$/, '')).join('\n\n\n') + '\n' }
+    }
     const file = licenceFile(join(root, 'node_modules', name))
     if (file === null) throw new Error(`collect-app-licenses: ${name} has no licence file in node_modules`)
     files.push(file)

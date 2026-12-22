@@ -28,6 +28,13 @@ function exposeApi(): void {
     for (const listener of listeners) listener(paths)
   })
 
+  // A PDF named on a command line is not there; the app's page listens before it asks for its startup paths.
+  const missingListeners = new Set<() => void>()
+
+  ipcRenderer.on(IPC.fileMissing, () => {
+    for (const listener of missingListeners) listener()
+  })
+
   // The window's full screen, kept from the start: the page may subscribe
   // after the main process told it (a reload while in full screen).
   const fullscreenListeners = new Set<(on: boolean) => void>()
@@ -83,6 +90,7 @@ function exposeApi(): void {
   const api: Api = {
     openFileDialog: () => ipcRenderer.invoke(IPC.openFileDialog),
     readFile: (path) => ipcRenderer.invoke(IPC.readFile, path),
+    fileStamp: (path) => ipcRenderer.invoke(IPC.fileStamp, path),
     saveFile: (req) => ipcRenderer.invoke(IPC.saveFile, req),
     showSaveDialog: (suggestedPath) => ipcRenderer.invoke(IPC.saveDialog, suggestedPath),
     pathForDroppedFile: (file) => {
@@ -97,7 +105,13 @@ function exposeApi(): void {
     getSystemLocales: () => ipcRenderer.invoke(IPC.getSystemLocales),
     // Nothing of what the page passes goes on: main opens one fixed address.
     openDefaultApps: () => ipcRenderer.invoke(IPC.openDefaultApps),
+    // None of these takes an argument: which file and which address are main's own.
+    getInstallKind: () => ipcRenderer.invoke(IPC.getInstallKind),
+    uninstallApp: () => ipcRenderer.invoke(IPC.uninstallApp),
+    openInstalledApps: () => ipcRenderer.invoke(IPC.openInstalledApps),
     getVersion: () => ipcRenderer.invoke(IPC.getVersion),
+    // Only the name goes: main opens its own fixed address.
+    openAboutLink: (link) => ipcRenderer.invoke(IPC.openAboutLink, link),
     getRecent: () => ipcRenderer.invoke(IPC.getRecent),
     removeRecent: (path) => ipcRenderer.invoke(IPC.removeRecent, path),
     getStartupPaths: () => ipcRenderer.invoke(IPC.getStartupPaths),
@@ -110,6 +124,12 @@ function exposeApi(): void {
       }
       return () => {
         listeners.delete(cb)
+      }
+    },
+    onFileMissing: (cb) => {
+      missingListeners.add(cb)
+      return () => {
+        missingListeners.delete(cb)
       }
     },
     reportTabs: (tabs, active) => ipcRenderer.send(IPC.reportTabs, { tabs, active }),
@@ -159,8 +179,8 @@ function exposeApi(): void {
     openImageFile: () => ipcRenderer.invoke(IPC.openImageFile),
     getBookmarks: (path) => ipcRenderer.invoke(IPC.getBookmarks, path),
     setBookmarks: (path, items) => ipcRenderer.invoke(IPC.setBookmarks, path, items),
-    saveExport: (kind, suggestedName, bytes, docPath) =>
-      ipcRenderer.invoke(IPC.saveExport, kind, suggestedName, bytes, docPath),
+    saveExport: (kind, suggestedName, bytes, docPath, sources) =>
+      ipcRenderer.invoke(IPC.saveExport, kind, suggestedName, bytes, docPath, ...(sources ? [sources] : [])),
     pickPdfs: (multi) => ipcRenderer.invoke(IPC.pickPdfs, multi),
     saveSplit: (baseName, parts, docPath) => ipcRenderer.invoke(IPC.saveSplit, baseName, parts, docPath),
     openWritten: (path) => ipcRenderer.invoke(IPC.openWritten, path),

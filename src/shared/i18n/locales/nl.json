@@ -22,6 +22,7 @@
     "prevPage": "Vorige pagina",
     "nextPage": "Volgende pagina",
     "pageNumber": "Paginanummer",
+    "noSuchPage": "Die pagina bestaat niet. De laatste pagina is {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Uitzoomen",
     "zoomIn": "Inzoomen",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "{{name}} sluiten",
     "list": "Geopende documenten",
-    "unsavedName": "{{name}}, niet-opgeslagen wijzigingen"
+    "unsavedName": "{{name}}, niet-opgeslagen wijzigingen",
+    "copyPath": "Pad kopiëren",
+    "pathCopied": "Pad gekopieerd naar het klembord."
   },
   "split": {
     "menu": "Naast elkaar",
@@ -128,6 +131,7 @@
     "wrong": "Onjuist wachtwoord. Probeer het opnieuw."
   },
   "print": {
+    "fileName": "{{name}} - afgedrukt",
     "preparing": "Afdrukken voorbereiden… {{done}}/{{total}}",
     "printing": "Afdrukken…",
     "cancel": "Annuleren",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Alleen PDF-bestanden kunnen worden geopend.",
     "closeTab": "Tabblad sluiten",
     "repaired": "Het bestand was beschadigd en is hersteld om het te kunnen openen."
+  },
+  "reopen": {
+    "loaded": "“{{name}}” is op de schijf gewijzigd. De nieuwe versie wordt weergegeven.",
+    "unsaved": "“{{name}}” is op de schijf gewijzigd. Het tabblad toont nog jouw versie, omdat die niet-opgeslagen wijzigingen heeft. Sla je versie onder een andere naam op met Opslaan als en open het bestand daarna opnieuw om de nieuwe versie te zien.",
+    "notLoaded": "“{{name}}” kan nu niet worden geladen. Het tabblad toont nog de oude versie. Open het bestand over een ogenblik opnieuw.",
+    "password": "“{{name}}” is op de schijf gewijzigd en voor de nieuwe versie is een wachtwoord nodig. Het tabblad toont nog de oude versie. Sluit het tabblad en open het bestand opnieuw om de nieuwe te zien.",
+    "notPdf": "“{{name}}” is op de schijf gewijzigd. De nieuwe versie kan niet worden geopend: die is mogelijk beschadigd of geen PDF. Het tabblad toont nog de oude versie."
   },
   "notice": {
     "dismiss": "Sluiten"
@@ -430,6 +441,7 @@
     "discardAll": "Alles weggooien",
     "later": "Later",
     "missing": "Het bestand is er niet meer, dus de wijzigingen kunnen niet worden hersteld.",
+    "unreachable": "Het bestand is nu niet bereikbaar, dus de wijzigingen kunnen nog niet worden hersteld. Kies Later om het bij de volgende start opnieuw te proberen.",
     "changed": "Het bestand is sindsdien gewijzigd, dus de wijzigingen kunnen er niet op worden hersteld.",
     "truncated": "De registratie van deze wijzigingen is onvolledig, dus ze kunnen niet worden hersteld.",
     "failed": "De wijzigingen in “{{name}}” kunnen niet worden hersteld.",
@@ -490,6 +502,7 @@
       "label": "Bestanden samenvoegen",
       "title": "Bestanden samenvoegen",
       "list": "Samen te voegen bestanden",
+      "empty": "Voeg de PDF’s toe die je wilt samenvoegen en zet ze in de juiste volgorde.",
       "thisDocument": "Dit document",
       "add": "Bestanden toevoegen…",
       "up": "Omhoog",
@@ -549,6 +562,7 @@
       "noComma": "Een wachtwoord mag geen komma bevatten.",
       "same": "De twee wachtwoorden moeten verschillend zijn.",
       "mismatch": "De wachtwoorden komen niet overeen.",
+      "needBoth": "Beide wachtwoorden zijn nodig: het ene om het bestand te openen, het eigenaarswachtwoord om te wijzigen wat is toegestaan.",
       "length": "Een wachtwoord mag maximaal 64 tekens bevatten.",
       "run": "Kopie opslaan",
       "fileName": "{{name}} - beveiligd",
@@ -600,6 +614,7 @@
     "progressPercent": "Converteren… {{percent}}%",
     "finishedAnyway": "De conversie was al voltooid; het bestand is opgeslagen als “{{name}}”.",
     "stop": "Stoppen",
+    "stopping": "Bezig met stoppen…",
     "showInFolder": "Weergeven in map",
     "showFailed": "De map kan niet worden weergegeven.",
     "close": "Sluiten",
@@ -635,6 +650,7 @@
       "label": "Converteren naar Word",
       "layoutNote": "Pagina's met meerdere kolommen, tabellen en zwevende afbeeldingen blijven mogelijk niet precies behouden.",
       "run": "Converteren",
+      "analysing": "Pagina's analyseren…",
       "done": "Word-bestand opgeslagen als “{{name}}”.",
       "skipped": "“{{name}}” is opgeslagen, maar deze pagina's konden niet worden geconverteerd: {{pages}}.",
       "encrypted": "Het document is beveiligd met een wachtwoord. Verwijder eerst het wachtwoord.",
@@ -800,6 +816,7 @@
         "prevPage": "Vorige pagina",
         "firstPage": "Eerste pagina",
         "lastPage": "Laatste pagina",
+        "goToPage": "Naar een pagina gaan",
         "find": "Zoeken in het document",
         "addBookmark": "Bladwijzer voor de pagina maken",
         "undo": "Ongedaan maken",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "{{product}} verwijderen",
+    "hint": "{{product}} wordt gesloten en het verwijderprogramma wordt geopend. Er wordt niets verwijderd totdat je dat daar bevestigt.",
+    "storeHint": "Opent de lijst met geïnstalleerde apps van Windows. Zoek daar {{product}} en kies Verwijderen.",
+    "button": "Verwijderen…",
+    "openApps": "Geïnstalleerde apps openen",
+    "question": "{{product}} sluiten en het verwijderprogramma openen?",
+    "text": "Bij niet-opgeslagen wijzigingen wordt eerst gevraagd wat je wilt doen. Je documenten worden niet verwijderd. In het verwijderprogramma kies je of ook je instellingen en handtekeningen worden verwijderd.",
+    "confirm": "Sluiten en doorgaan",
+    "cancel": "Annuleren",
+    "busy": "{{product}} kan niet worden gesloten zolang het afdrukvenster open is. Rond eerst het afdrukken af en probeer het dan opnieuw.",
+    "missing": "Het verwijderprogramma is niet gevonden. Je kunt {{product}} verwijderen via de lijst met geïnstalleerde apps van Windows.",
+    "settingsFailed": "De instellingen van Windows kunnen niet worden geopend. Open Instellingen via het menu Start en ga naar Apps.",
+    "notStarted": {
+      "message": "Het verwijderprogramma kan niet worden gestart.",
+      "detail": "{{product}} is nog geïnstalleerd. Je kunt het verwijderen via de lijst met geïnstalleerde apps van Windows.",
+      "openApps": "Geïnstalleerde apps openen",
+      "close": "Sluiten"
+    }
+  },
   "about": {
     "tab": "Info",
     "version": "Versie",
     "license": "Licentie: {{license}}",
     "sourceCode": "Broncode",
+    "rate": "{{product}} beoordelen in de Microsoft Store",
     "components": "Onderdelen van derden",
     "componentLicense": "Licentie",
     "website": "Website",

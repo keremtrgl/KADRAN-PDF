@@ -22,6 +22,7 @@
     "prevPage": "上一页",
     "nextPage": "下一页",
     "pageNumber": "页码",
+    "noSuchPage": "没有该页。最后一页是第 {{total}} 页。",
     "pageCount": "/ {{total}}",
     "zoomOut": "缩小",
     "zoomIn": "放大",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "关闭 {{name}}",
     "list": "打开的文档",
-    "unsavedName": "{{name}}，有未保存的更改"
+    "unsavedName": "{{name}}，有未保存的更改",
+    "copyPath": "复制路径",
+    "pathCopied": "已将路径复制到剪贴板。"
   },
   "split": {
     "menu": "并排",
@@ -128,6 +131,7 @@
     "wrong": "密码错误。请重试。"
   },
   "print": {
+    "fileName": "{{name}} - 已打印",
     "preparing": "正在准备打印… {{done}}/{{total}}",
     "printing": "正在打印…",
     "cancel": "取消",
@@ -218,6 +222,13 @@
     "notPdfDrop": "只能打开 PDF 文件。",
     "closeTab": "关闭标签页",
     "repaired": "该文件已损坏，已对其进行修复以便打开。"
+  },
+  "reopen": {
+    "loaded": "“{{name}}”在磁盘上已更改。现在显示的是新版本。",
+    "unsaved": "“{{name}}”在磁盘上已更改。由于有未保存的更改，标签页仍显示你的版本。要查看新版本，请使用“另存为”将你的版本以其他名称保存，然后重新打开该文件。",
+    "notLoaded": "现在无法加载“{{name}}”。标签页仍显示旧版本。请稍后重新打开该文件。",
+    "password": "“{{name}}”在磁盘上已更改，新版本需要密码。标签页仍显示旧版本。要查看新版本，请关闭标签页，然后重新打开该文件。",
+    "notPdf": "“{{name}}”在磁盘上已更改。无法打开新版本：它可能已损坏，或者不是 PDF 文件。标签页仍显示旧版本。"
   },
   "notice": {
     "dismiss": "关闭"
@@ -430,6 +441,7 @@
     "discardAll": "全部放弃",
     "later": "稍后",
     "missing": "该文件已不存在，因此无法还原更改。",
+    "unreachable": "目前无法访问该文件，因此暂时无法还原更改。请选择“稍后”，以便在下次启动时重试。",
     "changed": "该文件此后已发生更改，因此无法将更改还原到该文件上。",
     "truncated": "这些更改的记录不完整，因此无法还原。",
     "failed": "无法还原对“{{name}}”的更改。",
@@ -490,6 +502,7 @@
       "label": "合并文件",
       "title": "合并文件",
       "list": "要合并的文件",
+      "empty": "添加要合并的 PDF，然后排好顺序。",
       "thisDocument": "此文档",
       "add": "添加文件…",
       "up": "上移",
@@ -549,6 +562,7 @@
       "noComma": "密码不能包含逗号。",
       "same": "两个密码必须不同。",
       "mismatch": "密码不匹配。",
+      "needBoth": "两个密码都需要：一个用于打开文件，所有者密码用于更改权限。",
       "length": "密码最多可包含 64 个字符。",
       "run": "保存副本",
       "fileName": "{{name}} - 已保护",
@@ -600,6 +614,7 @@
     "progressPercent": "正在转换… {{percent}}%",
     "finishedAnyway": "转换已完成；文件已保存为“{{name}}”。",
     "stop": "停止",
+    "stopping": "正在停止…",
     "showInFolder": "在文件夹中显示",
     "showFailed": "无法显示该文件夹。",
     "close": "关闭",
@@ -635,6 +650,7 @@
       "label": "转换为 Word",
       "layoutNote": "包含多栏、表格和浮动图像的页面可能无法完全保持原样。",
       "run": "转换",
+      "analysing": "正在分析页面…",
       "done": "Word 文件已保存为“{{name}}”。",
       "skipped": "“{{name}}”已保存，但以下页面无法转换：{{pages}}。",
       "encrypted": "文档受密码保护。请先删除密码。",
@@ -800,6 +816,7 @@
         "prevPage": "上一页",
         "firstPage": "第一页",
         "lastPage": "最后一页",
+        "goToPage": "转到页面",
         "find": "搜索文档",
         "addBookmark": "为页面添加书签",
         "undo": "撤消",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "卸载 {{product}}",
+    "hint": "{{product}} 会关闭，并打开卸载程序。在你于卸载程序中确认之前，不会删除任何内容。",
+    "storeHint": "打开 Windows 的“安装的应用”列表。请在其中找到 {{product}}，然后选择“卸载”。",
+    "button": "卸载…",
+    "openApps": "打开安装的应用",
+    "question": "要关闭 {{product}} 并打开卸载程序吗？",
+    "text": "如果有未保存的更改，会先询问你。你的文档不会被删除。是否同时删除你的设置和签名，可在卸载程序中选择。",
+    "confirm": "关闭并继续",
+    "cancel": "取消",
+    "busy": "打印窗口打开时无法关闭 {{product}}。请先完成打印，然后重试。",
+    "missing": "找不到卸载程序。你可以从 Windows 的“安装的应用”列表中卸载 {{product}}。",
+    "settingsFailed": "无法打开 Windows 设置。请从“开始”菜单打开“设置”，然后转到“应用”。",
+    "notStarted": {
+      "message": "无法启动卸载程序。",
+      "detail": "{{product}} 仍处于安装状态。你可以从 Windows 的“安装的应用”列表中卸载它。",
+      "openApps": "打开安装的应用",
+      "close": "关闭"
+    }
+  },
   "about": {
     "tab": "关于",
     "version": "版本",
     "license": "许可证：{{license}}",
     "sourceCode": "源代码",
+    "rate": "在 Microsoft Store 中为 {{product}} 评分",
     "components": "第三方组件",
     "componentLicense": "许可证",
     "website": "网站",

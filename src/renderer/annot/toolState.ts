@@ -131,11 +131,26 @@ useSettings.subscribe(({ settings }, { settings: before }) => {
   if (!overtaken) useTools.setState({ defaults: { ...stored } })
 })
 
+/** The selected annotation whose text is open for typing, if any (see `keepThroughSave`). */
+let typing: Selection | null = null
+
+/**
+ * While the text of the selected annotation is open for typing (its comment
+ * box, a text box), a save does not drop the selection: the annotation's
+ * layer finds it again in the saved document. Returns the end of it.
+ */
+export function keepThroughSave(selection: Selection): () => void {
+  typing = selection
+  return () => {
+    if (typing === selection) typing = null
+  }
+}
+
 /**
  * Drops the selected annotation of `docId` when its page and id may no
- * longer hold: after a rebase (`epoch`: ids may have changed), after the
- * pages moved, went or came (`allRev`: its page may be another page now),
- * and when the caller (the viewer) goes.
+ * longer hold: after a rebase (`epoch`: ids may have changed; but see
+ * `keepThroughSave`), after the pages moved, went or came (`allRev`: its
+ * page may be another page now), and when the caller (the viewer) goes.
  */
 export function useSelectionReset(docId: string, epoch: number, allRev: number): void {
   useEffect(
@@ -143,6 +158,15 @@ export function useSelectionReset(docId: string, epoch: number, allRev: number):
       const { selection, select } = useTools.getState()
       if (selection?.docId === docId) select(null)
     },
-    [docId, epoch, allRev]
+    [docId, allRev]
+  )
+  useEffect(
+    () => () => {
+      const { selection, select } = useTools.getState()
+      if (selection?.docId !== docId) return
+      if (typing?.docId === docId && typing.page === selection.page && typing.id === selection.id) return
+      select(null)
+    },
+    [docId, epoch]
   )
 }

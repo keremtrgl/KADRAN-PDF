@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
 import { lstat, mkdir, open, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, win32 } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -6,10 +7,11 @@ import type { FileStamp, WordToPdfResult } from '../../shared/ipc'
 import { exportDefaultName, MAX_FILE_BYTES, noteWritten } from '../files'
 import { exportTargetRefused, looksLikePdf, nodeSafeSaveFs, writeFileSafely, type SafeSaveFs } from '../safeSave'
 import { readBounded } from '../signatures'
+import { onWake } from '../keepAwake'
 import { newJob, type Job } from './jobs'
 import { cancelRun, claimConversion, releaseConversion, stampOf, type Running } from './pdfToWord'
 import { hasRemoteContent } from './remoteContent'
-import { childEnv, runProcess, type ProtocolLine, type RunOutcome } from './runner'
+import { childEnv, runProcess, type ProtocolLine, type RunHandle, type RunOutcome } from './runner'
 
 /**
  * Word to PDF with a program on the user's computer (§5.4): Microsoft Word,
@@ -267,14 +269,21 @@ export interface OfficeCommand {
 /**
  * Windows PowerShell from System32 running the Word script, with no
  * profile, no prompts and no logo. The paths go in the environment
- * (PDFAPP_IN, PDFAPP_OUT), never on a command line: no quoting, no
- * code page, nothing a path could run.
+ * (PDFAPP_IN, PDFAPP_OUT, and PDFAPP_STOP, the file whose coming asks the
+ * script to stop), never on a command line: no quoting, no code page,
+ * nothing a path could run.
  */
-export function wordCommand(script: string, input: string, output: string, systemRoot: string): OfficeCommand {
+export function wordCommand(
+  script: string,
+  input: string,
+  output: string,
+  systemRoot: string,
+  stop?: string
+): OfficeCommand {
   return {
     command: win32.join(windowsFolder(systemRoot), 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
     args: ['-NoProfile', '-NonInteractive', '-NoLogo', '-ExecutionPolicy', 'Bypass', '-File', script],
-    env: { PDFAPP_IN: input, PDFAPP_OUT: output }
+    env: { PDFAPP_IN: input, PDFAPP_OUT: output, ...(stop === undefined ? {} : { PDFAPP_STOP: stop }) }
   }
 }
 
@@ -334,11 +343,20 @@ export interface WordToPdfDeps {
   run?: typeof runProcess
   /** The longest time the programs of one request may take in all, in ms (180 s). */
   totalMs?: number
+  /** How long the Word script has, once asked to stop, before it is ended (STOP_GRACE_MS). */
+  stopGraceMs?: number
   /** Gets the end of a failed program's stderr, for the developer only. */
   stderr?(tail: string): void
 }
 
 const TOTAL_MS = 180_000
+
+/**
+ * How long the Word script has, once asked to stop (a cancel, the time limit),
+ * to close its own document and let Word go its careful way (word-to-pdf.ps1)
+ * before PowerShell's tree is ended. Word itself is never ended from here.
+ */
+const STOP_GRACE_MS = 15_000
 
 /** The end of a whole PDF: `%%EOF` in its last bytes. */
 const EOF = Buffer.from('%%EOF', 'latin1')
@@ -361,16 +379,9 @@ async function readPdf(path: string): Promise<Uint8Array | null> {
   }
 }
 
-const isPid = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n > 0
-
-/** True when a process with this PID is running now. */
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'EPERM'
-  }
+/** When the programs of one request must be done; moved when the computer wakes. */
+interface Deadline {
+  at: number
 }
 
 /** How one program's run ended: its PDF, or why not. */
@@ -378,11 +389,20 @@ type Attempt = { pdf: Uint8Array } | { stop: 'cancelled' | 'timeout' } | { faile
 
 /**
  * Runs one program, in the time left until `deadline`, and reads its PDF at
- * `output`; nothing runs when that has passed, or after a cancel. The PID a `pid` line
- * names (Word, which DCOM starts outside the script's tree) is killed with
- * it on a cancel or a timeout, when it is running as the line comes. The
- * output counts only after exit 0, a `done` line when `needsDone` (the
- * Word script says it is done; soffice says nothing), and a whole PDF.
+ * `output`; nothing runs when that has passed, or after a cancel. The output
+ * counts only after exit 0, a `done` line when `needsDone` (the Word script
+ * says it is done; soffice says nothing), and a whole PDF.
+ *
+ * LibreOffice is ended with its tree on a cancel or at the deadline. The Word
+ * script (`stopFile` given) is asked to stop instead: the file is created,
+ * and the script, between Word's steps, closes its own document and quits
+ * Word only when nothing else is open in it, or shows it and leaves it to
+ * the user (Windows may have handed it a document the user opened). Only
+ * when it has not ended STOP_GRACE_MS later (stuck in a call to Word) is
+ * PowerShell's tree ended. Word, which DCOM started outside that tree, is
+ * never ended from here, not even by the PID the script reports: whether it
+ * holds a document of the user's cannot be told from outside, and a hidden
+ * Word left behind is better than lost work.
  */
 async function attempt(
   command: OfficeCommand,
@@ -391,20 +411,17 @@ async function attempt(
   job: Job,
   deps: WordToPdfDeps,
   running: Running,
-  deadline: number
+  deadline: Deadline,
+  stopFile?: string
 ): Promise<Attempt> {
   if (running.cancelled) return { stop: 'cancelled' }
   // Never 0 for the runner, where it means no limit.
-  const left = deadline - Date.now()
+  const left = deadline.at - Date.now()
   if (left <= 0) return { stop: 'timeout' }
-  const seen = { done: false, pid: false }
-  let report: ((pid: number) => void) | null = null
+  const grace = deps.stopGraceMs ?? STOP_GRACE_MS
+  const seen = { done: false }
   const onLine = (line: ProtocolLine): void => {
     if (line.type === 'done') seen.done = true
-    else if (line.type === 'pid' && !seen.pid && isPid(line['pid']) && alive(line['pid'])) {
-      seen.pid = true
-      report?.(line['pid'])
-    }
   }
   const handle = (deps.run ?? runProcess)(
     {
@@ -413,18 +430,56 @@ async function attempt(
       env: childEnv(process.env, command.env),
       cwd: job.dir,
       idleMs: 0,
-      totalMs: left
+      // The script's own limit comes first (below); the runner's is the backstop.
+      totalMs: stopFile === undefined ? left : left + grace
     },
     onLine
   )
-  report = (pid) => handle.alsoKill(pid)
-  running.handle = handle
-  // A cancel while the program was being started found no process to kill.
-  if (running.cancelled) handle.cancel()
+  /** Why the script was asked to stop, once it was. */
+  let stopping: 'cancelled' | 'timeout' | null = null
+  let graceTimer: ReturnType<typeof setTimeout> | undefined
+  const askToStop = (why: 'cancelled' | 'timeout'): void => {
+    if (stopping !== null || stopFile === undefined) return
+    stopping = why
+    try {
+      writeFileSync(stopFile, '')
+    } catch {
+      // It cannot be asked: its tree is ended now, Word left as it is.
+      handle.cancel()
+      return
+    }
+    graceTimer = setTimeout(() => handle.cancel(), grace)
+  }
+  let limitTimer = stopFile === undefined ? undefined : setTimeout(() => askToStop('timeout'), left)
+  // The computer woke (the deadline started over, see convert): so does the script's own limit.
+  const offWake = onWake(() => {
+    if (limitTimer === undefined || stopping !== null) return
+    clearTimeout(limitTimer)
+    limitTimer = setTimeout(() => askToStop('timeout'), Math.max(1, deadline.at - Date.now()))
+  })
+  const current: RunHandle =
+    stopFile === undefined
+      ? handle
+      : {
+          get pid() {
+            return handle.pid
+          },
+          done: handle.done,
+          cancel: () => askToStop('cancelled'),
+          alsoKill: (pid) => handle.alsoKill(pid)
+        }
+  running.handle = current
+  // A cancel while the program was being started found no process to stop.
+  if (running.cancelled) current.cancel()
   const outcome: RunOutcome = await handle.done
+  offWake()
+  clearTimeout(limitTimer)
+  clearTimeout(graceTimer)
   running.handle = null
-  if (outcome.kind === 'cancelled' || running.cancelled) return { stop: 'cancelled' }
-  if (outcome.kind === 'timeout') return { stop: 'timeout' }
+  if (running.cancelled || stopping === 'cancelled') return { stop: 'cancelled' }
+  // Before the outcome: a script stuck past the time limit is ended with `cancel` too.
+  if (stopping === 'timeout' || outcome.kind === 'timeout') return { stop: 'timeout' }
+  if (outcome.kind === 'cancelled') return { stop: 'cancelled' }
   if (outcome.kind === 'spawn-failed') return { failed: true }
   if (outcome.code !== 0 || (needsDone && !seen.done)) {
     deps.stderr?.(outcome.stderrTail)
@@ -457,7 +512,8 @@ async function attempt(
  *    file's Mark-of-the-Web. Word runs first (the script, hidden, macros
  *    off, read-only); when it fails in any other way than a cancel or a
  *    timeout, LibreOffice runs, when it is there, in the time Word left. A
- *    cancel or a timeout kills the running program's tree and Word.
+ *    cancel or a timeout ends LibreOffice's tree; the Word script is asked
+ *    to stop and lets Word go itself (see attempt). Word is never ended here.
  * 5. A whole PDF of at most MAX_FILE_BYTES is written to the target, safely
  *    and only when the target is still not refused and still as it was
  *    when the user chose it ('changed-on-disk' otherwise), and noted as this
@@ -559,6 +615,7 @@ async function convert(deps: WordToPdfDeps, running: Running, held: HeldWordFile
   if (running.cancelled) return { ok: false, reason: 'cancelled' }
 
   const job = await newJob()
+  let offWake = (): void => {}
   try {
     const input = job.file(`input.${ext}`)
     await writeFile(input, bytes, { flag: 'wx' })
@@ -566,16 +623,23 @@ async function convert(deps: WordToPdfDeps, running: Running, held: HeldWordFile
     if (mark !== null) await writeFile(markPath(input), mark, { flag: 'wx' })
     if (running.cancelled) return { ok: false, reason: 'cancelled' }
 
-    const deadline = Date.now() + (deps.totalMs ?? TOTAL_MS)
+    // Sleep does not count: when the computer wakes, the time starts over
+    // (the runner's limits too, see index.ts and keepAwake.ts).
+    const total = deps.totalMs ?? TOTAL_MS
+    const deadline: Deadline = { at: Date.now() + total }
+    offWake = onWake(() => {
+      deadline.at = Date.now() + total
+    })
 
     let pdf: Uint8Array | null = null
     let via: 'word' | 'libreoffice' = 'word'
     if (deps.office.word) {
       const output = job.file('out.pdf')
+      const stop = job.file('stop')
       const command = deps.wordRunner
-        ? { ...deps.wordRunner, env: { ...deps.wordRunner.env, PDFAPP_IN: input, PDFAPP_OUT: output } }
-        : wordCommand(deps.script, input, output, deps.systemRoot)
-      const result = await attempt(command, output, true, job, deps, running, deadline)
+        ? { ...deps.wordRunner, env: { ...deps.wordRunner.env, PDFAPP_IN: input, PDFAPP_OUT: output, PDFAPP_STOP: stop } }
+        : wordCommand(deps.script, input, output, deps.systemRoot, stop)
+      const result = await attempt(command, output, true, job, deps, running, deadline, stop)
       if ('stop' in result) return { ok: false, reason: result.stop }
       if ('pdf' in result) pdf = result.pdf
     }
@@ -602,6 +666,7 @@ async function convert(deps: WordToPdfDeps, running: Running, held: HeldWordFile
     noteWritten(target, written.stamp.ino)
     return { ok: true, path: target, via }
   } finally {
+    offWake()
     await job.remove()
   }
 }

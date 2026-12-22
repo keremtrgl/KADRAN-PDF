@@ -27,6 +27,8 @@ export type PageDialogKind = 'merge' | 'split' | 'compress' | 'protect' | Overla
 
 export type PageDialogRequest =
   | { kind: PageDialogKind; docId: string }
+  /** The merge dialog without a document (the start screen): every file is picked in it. */
+  | { kind: 'merge-files' }
   /** Pages of an encrypted document (see `PageActionDeps.openExtractDialog`), strictly ascending. */
   | { kind: 'extract'; docId: string; pages: number[] }
 
@@ -39,12 +41,14 @@ export interface PageDialogsProps {
 }
 
 export function PageDialogs({ request, tab, deps, onClose }: PageDialogsProps): React.JSX.Element | null {
-  const found = request ? tab(request.docId) : undefined
+  const docId = request && 'docId' in request ? request.docId : null
+  const found = docId === null ? undefined : tab(docId)
   const doc = found?.info && found.name !== undefined && found.path !== undefined ? (found as DialogTab) : undefined
-  const gone = request !== null && doc === undefined
+  const gone = docId !== null && doc === undefined
   useEffect(() => {
     if (gone) onClose()
   }, [gone, onClose])
+  if (request?.kind === 'merge-files') return <MergeDialog key={keyOf(request)} deps={deps} onClose={onClose} />
   if (!request || !doc) return null
   const key = keyOf(request)
   const props = { docId: request.docId, tab: doc, deps, onClose }

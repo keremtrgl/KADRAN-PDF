@@ -17,7 +17,7 @@ export function TextExportDialog({ docId, tab, deps, onClose }: ConvertDialogPro
   const problemId = useId()
   const { pageCount } = tab.info
   const [choice, setChoice] = useState<PagesChoice>({ kind: 'all' })
-  const { busy, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.text.failed')
+  const { busy, failure, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.text.failed')
 
   const pages = choosePages(choice, { pageCount, currentPage: tab.currentPage, selected: [] })
   const wrong = rangesWrong(choice, pages)
@@ -45,7 +45,7 @@ export function TextExportDialog({ docId, tab, deps, onClose }: ConvertDialogPro
           {wrong ? t('pages.split.badRanges', { last: String(pageCount) }) : ''}
         </p>
         {progress && progress.total > QUIET_PAGES && <ProgressBar progress={progress} onStop={stop} />}
-        <DialogButtons label={t('convert.text.run')} ready={pages !== null} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('convert.text.run')} ready={pages !== null} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

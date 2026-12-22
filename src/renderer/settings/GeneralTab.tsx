@@ -1,8 +1,10 @@
 // Settings, General: the language, the theme, reopening the last session's
-// documents, and the way to make this app the default PDF program (Windows
-// Settings decides that; an app may not make itself the default).
+// documents, the way to make this app the default PDF program (Windows
+// Settings decides that; an app may not make itself the default), and, last,
+// the way to uninstall it (nothing is removed from here).
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { UninstallSection, type UninstallApi } from '@kadran/ui/ui/UninstallSection'
 import type { Api } from '../../shared/ipc'
 import { LANGS, type Lang } from '../../shared/lang'
 import { LANG_NAMES } from '../../shared/langNames'
@@ -16,8 +18,9 @@ export function GeneralTab({
   settings,
   change,
   reset,
-  openDefaultApps
-}: SettingsTabProps & Pick<Api, 'openDefaultApps'>): React.JSX.Element {
+  openDefaultApps,
+  uninstall
+}: SettingsTabProps & Pick<Api, 'openDefaultApps'> & { uninstall: UninstallApi }): React.JSX.Element {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
 
@@ -80,6 +83,23 @@ export function GeneralTab({
           {t('settings.reset')}
         </button>
       </div>
+      <UninstallSection
+        api={uninstall}
+        texts={{
+          title: t('uninstall.title'),
+          hint: t('uninstall.hint'),
+          storeHint: t('uninstall.storeHint'),
+          button: t('uninstall.button'),
+          openApps: t('uninstall.openApps'),
+          question: t('uninstall.question'),
+          text: t('uninstall.text'),
+          confirm: t('uninstall.confirm'),
+          cancel: t('uninstall.cancel'),
+          busy: t('uninstall.busy'),
+          missing: t('uninstall.missing'),
+          settingsFailed: t('uninstall.settingsFailed')
+        }}
+      />
     </div>
   )
 }

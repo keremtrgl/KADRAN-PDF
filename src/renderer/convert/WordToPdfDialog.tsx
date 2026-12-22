@@ -24,7 +24,7 @@ export function WordToPdfDialog({ deps, onClose }: FreeDialogProps): React.JSX.E
   const [found, setFound] = useState<OfficeConverters | null>(null)
   // Why main holds a file: the user is asked about it.
   const [asking, setAsking] = useState<HeldReason | null>(null)
-  const { busy, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.wordToPdf.failed', 'open')
+  const { busy, failure, tell, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.wordToPdf.failed', 'open')
 
   useEffect(() => {
     let here = true
@@ -61,7 +61,7 @@ export function WordToPdfDialog({ deps, onClose }: FreeDialogProps): React.JSX.E
         return false
       })
       .then((opened) => {
-        if (!opened) deps.notify({ key: 'convert.wordToPdf.downloadFailed' })
+        if (!opened) tell({ key: 'convert.wordToPdf.downloadFailed' })
       })
   }
 
@@ -86,6 +86,7 @@ export function WordToPdfDialog({ deps, onClose }: FreeDialogProps): React.JSX.E
             label={t(none ? 'convert.wordToPdf.download' : 'convert.wordToPdf.choose')}
             ready={found !== null}
             busy={busy}
+            failure={failure}
             onCancel={onClose}
           />
         </form>

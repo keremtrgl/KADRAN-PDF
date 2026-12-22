@@ -98,7 +98,7 @@ export function OverlayDialog({ kind, docId, tab, deps, onClose }: OverlayDialog
   const [position, setPosition] = useState<OverlayPosition>('bottom-center')
   const [place, setPlace] = useState<'header' | 'footer'>('footer')
   const [parts, setParts] = useState({ left: '', center: '', right: '' })
-  const { busy, run } = useJob(deps.notify, onClose, 'pages.failed')
+  const { busy, failure, run } = useJob(deps.notify, onClose, 'pages.failed')
   // The page order the range was typed against (`orderRev`, as page actions
   // keep it): an overlay is refused when the pages moved since.
   const orderRev = (): number => deps.model.store.getState().docs[docId]?.orderRev ?? 0
@@ -277,7 +277,7 @@ export function OverlayDialog({ kind, docId, tab, deps, onClose }: OverlayDialog
         <p id={`${id}-problem`} className="page-dialog-problem" role="alert">
           {problem ? t(problem[0], problem[1] ?? {}) : ''}
         </p>
-        <DialogButtons label={t('pages.overlay.apply')} ready={ready} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('pages.overlay.apply')} ready={ready} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

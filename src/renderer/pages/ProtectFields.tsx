@@ -49,6 +49,15 @@ function problemOf(f: Fields): string | null {
   return null
 }
 
+/** True when one password is typed twice and nothing of the other yet: nothing is wrong, but both are needed. */
+function needsOther(f: Fields): boolean {
+  const done = (first: string, again: string): boolean => first !== '' && again === first
+  const none = (first: string, again: string): boolean => first === '' && again === ''
+  return (
+    (done(f.user, f.userAgain) && none(f.owner, f.ownerAgain)) || (done(f.owner, f.ownerAgain) && none(f.user, f.userAgain))
+  )
+}
+
 /** The spec the fields make: null until both passwords are typed twice and nothing is wrong. */
 function specOf(f: Fields): ProtectSpec | null {
   if (problemOf(f) || f.user === '' || f.owner === '' || f.userAgain !== f.user || f.ownerAgain !== f.owner) return null
@@ -109,7 +118,7 @@ export function ProtectFields({ onChange }: ProtectFieldsProps): React.JSX.Eleme
         ))}
       </fieldset>
       <p id={`${id}-problem`} className="page-dialog-problem" role="alert">
-        {problem ? t(problem) : ''}
+        {problem ? t(problem) : needsOther(fields) ? t('pages.protect.needBoth') : ''}
       </p>
     </div>
   )

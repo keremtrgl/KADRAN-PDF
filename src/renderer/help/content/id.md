@@ -9,15 +9,23 @@ Program ini membuka, membaca, memberi anotasi, mengisi, menandatangani, dan menc
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) menampilkan bilah samping berisi halaman, daftar isi dokumen, dan penanda Anda.
 - [[icon:PenTool]] [[ui:toolbar.tools]] membuka panel alat di sebelah kanan: catatan, menggambar, tanda tangan, alat halaman, dan konversi.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) mengubah tampilan dan cara kerja program.
+- [[icon:CircleHelp]] [[ui:help.title]] membuka bantuan ini, [[ui:tour.show]] (tur singkat saat pertama kali dijalankan), dan [[ui:report.menu]], yang menyiapkan laporan tentang suatu masalah untuk Anda salin atau simpan; program tidak mengirim apa pun.
 
 ## Langkah pertama
 
 1. Buka PDF dengan [[icon:FolderOpen]] [[ui:toolbar.open]] atau [[shortcut:open]]. Lihat [[page:open|Membuka dokumen]].
-2. Berpindah antarhalaman dengan roda gulir, [[shortcut:nextPage]] dan [[shortcut:prevPage]], atau ketik nomor halaman di kotak pada bilah alat.
+2. Berpindah antarhalaman dengan roda gulir, atau ketik nomor halaman di kotak pada bilah alat ([[shortcut:goToPage]] membawa Anda ke kotak itu); pada tampilan satu halaman, [[shortcut:nextPage]] dan [[shortcut:prevPage]] membalik halaman.
 3. Tambahkan catatan atau tanda tangan dari [[icon:PenTool]] [[ui:toolbar.tools]]. Lihat [[page:notes|Catatan dan penandaan]].
-4. Simpan perubahan Anda dengan [[shortcut:save]].
+4. Simpan perubahan Anda dengan [[icon:Save]] [[ui:settings.shortcuts.commands.save]] atau [[shortcut:save]]. Jika Anda membuka file dari daftar file terbaru atau menyeretnya ke jendela, program akan bertanya di mana file itu disimpan saat pertama kali menyimpan.
 
 > Tekan [[shortcut:help]] kapan saja untuk membuka bantuan ini. Kotak pencariannya menemukan setiap halaman yang menyebutkan sebuah kata.
+
+## Menyimpan
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) di bilah alat menyimpan dokumen. Tombol ini tampak redup selama tidak ada yang perlu disimpan.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) menyimpan dokumen dengan nama lain atau di folder lain.
+- Di jendela yang sempit, [[ui:settings.shortcuts.commands.saveAs]] ada di menu [[icon:Ellipsis]] [[ui:toolbar.more]]; di jendela yang sangat sempit, [[ui:toolbar.print]] juga ada di sana.
+- [[settings:saving|Pengaturan Penyimpanan]] menentukan apakah [[shortcut:save]] menyimpan dengan menimpa file atau selalu menanyakan lokasinya. Jika selalu menanyakan, [[ui:settings.shortcuts.commands.save]] tidak pernah redup.
 
 # Membuka dokumen {#open}
 
@@ -31,6 +39,8 @@ Program ini membuka, membaca, memberi anotasi, mengisi, menandatangani, dan menc
 ## Tab
 
 Setiap dokumen terbuka di tabnya sendiri. Tutup tab dengan [[icon:X]] miliknya atau dengan [[shortcut:closeTab]]. Jika dokumen memiliki perubahan yang belum disimpan, program akan bertanya terlebih dahulu apakah perubahan tersebut ingin disimpan.
+
+Klik kanan tab, atau tekan Shift+F10 pada tab, untuk dua perintah lagi: [[ui:convert.showInFolder]] menampilkan filenya di File Explorer, dan [[ui:tabs.copyPath]] menyalin jalur lengkap file ke clipboard. Untuk file di folder bersama jaringan, hanya [[ui:tabs.copyPath]] yang tersedia.
 
 ## Dokumen yang dilindungi kata sandi
 
@@ -57,7 +67,7 @@ Menu [[ui:toolbar.viewMode]] memilih cara halaman ditata:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: halaman tersusun dari atas ke bawah.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: dua halaman berdampingan, seperti buku yang terbuka.
 
-[[shortcut:firstPage]] dan [[shortcut:lastPage]] membuka halaman pertama dan terakhir.
+[[shortcut:firstPage]] dan [[shortcut:lastPage]] membuka halaman pertama dan terakhir. [[shortcut:goToPage]] menempatkan kursor di kotak nomor halaman pada bilah alat: ketik nomor lalu tekan Enter.
 
 ## Memutar tampilan
 
@@ -119,6 +129,8 @@ Klik [[icon:PenTool]] [[ui:toolbar.tools]] untuk membuka panel alat. Pilih alat;
 
 - [[icon:StickyNote]] [[ui:tools.note]]: klik pada halaman untuk menambahkan catatan tempel, lalu ketik komentarnya.
 - [[icon:Type]] [[ui:tools.freetext]]: klik pada halaman dan ketik teks yang akan tampil di halaman itu sendiri.
+
+> Teks bahasa Tionghoa, Jepang, atau Korea tanpa spasi tetap berada di satu baris dalam kotak teks dan terpotong di tepi kotak, juga di file yang disimpan dan saat dicetak: tekan Enter di tempat baris baru harus dimulai. Teks bahasa Tionghoa di kotak teks dan bidang formulir disimpan dengan font Microsoft YaHei dari Windows; jika Windows tidak memilikinya (beberapa edisi), font tidak disertakan dalam file, dan program lain hanya menampilkan teksnya jika memiliki font Tionghoa. Teks bahasa Jepang dan Korea di kotak teks dan bidang formulir disimpan tanpa fontnya: di komputer atau ponsel yang tidak memiliki font yang sesuai, teks itu mungkin tampak berbeda atau tidak muncul.
 
 ## Menggambar
 
@@ -199,6 +211,8 @@ Buka bilah samping ([[shortcut:toggleSidebar]]) dan pilih [[ui:sidebar.pages]]. 
 2. [[ui:pages.merge.add]] menambahkan file PDF ke daftar; [[ui:pages.merge.up]], [[ui:pages.merge.down]], dan [[ui:pages.merge.remove]] mengatur daftar.
 3. Pilih [[ui:pages.merge.run]] dan lokasi penyimpanan file baru.
 
+Jika tidak ada dokumen yang terbuka, [[icon:Combine]] [[ui:pages.merge.label]] juga ada di layar awal. Saat itu daftarnya masih kosong, dan setelah file baru disimpan, pesannya menawarkan untuk membukanya.
+
 ## Memisahkan dokumen
 
 1. Klik [[icon:Split]] [[ui:pages.split.label]] di panel alat.
@@ -244,7 +258,7 @@ Dua yang terakhir juga ada di layar awal, saat tidak ada dokumen yang terbuka. S
 
 # Mencetak {#print}
 
-1. Tekan [[shortcut:print]] atau klik [[icon:Printer]] [[ui:toolbar.print]].
+1. Tekan [[shortcut:print]] atau klik [[icon:Printer]] [[ui:toolbar.print]]. Di jendela yang sangat sempit, [[ui:toolbar.print]] ada di menu [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Pilih [[ui:printing.printer]], [[ui:printing.copies]], dan [[ui:printing.range]].
 3. Periksa [[ui:printing.preview]], lalu pilih [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Dua yang terakhir juga ada di layar awal, saat tidak ada dokumen yang terbuka. S
 - [[ui:printing.parts]]: dokumen beserta catatannya, hanya dokumen, atau hanya bidang formulir.
 
 [[ui:printing.systemDialog]] mencetak melalui dialog Windows yang biasa; [[ui:printing.preferences]] membuka pengaturan printer itu sendiri. Pilihan awal dialog diatur di [[settings:print|pengaturan Pencetakan]].
+
+> Dengan [[ui:printing.systemDialog]] Anda juga dapat memilih printer yang menulis file, seperti Microsoft Print to PDF. Printer seperti itu menanyakan sendiri nama filenya: jangan pernah memilih dokumen yang sedang terbuka, karena dokumen itu akan diganti dengan gambar cetaknya sendiri, yang teks, catatan, dan bidang formulirnya tidak bisa lagi dipilih atau diubah.
 
 # Membacakan {#read-aloud}
 
@@ -282,7 +298,17 @@ Selama Anda bekerja, program menyimpan perubahan yang belum disimpan secara terp
 
 Ini diatur di [[settings:saving|pengaturan Penyimpanan]] pada [[ui:settings.saving.autoRecovery]].
 
-> Perubahan hanya dapat dipulihkan ke file yang sama dan tidak berubah.
+> Perubahan hanya dapat dipulihkan ke file yang sama dan tidak berubah. Dokumen yang dilindungi kata sandi tidak pernah dicatat, jadi perubahannya tidak dapat dipulihkan: sering-seringlah menyimpannya.
+
+## Kapan tidak ada yang dicatat
+
+Dalam kasus berikut, perubahan tidak dicatat dan tidak dapat dipulihkan setelah crash, jadi sering-seringlah menyimpan:
+
+- selama [[ui:settings.saving.autoRecovery]] dinonaktifkan;
+- untuk dokumen yang dilindungi kata sandi;
+- jika program lain mengubah file setelah file itu dibuka di sini;
+- jika pemulihan diaktifkan saat dokumen sudah memiliki perubahan yang belum disimpan: pencatatan dimulai saat dokumen disimpan berikutnya;
+- jika catatan satu dokumen menjadi sangat besar (misalnya setelah menyisipkan banyak halaman dari file besar) atau perubahan 100 dokumen sudah disimpan: pencatatan berhenti sampai dokumen disimpan.
 
 # Pengaturan {#settings}
 
@@ -290,10 +316,10 @@ Buka pengaturan dengan [[icon:Settings]] [[ui:settings.title]] atau [[shortcut:s
 
 - [[settings:general|Umum]]: bahasa, tema, membuka kembali dokumen terakhir, dan program PDF default.
 - [[settings:view|Tampilan]]: zoom dan tata letak default, bilah samping, pengguliran, dan mode baca.
-- [[settings:saving|Penyimpanan]]: apakah [[shortcut:save]] menyimpan menimpa file atau menanyakan lokasinya, dan pemulihan perubahan.
+- [[settings:saving|Penyimpanan]]: apakah [[shortcut:save]] menyimpan dengan menimpa file atau menanyakan lokasinya, dan pemulihan perubahan.
 - [[settings:notes|Catatan dan tanda tangan]]: nama penulis Anda, warna catatan baru, dan tanda tangan tersimpan.
 - [[settings:print|Pencetakan]]: pilihan awal dialog cetak.
-- [[settings:shortcuts|Pintasan keyboard]] dan [[settings:about|Tentang]].
+- [[settings:shortcuts|Pintasan keyboard]] dan [[settings:about|Tentang]]. Tentang menampilkan versi dan lisensi, dengan tautan ke [[ui:about.sourceCode]] program, yang terbuka di browser web Anda.
 
 # Tanya jawab {#faq}
 
@@ -309,19 +335,29 @@ PDF mencatat posisi setiap huruf pada halaman; file Word mencatat paragraf yang 
 
 Buka [[settings:general|pengaturan Umum]] dan pilih [[ui:settings.general.defaultAppButton]] pada [[ui:settings.general.defaultApp]]. Windows lalu membuka halaman tempat Anda memilih program yang membuka file PDF.
 
+## Bagaimana cara menghapus instalan program ini?
+
+Buka [[settings:general|pengaturan Umum]] dan pilih [[ui:uninstall.button]] di bagian paling bawah. Program menanyakan perubahan yang belum disimpan lalu ditutup, kemudian program penghapus instalan terbuka; tidak ada yang dihapus sebelum Anda mengonfirmasinya di sana. Jika Anda menginstal program dari Microsoft Store, tombolnya adalah [[ui:uninstall.openApps]]: daftar aplikasi yang diinstal di Windows terbuka, lalu cari program di sana dan pilih opsi untuk menghapus instalannya.
+
+Dokumen Anda tidak pernah dihapus. Program penghapus instalan menghapus pengaturan dan tanda tangan tersimpan hanya jika Anda memintanya. Pada versi Store, Windows menghapusnya bersama program.
+
 ## Mengapa formulir saya tidak menghitung?
 
 Beberapa formulir menjumlahkan bidang dengan skrip di dalam PDF. Demi keamanan, program tidak menjalankan skrip di file PDF, sehingga bidang tersebut tetap berisi nilai yang ada di file. Isi sendiri bidang tersebut, atau gunakan program yang menjalankan skrip formulir.
 
-## Bagaimana cara menambahkan suara bahasa Turki?
+## Bagaimana cara menambahkan suara untuk bahasa lain?
 
 1. Buka Pengaturan Windows, lalu Waktu & bahasa, lalu Ucapan.
-2. Pada bagian suara, pilih Tambahkan suara, lalu bahasa Turki.
+2. Pada bagian suara, pilih Tambahkan suara, lalu bahasa yang Anda inginkan.
 3. Setelah terinstal, pilih suara tersebut di [[settings:view|pengaturan Tampilan]]. Mulai ulang program jika suara belum tercantum.
 
 ## Apakah saya memerlukan internet, apakah file saya dikirim ke suatu tempat?
 
 Tidak. Program bekerja tanpa internet dan tidak mengirim apa pun: tidak ada dokumen, tidak ada data penggunaan. Hanya tautan yang Anda klik sendiri, seperti halaman unduhan LibreOffice, yang terbuka di browser web Anda.
+
+## Bagaimana cara memberi nilai program ini?
+
+Buka [[settings:about|Tentang]] di pengaturan dan pilih [[ui:about.rate]]. Microsoft Store terbuka di halaman program, tempat Anda dapat memberi bintang dan menulis ulasan. Program tidak pernah meminta penilaian dengan sendirinya.
 
 # Pintasan keyboard {#shortcuts}
 

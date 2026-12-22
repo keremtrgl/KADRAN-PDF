@@ -9,15 +9,23 @@ Bu program PDF dosyalarını açar, okur, not ekler, formları doldurur, imzalar
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) sayfaları, belgenin içindekilerini ve yer imlerinizi gösteren kenar çubuğunu açar.
 - [[icon:PenTool]] [[ui:toolbar.tools]] sağdaki araçlar panelini açar: notlar, çizim, imza, sayfa araçları ve dönüştürme.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) programın görünüşünü ve çalışmasını değiştirir.
+- [[icon:CircleHelp]] [[ui:help.title]] bu yardımı, [[ui:tour.show]] komutunu (ilk açılıştaki kısa tanıtım) ve [[ui:report.menu]] komutunu açar; sonuncusu bir sorunu anlatan, kopyalayabileceğiniz ya da kaydedebileceğiniz bir rapor hazırlar. Program hiçbir şey göndermez.
 
 ## İlk adımlar
 
 1. [[icon:FolderOpen]] [[ui:toolbar.open]] düğmesiyle ya da [[shortcut:open]] ile bir PDF açın. Bkz. [[page:open|Belge açma]].
-2. Sayfalar arasında fare tekerleğiyle, [[shortcut:nextPage]] ve [[shortcut:prevPage]] tuşlarıyla ya da araç çubuğundaki kutuya sayfa numarası yazarak gezinin.
+2. Sayfalar arasında fare tekerleğiyle ya da araç çubuğundaki kutuya sayfa numarası yazarak gezinin ([[shortcut:goToPage]] sizi o kutuya götürür); tek sayfa görünümünde [[shortcut:nextPage]] ve [[shortcut:prevPage]] sayfaları çevirir.
 3. Not ya da imza eklemek için [[icon:PenTool]] [[ui:toolbar.tools]] düğmesini kullanın. Bkz. [[page:notes|Notlar ve işaretleme]].
-4. Değişikliklerinizi [[shortcut:save]] ile kaydedin.
+4. Değişikliklerinizi [[icon:Save]] [[ui:settings.shortcuts.commands.save]] düğmesiyle ya da [[shortcut:save]] ile kaydedin. Dosyayı son dosyalar listesinden açtıysanız ya da pencereye sürüklediyseniz, program ilk kaydedişte nereye kaydedeceğinizi sorar.
 
 > Bu yardımı istediğiniz an [[shortcut:help]] ile açabilirsiniz. Arama kutusu, bir sözcüğün geçtiği bütün sayfaları bulur.
+
+## Kaydetme
+
+- Araç çubuğundaki [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) belgeyi kaydeder. Kaydedilecek bir şey yokken soluk görünür.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) belgeyi başka bir adla ya da başka bir klasöre kaydeder.
+- Dar bir pencerede [[ui:settings.shortcuts.commands.saveAs]] komutu [[icon:Ellipsis]] [[ui:toolbar.more]] menüsündedir; çok dar bir pencerede [[ui:toolbar.print]] de oradadır.
+- [[shortcut:save]] ile dosyanın üzerine mi kaydedileceği, yoksa her seferinde nereye kaydedileceğinin mi sorulacağı [[settings:saving|Kaydetme ayarlarında]] belirlenir. Her seferinde soruluyorsa [[ui:settings.shortcuts.commands.save]] hiç soluklaşmaz.
 
 # Belge açma {#open}
 
@@ -31,6 +39,8 @@ Bu program PDF dosyalarını açar, okur, not ekler, formları doldurur, imzalar
 ## Sekmeler
 
 Her belge kendi sekmesinde açılır. Sekmeyi üzerindeki [[icon:X]] ile ya da [[shortcut:closeTab]] ile kapatın. Belgede kaydedilmemiş değişiklik varsa program önce kaydetmek isteyip istemediğinizi sorar.
+
+Bir sekmeye sağ tıklarsanız ya da sekmedeyken Shift+F10 tuşlarına basarsanız iki komut daha çıkar: [[ui:convert.showInFolder]] dosyayı Dosya Gezgini'nde gösterir, [[ui:tabs.copyPath]] dosyanın tam yolunu panoya kopyalar. Ağ paylaşımındaki bir dosya için yalnızca [[ui:tabs.copyPath]] sunulur.
 
 ## Şifreli belgeler
 
@@ -57,7 +67,7 @@ Dosya bozuksa program onu açmak için onarmayı dener ve bunu bildirir. Onarıl
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: sayfalar alt alta.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: açık bir kitap gibi iki sayfa yan yana.
 
-[[shortcut:firstPage]] ve [[shortcut:lastPage]] ilk ve son sayfaya gider.
+[[shortcut:firstPage]] ve [[shortcut:lastPage]] ilk ve son sayfaya gider. [[shortcut:goToPage]] imleci araç çubuğundaki sayfa numarası kutusuna koyar: bir numara yazıp Enter tuşuna basın.
 
 ## Görünümü döndürme
 
@@ -119,6 +129,8 @@ Araçlar panelini açmak için [[icon:PenTool]] [[ui:toolbar.tools]] düğmesine
 
 - [[icon:StickyNote]] [[ui:tools.note]]: yapışkan not eklemek için sayfaya tıklayın, sonra yorumunu yazın.
 - [[icon:Type]] [[ui:tools.freetext]]: sayfaya tıklayın ve sayfanın üzerinde görünecek yazıyı yazın.
+
+> Boşluksuz Çince, Japonca ya da Korece yazı, metin kutusunda tek satırda kalır ve kutunun kenarında kesilir; kaydedilen dosyada ve çıktıda da böyledir. Yeni satırın başlayacağı yerde Enter tuşuna basın. Metin kutularındaki ve form alanlarındaki Çince yazı, Windows'un Microsoft YaHei yazı tipiyle kaydedilir; bu yazı tipi olmayan Windows'larda (bazı sürümlerde yoktur) yazı tipi dosyaya konmaz ve başka programlar yazıyı ancak bilgisayarda Çince bir yazı tipi varsa gösterir. Metin kutularındaki ve form alanlarındaki Japonca ve Korece yazı, yazı tipi dosyaya konmadan kaydedilir; uygun yazı tipi olmayan bir bilgisayarda ya da telefonda farklı görünebilir veya hiç görünmeyebilir.
 
 ## Çizim
 
@@ -199,6 +211,8 @@ Kenar çubuğunu açın ([[shortcut:toggleSidebar]]) ve [[ui:sidebar.pages]] sek
 2. [[ui:pages.merge.add]] listeye PDF dosyaları ekler; [[ui:pages.merge.up]], [[ui:pages.merge.down]] ve [[ui:pages.merge.remove]] listeyi düzenler.
 3. [[ui:pages.merge.run]] düğmesine basın ve yeni dosyanın nereye kaydedileceğini seçin.
 
+Hiç belge açık değilken [[icon:Combine]] [[ui:pages.merge.label]] başlangıç ekranında da vardır. Liste o zaman boş başlar; yeni dosya kaydedilince çıkan ileti onu açmayı önerir.
+
 ## Belgeyi bölme
 
 1. Araçlar panelinde [[icon:Split]] [[ui:pages.split.label]] düğmesine tıklayın.
@@ -244,7 +258,7 @@ Son ikisi, hiç belge açık değilken başlangıç ekranında da vardır. Her d
 
 # Yazdırma {#print}
 
-1. [[shortcut:print]] tuşlarına basın ya da [[icon:Printer]] [[ui:toolbar.print]] düğmesine tıklayın.
+1. [[shortcut:print]] tuşlarına basın ya da [[icon:Printer]] [[ui:toolbar.print]] düğmesine tıklayın. Çok dar bir pencerede [[ui:toolbar.print]] [[icon:Ellipsis]] [[ui:toolbar.more]] menüsündedir.
 2. [[ui:printing.printer]], [[ui:printing.copies]] ve [[ui:printing.range]] seçin.
 3. [[ui:printing.preview]] bölümüne bakın, sonra [[ui:printing.print]] düğmesine basın.
 
@@ -257,6 +271,8 @@ Son ikisi, hiç belge açık değilken başlangıç ekranında da vardır. Her d
 - [[ui:printing.parts]]: notlarıyla belge, yalnızca belge ya da yalnızca form alanları.
 
 [[ui:printing.systemDialog]] bunun yerine bilinen Windows penceresiyle yazdırır; [[ui:printing.preferences]] yazıcının kendi ayarlarını açar. Pencerenin başlangıç seçimleri [[settings:print|Yazdırma ayarlarında]] belirlenir.
+
+> [[ui:printing.systemDialog]] ile Microsoft Print to PDF gibi dosya yazan bir yazıcı da seçebilirsiniz. Böyle bir yazıcı dosyanın adını kendisi sorar: açık belgeyi asla seçmeyin, yoksa belge kendi baskı görüntüsüyle değiştirilir ve yazısı, notları, form alanları artık seçilemez, değiştirilemez.
 
 # Sesli okuma {#read-aloud}
 
@@ -282,7 +298,17 @@ Siz çalışırken program kaydedilmemiş değişikliklerinizi bir kenarda sakla
 
 Bu, [[settings:saving|Kaydetme ayarlarında]] [[ui:settings.saving.autoRecovery]] seçeneğiyle belirlenir.
 
-> Değişiklikler yalnızca aynı ve değişmemiş dosyaya geri yüklenebilir.
+> Değişiklikler yalnızca aynı ve değişmemiş dosyaya geri yüklenebilir. Şifreli belgelerin değişiklikleri hiç saklanmaz ve kurtarılamaz; onları sık sık kaydedin.
+
+## Değişikliklerin saklanmadığı durumlar
+
+Şu durumlarda değişiklikler saklanmaz ve bir çökmeden sonra geri yüklenemez; bu yüzden sık sık kaydedin:
+
+- [[ui:settings.saving.autoRecovery]] kapalıyken;
+- şifreli belgelerde;
+- dosya burada açıldıktan sonra başka bir program onu değiştirdiyse;
+- kurtarma, belgede kaydedilmemiş değişiklikler varken açıldıysa: saklama, belgenin bir sonraki kaydedilişinde başlar;
+- bir belgenin kaydı çok büyürse (örneğin büyük dosyalardan çok sayfa eklenince) ya da 100 belgenin değişiklikleri zaten saklanıyorsa: saklama, belge kaydedilene kadar durur.
 
 # Ayarlar {#settings}
 
@@ -293,11 +319,11 @@ Ayarları [[icon:Settings]] [[ui:settings.title]] düğmesiyle ya da [[shortcut:
 - [[settings:saving|Kaydetme]]: [[shortcut:save]] dosyanın üzerine mi kaydetsin yoksa nereye diye mi sorsun, ve değişiklikleri kurtarma.
 - [[settings:notes|Notlar ve imzalar]]: yazar adınız, yeni notların renkleri ve kayıtlı imzalar.
 - [[settings:print|Yazdırma]]: yazdırma penceresinin başlangıç seçimleri.
-- [[settings:shortcuts|Klavye kısayolları]] ve [[settings:about|Hakkında]].
+- [[settings:shortcuts|Klavye kısayolları]] ve [[settings:about|Hakkında]]. Hakkında; sürümü ve lisansları gösterir, web tarayıcınızda açılan [[ui:about.sourceCode]] bağlantısını da içerir.
 
 # Sorular ve cevaplar {#faq}
 
-## Notlarım Adobe'de görünür mü?
+## Notlarım Adobe Reader'da görünür mü?
 
 Evet. Notlar, işaretlemeler, çizimler ve imzalar PDF'e standart açıklamalar olarak kaydedilir; Adobe Reader ve başka PDF programları onları gösterir. Önce belgeyi [[shortcut:save]] ile kaydedin.
 
@@ -309,19 +335,29 @@ PDF her harfin sayfada nerede durduğunu kaydeder; Word dosyası ise akan paragr
 
 [[settings:general|Genel ayarları]] açın ve [[ui:settings.general.defaultApp]] altında [[ui:settings.general.defaultAppButton]] düğmesine basın. Windows, PDF dosyalarını hangi programın açacağını seçtiğiniz sayfayı açar.
 
+## Programı nasıl kaldırırım?
+
+[[settings:general|Genel ayarları]] açın ve en alttaki [[ui:uninstall.button]] düğmesine basın. Program, kaydedilmemiş değişiklikleri sorduktan sonra kapanır ve kaldırma programı açılır; siz orada onaylamadan hiçbir şey kaldırılmaz. Programı Microsoft Store’dan yüklediyseniz düğmenin adı [[ui:uninstall.openApps]] olur: Windows’un yüklü uygulamalar listesi açılır, orada programı bulup Kaldır’ı seçin.
+
+Belgeleriniz hiçbir zaman silinmez. Kaldırma programı, ayarlarınızı ve kayıtlı imzalarınızı yalnızca siz isterseniz siler. Store sürümünde Windows bunları programla birlikte siler.
+
 ## Formum neden hesap yapmıyor?
 
 Bazı formlar alanları PDF'in içindeki betiklerle toplar. Program, güvenlik için PDF dosyalarındaki betikleri çalıştırmaz; bu yüzden böyle alanlar dosyadaki değerde kalır. Onları kendiniz doldurun ya da form betiklerini çalıştıran bir program kullanın.
 
 ## Türkçe ses nasıl eklenir?
 
-1. Windows Ayarlar'ı açın, sonra Saat ve dil, sonra Konuşma.
+1. Windows Ayarlar'ı açın, sonra Zaman ve dil, sonra Konuşma.
 2. Sesler bölümünde Ses ekle'yi, sonra Türkçe'yi seçin.
 3. Yüklenince onu [[settings:view|Görüntüleme ayarlarında]] seçin. Listede henüz yoksa programı yeniden başlatın.
 
 ## İnternet gerekiyor mu, dosyalarım bir yere gönderiliyor mu?
 
 Hayır. Program internet olmadan çalışır ve hiçbir şey göndermez: ne belgeleri ne de kullanım bilgisini. Yalnızca kendiniz tıkladığınız bağlantılar, örneğin LibreOffice indirme sayfası, web tarayıcınızda açılır.
+
+## Programı nasıl değerlendirebilirim?
+
+Ayarlarda [[settings:about|Hakkında]] sekmesini açın ve [[ui:about.rate]] düğmesine tıklayın. Microsoft Store programın sayfasında açılır; orada yıldız verebilir ve yorum yazabilirsiniz. Program sizden kendiliğinden hiçbir zaman değerlendirme istemez.
 
 # Klavye kısayolları {#shortcuts}
 

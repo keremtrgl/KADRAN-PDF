@@ -22,6 +22,7 @@
     "prevPage": "Əvvəlki səhifə",
     "nextPage": "Növbəti səhifə",
     "pageNumber": "Səhifə nömrəsi",
+    "noSuchPage": "Belə səhifə yoxdur. Son səhifə: {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Kiçilt",
     "zoomIn": "Böyüt",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "{{name}} tabını bağla",
     "list": "Açıq sənədlər",
-    "unsavedName": "{{name}}, yadda saxlanılmamış dəyişikliklər"
+    "unsavedName": "{{name}}, yadda saxlanılmamış dəyişikliklər",
+    "copyPath": "Fayl yolunu kopyala",
+    "pathCopied": "Fayl yolu mübadilə buferinə kopyalandı."
   },
   "split": {
     "menu": "Yan-yana",
@@ -128,6 +131,7 @@
     "wrong": "Parol yanlışdır. Yenidən cəhd edin."
   },
   "print": {
+    "fileName": "{{name}} - çap edilmiş",
     "preparing": "Çapa hazırlanır… {{done}}/{{total}}",
     "printing": "Çap edilir…",
     "cancel": "Ləğv et",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Yalnız PDF faylları açıla bilər.",
     "closeTab": "Tabı bağla",
     "repaired": "Fayl zədələnmişdi və onu açmaq üçün bərpa edildi."
+  },
+  "reopen": {
+    "loaded": "“{{name}}” diskdə dəyişib. Yeni versiya göstərilir.",
+    "unsaved": "“{{name}}” diskdə dəyişib. Yadda saxlanılmamış dəyişikliklər olduğu üçün tab hələ də sizin versiyanızı göstərir. Yeni versiyanı görmək üçün öz versiyanızı Fərqli yadda saxla ilə başqa adla saxlayın, sonra faylı yenidən açın.",
+    "notLoaded": "“{{name}}” hazırda yüklənə bilmir. Tab hələ də köhnə versiyanı göstərir. Faylı bir azdan yenidən açın.",
+    "password": "“{{name}}” diskdə dəyişib və yeni versiya parol tələb edir. Tab hələ də köhnə versiyanı göstərir. Yenisini görmək üçün tabı bağlayın və faylı yenidən açın.",
+    "notPdf": "“{{name}}” diskdə dəyişib. Yeni versiyanı açmaq mümkün olmadı: o, zədələnmiş ola bilər və ya PDF deyil. Tab hələ də köhnə versiyanı göstərir."
   },
   "notice": {
     "dismiss": "Bağla"
@@ -430,6 +441,7 @@
     "discardAll": "Hamısını sil",
     "later": "Sonra",
     "missing": "Fayl artıq yerində deyil, buna görə dəyişiklikləri bərpa etmək mümkün deyil.",
+    "unreachable": "Hazırda fayla çatmaq mümkün deyil, buna görə dəyişiklikləri hələ bərpa etmək olmur. Növbəti başlanğıcda yenidən cəhd etmək üçün Sonra seçin.",
     "changed": "Fayl o vaxtdan bəri dəyişib, buna görə dəyişiklikləri ona bərpa etmək mümkün deyil.",
     "truncated": "Bu dəyişikliklərin qeydi natamamdır, buna görə onları bərpa etmək mümkün deyil.",
     "failed": "“{{name}}” faylındakı dəyişiklikləri bərpa etmək mümkün olmadı.",
@@ -490,6 +502,7 @@
       "label": "Faylları birləşdir",
       "title": "Faylları birləşdir",
       "list": "Birləşdiriləcək fayllar",
+      "empty": "Birləşdiriləcək PDF fayllarını əlavə edin, sonra onları sıraya qoyun.",
       "thisDocument": "Bu sənəd",
       "add": "Fayl əlavə et…",
       "up": "Yuxarı köçür",
@@ -549,6 +562,7 @@
       "noComma": "Parolda vergül ola bilməz.",
       "same": "İki parol fərqli olmalıdır.",
       "mismatch": "Parollar uyğun gəlmir.",
+      "needBoth": "Hər iki parol lazımdır: biri faylı açmaq, sahibin parolu isə icazələri dəyişmək üçün.",
       "length": "Parolda ən çoxu 64 simvol ola bilər.",
       "run": "Surəti yadda saxla",
       "fileName": "{{name}} - qorunan",
@@ -600,6 +614,7 @@
     "progressPercent": "Çevrilir… {{percent}}%",
     "finishedAnyway": "Çevirmə artıq bitmişdi; fayl “{{name}}” kimi yadda saxlanıldı.",
     "stop": "Dayandır",
+    "stopping": "Dayandırılır…",
     "showInFolder": "Qovluqda göstər",
     "showFailed": "Qovluğu göstərmək mümkün olmadı.",
     "close": "Bağla",
@@ -635,6 +650,7 @@
       "label": "Word-ə çevir",
       "layoutNote": "Bir neçə sütunlu səhifələr, cədvəllər və sərbəst yerləşən şəkillər dəqiq qorunmaya bilər.",
       "run": "Çevir",
+      "analysing": "Səhifələr təhlil edilir…",
       "done": "Word faylı “{{name}}” kimi yadda saxlanıldı.",
       "skipped": "“{{name}}” yadda saxlanıldı, lakin bu səhifələri çevirmək mümkün olmadı: {{pages}}.",
       "encrypted": "Sənəd parolla qorunur. Əvvəlcə parolu silin.",
@@ -800,6 +816,7 @@
         "prevPage": "Əvvəlki səhifə",
         "firstPage": "İlk səhifə",
         "lastPage": "Son səhifə",
+        "goToPage": "Səhifəyə keç",
         "find": "Sənəddə axtar",
         "addBookmark": "Səhifəyə əlfəcin qoy",
         "undo": "Geri qaytar",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "{{product}} proqramını sil",
+    "hint": "{{product}} bağlanır və silmə proqramı açılır. Siz orada təsdiqləməyincə heç nə silinmir.",
+    "storeHint": "Windows-un quraşdırılmış tətbiqlər siyahısını açır. Orada {{product}} proqramını tapıb silin.",
+    "button": "Sil…",
+    "openApps": "Quraşdırılmış tətbiqləri aç",
+    "question": "{{product}} bağlansın və silmə proqramı açılsın?",
+    "text": "Yadda saxlanılmamış dəyişikliklər varsa, əvvəlcə soruşulur. Sənədləriniz silinmir. Parametrlərinizin və imzalarınızın da silinib-silinməyəcəyini silmə proqramında özünüz seçirsiniz.",
+    "confirm": "Bağla və davam et",
+    "cancel": "Ləğv et",
+    "busy": "Çap pəncərəsi açıq olduqda {{product}} bağlana bilməz. Əvvəlcə çapı bitirin, sonra yenidən cəhd edin.",
+    "missing": "Silmə proqramı tapılmadı. {{product}} proqramını Windows-un quraşdırılmış tətbiqlər siyahısından silə bilərsiniz.",
+    "settingsFailed": "Windows parametrləri açıla bilmədi. Başlat menyusundan Parametrləri açın və Tətbiqlər bölməsinə keçin.",
+    "notStarted": {
+      "message": "Silmə proqramı başladıla bilmədi.",
+      "detail": "{{product}} hələ də quraşdırılıb. Onu Windows-un quraşdırılmış tətbiqlər siyahısından silə bilərsiniz.",
+      "openApps": "Quraşdırılmış tətbiqləri aç",
+      "close": "Bağla"
+    }
+  },
   "about": {
     "tab": "Haqqında",
     "version": "Versiya",
     "license": "Lisenziya: {{license}}",
     "sourceCode": "Mənbə kodu",
+    "rate": "{{product}} proqramını Microsoft Store-da qiymətləndir",
     "components": "Üçüncü tərəf komponentləri",
     "componentLicense": "Lisenziya",
     "website": "Veb sayt",

@@ -6,6 +6,7 @@ import { EditContext, useDocEditState } from '../annot/EditContext'
 import { useAnnouncement } from '../annot/AnnotationLayer'
 import { useSelectionReset, useTools } from '../annot/toolState'
 import { isMarkupTool, useMarkupFromSelection } from '../annot/useMarkupFromSelection'
+import type { Edge } from '../commands'
 import type { Rotation } from '../engine/types'
 import { nextFieldPage } from '../forms/fieldNav'
 import type { Match } from '../search/find'
@@ -34,12 +35,13 @@ import {
   type PageRect,
   type WheelState
 } from './layout'
-import { PAGE_STACK_ATTR, useCopyAll, VIEWER_DOC_ATTR } from './copyAll'
+import { PAGE_STACK_ATTR, useCopyAll, useSelectionPages, VIEWER_DOC_ATTR } from './copyAll'
 import { PageStatus } from './PageStatus'
 import { PageView } from './PageView'
 import type { RenderQueue } from './renderQueue'
 import { toView, viewTransform } from './textGeometry'
 import { CopyBlockedNotice } from './TextLayer'
+import { useTextSelect } from './useTextSelect'
 
 /** Pages drawn beyond the visible ones, on each side. */
 const OVERSCAN = 2
@@ -88,6 +90,26 @@ interface PendingAnchor {
 }
 
 const NO_PAGES: number[] = []
+
+/**
+ * Where each tab's view was when its viewer went away (another tab shown),
+ * in memory only: the point of the page at the top centre of the viewport.
+ * The tab itself keeps only its page; this brings back the place within it.
+ */
+const placeOfTab = new Map<string, { page: number; anchor: PendingAnchor }>()
+
+/** Forgets the place of a closed tab. */
+export function forgetPlace(tabId: string): void {
+  placeOfTab.delete(tabId)
+}
+
+/** What scrolls the shown viewers to an end of their document, by tab. */
+const edgeOfTab = new Map<string, (edge: Edge) => void>()
+
+/** Scrolls the viewer of the tab, when it is shown, to the very beginning or end of the document (Home, End). */
+export function goToEdge(tabId: string, edge: Edge): void {
+  edgeOfTab.get(tabId)?.(edge)
+}
 
 /** Documents whose user was told already that their form cannot be filled in (once each). */
 const toldFormLocked = new Set<string>()
@@ -205,6 +227,7 @@ export function Viewer({
   const [viewport, setViewport] = useState<Viewport | null>(null)
   const [scrollTop, setScrollTop] = useState(0)
 
+  const tabId = tab.id
   const sizes = useMemo(() => tab.info?.pageSizes ?? [], [tab.info])
   const { rotation, viewMode, zoom } = tab
   const currentPage = Math.max(0, Math.min(tab.currentPage, sizes.length - 1))
@@ -335,8 +358,17 @@ export function Viewer({
     const before = previousLayout.current
     previousLayout.current = layout
     if (!before) {
-      // First layout of this tab: go to the page the tab says.
-      showPage(live.current.currentPage)
+      // First layout of this tab: back to where it was within its page, or
+      // to the top of the page the tab says.
+      const place = placeOfTab.get(tabId)
+      const back =
+        place?.page === live.current.currentPage && place.anchor.anchor
+          ? scrollForAnchor(layout.rects, place.anchor.anchor, place.anchor.x, place.anchor.y)
+          : null
+      if (back) {
+        shownPage.current = live.current.currentPage
+        jumpTo(back.left, back.top, false)
+      } else showPage(live.current.currentPage)
       return
     }
     const pending = pendingAnchor.current ?? {
@@ -349,7 +381,22 @@ export function Viewer({
     const next = pending.anchor && scrollForAnchor(layout.rects, pending.anchor, pending.x, pending.y)
     if (next) scrollTo(next.left, next.top)
     else scrollTo(0, 0)
-  }, [layout, scrollTo, showPage])
+  }, [layout, scrollTo, showPage, jumpTo, tabId])
+
+  // Going away (another tab shown): the place within the page is kept for when it comes back.
+  useLayoutEffect(
+    () => () => {
+      const rects = live.current.layout?.rects
+      const width = rootRef.current?.clientWidth ?? 0
+      if (!rects) return
+      const { left, top } = lastScroll.current
+      placeOfTab.set(tabId, {
+        page: live.current.currentPage,
+        anchor: { anchor: anchorAt(rects, left + width / 2, top), x: width / 2, y: 0 }
+      })
+    },
+    [tabId]
+  )
 
   // When the user last scrolled or turned the page themselves: the view
   // then stays where they took it for a moment, also while reading aloud.
@@ -364,6 +411,25 @@ export function Viewer({
     else userMovedAt.current = performance.now()
     showPage(currentPage, true)
   }, [currentPage, layout, showPage])
+
+  // Home and End: the first page starts below a margin, and the top of the
+  // last page is not the end.
+  useEffect(() => {
+    const go = (edge: Edge): void => {
+      const { layout: now, currentPage: page, onChange: change } = live.current
+      const root = rootRef.current
+      if (!root || !now || now.rects.length === 0) return
+      const to = edge === 'start' ? 0 : now.rects[now.rects.length - 1].index
+      userMovedAt.current = performance.now()
+      shownPage.current = to
+      jumpTo(root.scrollLeft, edge === 'start' ? 0 : root.scrollHeight, true)
+      if (to !== page) change({ currentPage: to })
+    }
+    edgeOfTab.set(tabId, go)
+    return () => {
+      if (edgeOfTab.get(tabId) === go) edgeOfTab.delete(tabId)
+    }
+  }, [tabId, jumpTo])
 
   // A new current search match: scroll just enough to show it, and make its
   // page the current one. In single page mode its page may first have to
@@ -644,13 +710,29 @@ export function Viewer({
     [goToPage]
   )
   const formsInteractive = !canAnnotate || tool === 'select'
+  const selectionPages = useSelectionPages(rootRef)
+  // A press selects the text nearest to it, except where a tool draws.
+  useTextSelect(rootRef, markupTool !== null || (canCopy && (presentation || formsInteractive)))
 
   let pages: React.JSX.Element[] = []
   if (layout && viewport) {
     const [first, last] = visibleRange(layout.rects, scrollTop, viewport.height, OVERSCAN)
     // The pages really in view; their renders go before the overscan's.
     const [firstInView, lastInView] = visibleRange(layout.rects, scrollTop, viewport.height, 0)
-    pages = layout.rects.slice(first, last + 1).map((rect, i) => {
+    // The pages that hold an end of the text selection stay too (at most
+    // two more), so the selection is not lost when they scroll away. A copy
+    // of a selection over several pages takes their text from the engine
+    // (useCopyAll), so the pages between need not stay.
+    const shown: number[] = []
+    for (let k = first; k <= last; k++) shown.push(k)
+    for (const page of selectionPages) {
+      const k = layout.rects.findIndex((rect) => rect.index === page)
+      if (k >= 0 && (k < first || k > last)) shown.push(k)
+    }
+    shown.sort((a, b) => a - b)
+    pages = shown.map((k) => {
+      const rect = layout.rects[k]
+      const i = k - first
       const rev = pageRev(edits, rect.index)
       return (
         <PageView

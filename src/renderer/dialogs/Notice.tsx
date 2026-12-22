@@ -30,15 +30,19 @@ export interface QueuedNotice {
   text: string
   action?: NoticeAction
   sticky?: boolean
+  /** What it is about, when a later message about the same makes it out of date. */
+  topic?: string
 }
 
 /**
  * The notices to show, the first one now, after `next` came: a new notice
  * replaces one that goes away by itself, but never a sticky one, which
  * stays in front until dismissed (the others wait behind it, only the
- * latest one that goes away by itself).
+ * latest one that goes away by itself). One of the same topic takes the
+ * place of the earlier one, sticky or not.
  */
-export function queueNotice(queue: readonly QueuedNotice[], next: QueuedNotice): QueuedNotice[] {
+export function queueNotice(all: readonly QueuedNotice[], next: QueuedNotice): QueuedNotice[] {
+  const queue = all.filter((n) => next.topic === undefined || n.topic !== next.topic)
   const sticky = queue.filter((n) => n.sticky)
   if (next.sticky) return [...sticky, next, ...queue.filter((n) => !n.sticky)]
   return [...sticky, next]

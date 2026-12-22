@@ -2,6 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type IpcMainEven
 import {
   CLOSE_UNATTENDED,
   IPC,
+  type AboutLink,
   MAX_COPY_CHARS,
   type BeginPartsResult,
   type Bookmark,
@@ -11,6 +12,7 @@ import {
   type OpenImageResult,
   type PdfToWordResult,
   type PickedImage,
+  type FileStampResult,
   type PickedPdf,
   type ReadFileResult,
   type RecentEntry,
@@ -46,6 +48,7 @@ import { defaultAppsPageUrl, openDefaultApps, registerWithWindows } from './defa
 import { buildReport, reportInput, reportSecrets, type ReportFacts } from './diagnostics'
 import {
   allowIfPdf,
+  fileStamp,
   allowPath,
   allowReadWrite,
   allowWritten,
@@ -59,6 +62,7 @@ import { pickPdfs, saveSplit } from './pdfFiles'
 import { whenPageGone } from './psBridge'
 import { getRecent, removeRecent } from './recent'
 import {
+  noteSave,
   recoveryAddSource,
   recoveryAppend,
   recoveryClear,
@@ -80,14 +84,15 @@ import { fontsRead } from './systemFonts'
  * rejected, a message from it is ignored. Arguments come from the renderer
  * and are treated as untrusted: each handler checks their types, and a path
  * is only read when it is already on the allow list. Paths the renderer
- * wants newly allowed must also be on a local drive (`isLocalDrivePath`),
- * checked before any file system call.
+ * wants newly allowed must also have a document path's shape (a local drive,
+ * or a network share for a file the user dropped, see `allowIfPdf`), checked
+ * before any file system call.
  */
 export interface WindowHooks {
   /** True when a request comes from the app's own window and page (see security.isAppSender). */
   isAppSender(event: IpcMainEvent | IpcMainInvokeEvent): boolean
   /** The files the page should open as it starts (see Api.getStartupPaths). */
-  startupPaths(sender: Electron.WebContents): string[]
+  startupPaths(sender: Electron.WebContents): string[] | Promise<string[]>
   /** An unchecked tab report from the page. */
   reportTabs(report: unknown): void
   /** Reloads the page's window so that its tabs come back. */
@@ -101,6 +106,12 @@ export interface WindowHooks {
   answerClose(id: number, answer: CloseAnswer): void
   /** The page holds close request `id` (see Api.holdClose). */
   holdClose(id: number): void
+}
+
+/** The addresses `Api.openAboutLink` opens, by name. */
+const ABOUT_LINKS: Record<AboutLink, string> = {
+  source: BRAND.sourceUrl,
+  rate: BRAND.storeReviewUrl
 }
 
 export function registerIpc(hooks: WindowHooks): void {
@@ -136,8 +147,17 @@ export function registerIpc(hooks: WindowHooks): void {
     return readAllowed(path)
   })
 
+  handle(IPC.fileStamp, async (_event, path): Promise<FileStampResult> =>
+    typeof path === 'string' ? fileStamp(path) : { ok: false, code: 'not-allowed' }
+  )
+
   // saveAllowed checks the write list before any file system call.
-  handle(IPC.saveFile, (_event, request): Promise<SaveResult> => saveAllowed(request))
+  handle(IPC.saveFile, async (_event, request): Promise<SaveResult> => {
+    const note = isRecord(request) ? noteSave(request['log'], request['path']) : null
+    const result = await saveAllowed(request)
+    if (result.ok) await note?.(result.stamp)
+    return result
+  })
 
   handle(IPC.saveDialog, async (event, suggested): Promise<string | null> => {
     const path = await askSavePath(saveDialogShower(event), saveDialogDefaultPath(suggested), existsSync)
@@ -145,9 +165,7 @@ export function registerIpc(hooks: WindowHooks): void {
     return path
   })
 
-  handle(IPC.allowDroppedPath, (_event, path): boolean => {
-    return typeof path === 'string' && allowIfPdf(path)
-  })
+  handle(IPC.allowDroppedPath, async (_event, path): Promise<boolean> => typeof path === 'string' && allowIfPdf(path))
 
   // A failure of the handlers that use this is answered with a plain result,
   // never an error: an error's message would carry a path (with the user's
@@ -192,13 +210,29 @@ export function registerIpc(hooks: WindowHooks): void {
   // own version when it runs a script rather than a packaged app.
   handle(IPC.getVersion, (): string => version)
 
+  // Takes a name, never an address: only About's fixed addresses are ever
+  // opened, and nothing goes with them. A test run records the address
+  // instead: no browser may open.
+  handle(IPC.openAboutLink, (_event, link): Promise<boolean> =>
+    quietly(false, async () => {
+      if (typeof link !== 'string' || !Object.hasOwn(ABOUT_LINKS, link)) return false
+      const url = ABOUT_LINKS[link as AboutLink]
+      if (!app.isPackaged && process.env['E2E_USER_DATA_DIR']) {
+        ;((globalThis as { __e2eExternal?: string[] }).__e2eExternal ??= []).push(url)
+        return true
+      }
+      await shell.openExternal(url)
+      return true
+    })
+  )
+
   handle(IPC.getRecent, (): RecentEntry[] => getRecent())
 
   handle(IPC.removeRecent, (_event, path): void => {
     if (typeof path === 'string') removeRecent(path)
   })
 
-  handle(IPC.getStartupPaths, (event): string[] => hooks.startupPaths(event.sender))
+  handle(IPC.getStartupPaths, (event): string[] | Promise<string[]> => hooks.startupPaths(event.sender))
 
   on(IPC.reportTabs, (_event, report) => hooks.reportTabs(report))
 
@@ -239,10 +273,12 @@ export function registerIpc(hooks: WindowHooks): void {
 
   // safeSave.ts checks the request before the dialog shows and refuses any
   // path the page may read or write. The path comes only from the dialog.
-  handle(IPC.saveExport, (event, kind, suggestedName, bytes, docPath): Promise<SaveExportResult> =>
+  handle(IPC.saveExport, (event, kind, suggestedName, bytes, docPath, sources): Promise<SaveExportResult> =>
     quietly<SaveExportResult>({ ok: false, reason: 'failed' }, () =>
       // A kind that is not one is refused before the dialog shows; 'pdf' only names the filter then.
-      saveExport(kind, suggestedName, bytes, docPath, exportDialogShower(event, isExportKind(kind) ? kind : 'pdf'))
+      saveExport(kind, suggestedName, bytes, docPath, exportDialogShower(event, isExportKind(kind) ? kind : 'pdf'), {
+        sources
+      })
     )
   )
 
@@ -455,11 +491,18 @@ export function registerIpc(hooks: WindowHooks): void {
   )
 
   // files.ts checks the path (a string, a local drive, a file this run
-  // wrote that is still that file) before any file system call. Nothing is
-  // opened or run: the file manager only shows it.
+  // wrote that is still that file, or a file on the read list: recent,
+  // session, recovered, dropped, opened or saved documents) before any file system
+  // call. Nothing is opened or run: the
+  // file manager only shows it. A test run records it instead: no Explorer
+  // window may appear.
   handle(IPC.showInFolder, (_event, path): Promise<boolean> =>
     quietly(false, async () => {
       if (!(await canShowInFolder(path))) return false
+      if (!app.isPackaged && process.env['E2E_USER_DATA_DIR']) {
+        ;((globalThis as { __e2eShown?: string[] }).__e2eShown ??= []).push(path as string)
+        return true
+      }
       shell.showItemInFolder(path as string)
       return true
     })
@@ -810,4 +853,9 @@ export function sendOpenFiles(win: BrowserWindow, paths: string[]): void {
   if (paths.length === 0) return
   paths.forEach(allowPath)
   win.webContents.send(IPC.openFiles, paths)
+}
+
+/** Tells the renderer that a file named on a command line is not there. */
+export function sendFileMissing(win: BrowserWindow): void {
+  win.webContents.send(IPC.fileMissing)
 }

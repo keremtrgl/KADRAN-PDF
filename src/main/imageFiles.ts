@@ -10,7 +10,15 @@ import {
 } from '../shared/ipc'
 import { exportDefaultName, noteExported, noteExportedFolder } from './files'
 import { dialogStartFolder, prepareFolderTargets } from './pdfFiles'
-import { exportBytesFit, exportTargetRefused, nodeSafeSaveFs, writeFileSafely, type SafeSaveFs } from './safeSave'
+import {
+  createListedCheck,
+  exportBytesFit,
+  exportTargetRefused,
+  nodeSafeSaveFs,
+  writeFileSafely,
+  type ListedCheck,
+  type SafeSaveFs
+} from './safeSave'
 import { readImageFile } from './signatures'
 
 /**
@@ -103,6 +111,8 @@ interface Session {
   targets: string[]
   /** The targets that existed when the user was asked: the only files the user agreed to replace. */
   accepted: Set<string>
+  /** What the listed files answered, for all the parts. */
+  listed: ListedCheck
   /** How many parts were written; the next one goes to `targets[written]`. */
   written: number
   /** False once the session is closed: by its last part, a failure, a misuse or `end`. Its count stays until `end`. */
@@ -168,7 +178,8 @@ export class PartsSessions {
     const epoch = this.epochs.get(owner)
     const stem = exportDefaultName(kind, baseName).slice(0, -`.${kind}`.length)
     const names = list.map((page) => `${stem} - ${page + 1}.${kind}`)
-    const prepared = await prepareFolderTargets(names, dialogStartFolder(docPath), chooseFolder, askOverwrite, this.fs)
+    const listed = createListedCheck(this.fs)
+    const prepared = await prepareFolderTargets(names, dialogStartFolder(docPath), chooseFolder, askOverwrite, this.fs, listed)
     if (!prepared.ok) return prepared
     let folderIno: string | null = null
     try {
@@ -185,6 +196,7 @@ export class PartsSessions {
       folderIno,
       targets: prepared.targets,
       accepted: new Set(prepared.accepted),
+      listed,
       written: 0,
       open: true,
       running: null
@@ -230,7 +242,7 @@ export class PartsSessions {
   private async writeNext(session: Session, bytes: Uint8Array): Promise<WritePartResult> {
     try {
       const target = session.targets[session.written]
-      if (await exportTargetRefused(target, this.fs)) {
+      if (await exportTargetRefused(target, this.fs, session.listed)) {
         session.open = false
         return { ok: false, reason: 'not-allowed' }
       }

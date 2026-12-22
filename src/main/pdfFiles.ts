@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
 import { basename, dirname, join } from 'node:path'
 import { MAX_SOURCES, type PickedPdf, type SaveSplitResult } from '../shared/ipc'
-import { exportDefaultName, isAllowed, isLocalDrivePath, MAX_FILE_BYTES, noteWritten } from './files'
+import { exportDefaultName, isAllowed, isLocalDrivePath, MAX_FILE_BYTES, noteExportedFolder, noteSource, noteWritten } from './files'
 import {
+  createListedCheck,
   exportTargetRefused,
   looksLikePdf,
   MAX_EXPORT_BYTES,
@@ -32,7 +33,9 @@ export const MAX_SPLIT_PARTS = 1000
  * All the files read together are at most `maxBytes` (MAX_FILE_BYTES, which
  * is also all a document's sources may take) and at most MAX_SOURCES: a
  * file past either limit is not read and is answered 'too-large'. Only
- * names go back, never a path, and no path is put on any list.
+ * names go back, never a path, and no path is put on the lists the page
+ * reads or writes by; main notes where each came from (`noteSource`), so a
+ * merge is not written over it.
  */
 export async function pickPdfs(
   multi: boolean,
@@ -53,7 +56,9 @@ export async function pickPdfs(
     else {
       left -= bytes.length
       count++
-      picked.push({ ok: true, name, id: createHash('sha256').update(bytes).digest('hex'), bytes })
+      const id = createHash('sha256').update(bytes).digest('hex')
+      noteSource(path, id)
+      picked.push({ ok: true, name, id, bytes })
     }
   }
   return picked
@@ -94,14 +99,16 @@ export function dialogStartFolder(docPath: unknown): string | null {
  * the targets that existed, which the user agreed to replace; any other
  * target was missing, and the writer must not replace a file that appears
  * there later. Nothing is written here; the writer checks each target again
- * just before writing it.
+ * just before writing it, with the same `listed` check, so the listed files
+ * are looked at once for one export.
  */
 export async function prepareFolderTargets(
   names: string[],
   start: string | null,
   chooseFolder: (start: string | null) => Promise<string | null>,
   askOverwrite: (names: string[]) => Promise<boolean>,
-  fs: SafeSaveFs
+  fs: SafeSaveFs,
+  listed = createListedCheck(fs)
 ): Promise<
   { ok: true; folder: string; targets: string[]; accepted: string[] } | { ok: false; reason: 'cancelled' | 'not-allowed' }
 > {
@@ -110,7 +117,7 @@ export async function prepareFolderTargets(
   const targets = names.map((name) => join(folder, name))
 
   for (const target of targets) {
-    if (await exportTargetRefused(target, fs)) return { ok: false, reason: 'not-allowed' }
+    if (await exportTargetRefused(target, fs, listed)) return { ok: false, reason: 'not-allowed' }
   }
   const existing: number[] = []
   for (let i = 0; i < targets.length; i++) {
@@ -150,7 +157,8 @@ export async function prepareFolderTargets(
  * missing: a file that appeared there since (another program's, say) is
  * never replaced ('not-allowed'). The first refusal or failure stops it, and
  * `written` says how many were written before. The paths are put on no list; each file written is
- * noted as this run's (`noteWritten`), so the page can ask to open it.
+ * noted as this run's (`noteWritten`), so the page can ask to open it, and
+ * at the end the folder (`noteExportedFolder`), so it can ask to show it.
  */
 export async function saveSplit(
   baseName: unknown,
@@ -166,13 +174,14 @@ export async function saveSplit(
   const names = list.map((_, i) => `${stem} - ${i + 1}.pdf`)
   const fs = opts.fs ?? nodeSafeSaveFs
 
-  const prepared = await prepareFolderTargets(names, dialogStartFolder(docPath), chooseFolder, askOverwrite, fs)
+  const listed = createListedCheck(fs)
+  const prepared = await prepareFolderTargets(names, dialogStartFolder(docPath), chooseFolder, askOverwrite, fs, listed)
   if (!prepared.ok) return { ok: false, reason: prepared.reason, written: 0 }
   const { folder, targets } = prepared
   const accepted = new Set(prepared.accepted)
 
   for (let i = 0; i < targets.length; i++) {
-    if (await exportTargetRefused(targets[i], fs)) return { ok: false, reason: 'not-allowed', written: i }
+    if (await exportTargetRefused(targets[i], fs, listed)) return { ok: false, reason: 'not-allowed', written: i }
     if (!accepted.has(targets[i])) {
       try {
         await fs.stat(targets[i])
@@ -191,6 +200,12 @@ export async function saveSplit(
     })
     if (!result.ok) return { ok: false, reason: result.code, written: i }
     noteWritten(targets[i], result.stamp.ino)
+  }
+  try {
+    // The message may offer to show the folder.
+    noteExportedFolder(folder, (await fs.stat(folder)).ino.toString())
+  } catch {
+    // It cannot be shown then.
   }
   return { ok: true, folder, count: list.length }
 }

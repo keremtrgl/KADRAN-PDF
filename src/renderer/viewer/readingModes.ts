@@ -40,16 +40,37 @@ export function duotoneMatrix(ink: Rgb, paper: Rgb): string {
   return values.map((v) => String(Number(v.toFixed(6)))).join(' ')
 }
 
-/** The canvas's CSS filter and the colour of a page that is not drawn yet. */
-export function readingStyle(mode: ReadingMode, colors: ContrastColors): { filter: string; pageBackground: string } {
+/**
+ * The colour of the marks on a page (search matches, the sentence read
+ * aloud): their frame and, lighter, their fill. Each is at least 3:1 against
+ * the page of its mode (the layers on top are never filtered, so the accent
+ * colour alone was faint on a night or high-contrast page).
+ */
+const MARK = {
+  /** On white or sepia paper: a dark blue. */
+  light: '#1a5fb4',
+  /** On the night page: a light blue. */
+  night: '#8ab4f8',
+  /** On a black high-contrast page: cyan, unlike the yellow or white text. */
+  black: '#00e5ff'
+}
+
+/** The canvas's CSS filter, the colour of a page that is not drawn yet and the colour of the marks on it. */
+export function readingStyle(
+  mode: ReadingMode,
+  colors: ContrastColors
+): { filter: string; pageBackground: string; mark: string } {
   switch (mode) {
     case 'night':
-      return { filter: NIGHT_FILTER, pageBackground: '#1f1f1f' }
+      return { filter: NIGHT_FILTER, pageBackground: '#1f1f1f', mark: MARK.night }
     case 'sepia':
-      return { filter: 'url(#reading-sepia)', pageBackground: css(SEPIA.paper) }
-    case 'contrast':
-      return { filter: 'url(#reading-contrast)', pageBackground: css(CONTRAST[colors].paper) }
+      return { filter: 'url(#reading-sepia)', pageBackground: css(SEPIA.paper), mark: MARK.light }
+    case 'contrast': {
+      const { paper } = CONTRAST[colors]
+      const black = paper.r + paper.g + paper.b < 384
+      return { filter: 'url(#reading-contrast)', pageBackground: css(paper), mark: black ? MARK.black : MARK.light }
+    }
     default:
-      return { filter: 'none', pageBackground: 'var(--page-bg)' }
+      return { filter: 'none', pageBackground: 'var(--page-bg)', mark: MARK.light }
   }
 }

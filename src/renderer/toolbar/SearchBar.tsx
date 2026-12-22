@@ -2,7 +2,7 @@
 // and previous/next. The search starts once typing has paused, a new query
 // cancels the one before, and the matches come in page by page.
 import { CaseSensitive, ChevronDown, ChevronUp, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from '../../shared/ui/IconButton'
 import type { EngineClient } from '../engine/client'
@@ -11,6 +11,13 @@ import type { SearchResults } from '../search/types'
 
 /** How long typing has to pause before the search starts, in milliseconds. */
 export const SEARCH_DELAY_MS = 250
+
+/**
+ * How often the matches found meanwhile are shown, in milliseconds: a common
+ * word in a long document is found on every page, and showing each page's
+ * matches at once kept the screen (and a screen reader) busy for seconds.
+ */
+export const SEARCH_BATCH_MS = 100
 
 export interface SearchBarProps {
   /** The document to search; another one starts the search over. */
@@ -30,15 +37,54 @@ export interface SearchBarProps {
 interface State {
   docId: string
   matches: Match[]
+  /** The matches by page; a page's list is never changed once shown, a new page adds a list. */
+  byPage: ReadonlyMap<number, Match[]>
   /** Index into `matches`; -1 while none is chosen. */
   active: number
   /** True when the search went through the whole document. */
   done: boolean
   /** Goes up each time the current match is to be brought into view; never back, not even for a new query. */
   revealKey: number
+  /**
+   * The query (`asked`) whose first match was brought into view. A search
+   * that starts over for the same query (another tab, pages rotated, moved,
+   * added or removed) chooses a match but leaves the view where it is.
+   */
+  revealed: number
 }
 
-const initial = (docId: string): State => ({ docId, matches: [], active: -1, done: false, revealKey: 0 })
+const initial = (docId: string): State => ({
+  docId,
+  matches: [],
+  byPage: new Map(),
+  active: -1,
+  done: false,
+  revealKey: 0,
+  revealed: -1
+})
+
+/** `old` with the matches of `found` added; only the lists of the pages they are on are new. */
+function withFound(old: State, found: Match[], from: number, asked: number): State {
+  const byPage = new Map(old.byPage)
+  for (const match of found) {
+    const list = byPage.get(match.page)
+    // A list made in this call can grow; one already shown is copied.
+    if (list && list !== old.byPage.get(match.page)) list.push(match)
+    else byPage.set(match.page, [...(list ?? []), match])
+  }
+  // The first match from the current page on becomes the current one.
+  const first = found.findIndex((match) => match.page >= from)
+  const choose = old.active < 0 && first >= 0
+  const reveal = choose && old.revealed !== asked
+  return {
+    ...old,
+    matches: old.matches.concat(found),
+    byPage,
+    active: choose ? old.matches.length + first : old.active,
+    revealKey: reveal ? old.revealKey + 1 : old.revealKey,
+    revealed: reveal ? asked : old.revealed
+  }
+}
 
 export function SearchBar({
   docId,
@@ -53,6 +99,8 @@ export function SearchBar({
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [caseSensitive, setCaseSensitive] = useState(false)
+  // Goes up with each query or option the user asks for.
+  const [asked, setAsked] = useState(0)
   const [state, setState] = useState<State>(() => initial(docId))
   const pageRef = useRef(currentPage)
   pageRef.current = currentPage
@@ -68,59 +116,67 @@ export function SearchBar({
   useEffect(() => {
     // The reveal key keeps counting across queries: the viewer brings a
     // match into view only when the key is one it has not seen.
-    setState((old) => ({ ...initial(docId), revealKey: old.revealKey }))
+    setState((old) => ({ ...initial(docId), revealKey: old.revealKey, revealed: old.revealed }))
     if (query.trim() === '') return
     const controller = new AbortController()
+    // Matches found but not shown yet, and the timer that shows them.
+    let pending: Match[] = []
+    let batch: ReturnType<typeof setTimeout> | undefined
+    let from = pageRef.current
+    const flush = (): void => {
+      clearTimeout(batch)
+      batch = undefined
+      if (pending.length === 0) return
+      const found = pending
+      pending = []
+      setState((old) => withFound(old, found, from, asked))
+    }
     const timer = setTimeout(() => {
-      const from = pageRef.current
+      from = pageRef.current
+      let shown = false
       engine
         .search(
           docId,
           query,
           caseSensitive,
-          (found) =>
-            setState((old) => {
-              // The first match from the current page on becomes the current one.
-              const choose = old.active < 0 && found[0].page >= from
-              return {
-                ...old,
-                matches: [...old.matches, ...found],
-                active: choose ? old.matches.length : old.active,
-                revealKey: choose ? old.revealKey + 1 : old.revealKey
-              }
-            }),
+          (found) => {
+            pending = pending.concat(found)
+            // The first matches at once, then a batch at most every SEARCH_BATCH_MS.
+            if (!shown) {
+              shown = true
+              flush()
+            } else batch ??= setTimeout(flush, SEARCH_BATCH_MS)
+          },
           controller.signal
         )
         .then(
-          () =>
+          () => {
+            flush()
             setState((old) =>
               // None after the current page: wrap around to the first.
               old.active < 0 && old.matches.length > 0
-                ? { ...old, active: 0, revealKey: old.revealKey + 1, done: true }
+                ? old.revealed === asked
+                  ? { ...old, active: 0, done: true }
+                  : { ...old, active: 0, revealKey: old.revealKey + 1, revealed: asked, done: true }
                 : { ...old, done: true }
-            ),
+            )
+          },
           (error: unknown) => {
             if (controller.signal.aborted || (error as { name?: unknown } | null)?.name === 'AbortError') return
             console.error('The search failed:', error)
+            flush()
             setState((old) => ({ ...old, done: true }))
           }
         )
     }, SEARCH_DELAY_MS)
     return () => {
       clearTimeout(timer)
+      clearTimeout(batch)
       controller.abort()
     }
-  }, [docId, query, caseSensitive, engine, layoutRev])
+  }, [docId, query, caseSensitive, asked, engine, layoutRev])
 
-  const byPage = useMemo(() => {
-    const map = new Map<number, Match[]>()
-    for (const match of state.matches) {
-      const list = map.get(match.page)
-      if (list) list.push(match)
-      else map.set(match.page, [match])
-    }
-    return map
-  }, [state.matches])
+  const byPage = state.byPage
   const active = state.active >= 0 ? (state.matches[state.active] ?? null) : null
 
   useEffect(() => {
@@ -151,7 +207,10 @@ export function SearchBar({
         placeholder={t('search.placeholder')}
         spellCheck={false}
         value={query}
-        onChange={(e) => setQuery(e.currentTarget.value)}
+        onChange={(e) => {
+          setQuery(e.currentTarget.value)
+          setAsked((n) => n + 1)
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault()
@@ -162,7 +221,8 @@ export function SearchBar({
           }
         }}
       />
-      <span className="searchbar-status" aria-live="polite">
+      {/* Busy while the matches come in: the count is read once it settles. */}
+      <span className="searchbar-status" aria-live="polite" aria-busy={!state.done && query.trim() !== ''}>
         {total > 0 && (
           <span data-search-counter="" data-done={state.done ? '' : undefined}>
             {t('search.counter', { current: state.active >= 0 ? state.active + 1 : '–', total })}
@@ -175,7 +235,10 @@ export function SearchBar({
         label={t('search.caseSensitive')}
         aria-pressed={caseSensitive}
         className={caseSensitive ? 'searchbar-toggle-on' : undefined}
-        onClick={() => setCaseSensitive((was) => !was)}
+        onClick={() => {
+          setCaseSensitive((was) => !was)
+          setAsked((n) => n + 1)
+        }}
       />
       <IconButton icon={ChevronUp} label={t('search.prev')} disabled={total === 0} onClick={() => step(-1)} />
       <IconButton icon={ChevronDown} label={t('search.next')} disabled={total === 0} onClick={() => step(1)} />

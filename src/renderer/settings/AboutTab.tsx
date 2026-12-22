@@ -1,12 +1,16 @@
-// Settings, About: the program's version, its licence (AGPL-3.0, in full),
-// and the third-party components with theirs.
+// Settings, About: the program's version, links to its source code and to
+// its rating in the Microsoft Store, its licence (AGPL-3.0, in full), and the
+// third-party components with theirs. The rating is only a button here: the
+// program never asks for it by itself.
 // The licence texts are loaded when the tab is shown (shared/licenses), so
 // neither the app's start nor the settings dialog carries them. It holds
 // no settings, so it has no "Restore defaults".
+import { Code, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BRAND } from '../../shared/brand'
-import type { Api } from '../../shared/ipc'
+import type { AboutLink, Api } from '../../shared/ipc'
+import { ICON_STROKE } from '../../shared/ui/IconButton'
 import { loadLicenses, type AppLicenses } from '../../shared/licenses'
 import { AboutPanel } from '../../shared/ui/AboutPanel'
 
@@ -16,7 +20,50 @@ interface Loaded {
   licenses: AppLicenses | null
 }
 
-export function AboutTab({ api }: { api: Pick<Api, 'getVersion'> }): React.JSX.Element {
+/** An address as it is read: without its scheme. */
+const shown = (url: string): string => url.replace(/^https:\/\//, '')
+
+/**
+ * The program's own links, under its version: each a button that has main
+ * open one fixed address (Api.openAboutLink), with the address shown beside
+ * it. A link that could not be opened is said under them.
+ */
+function AboutLinks({ api }: { api: Pick<Api, 'openAboutLink'> }): React.JSX.Element {
+  const { t } = useTranslation()
+  const [failed, setFailed] = useState(false)
+  const open = (link: AboutLink): void => {
+    setFailed(false)
+    api.openAboutLink(link).then(
+      (ok) => setFailed(!ok),
+      (error: unknown) => {
+        console.error('An About link could not be opened:', error)
+        setFailed(true)
+      }
+    )
+  }
+  return (
+    <div className="about-links">
+      <p className="about-link">
+        <button type="button" className="button about-link-button" onClick={() => open('source')}>
+          <Code size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          {t('about.sourceCode')}
+        </button>
+        <span className="about-link-address">{shown(BRAND.sourceUrl)}</span>
+      </p>
+      <p className="about-link">
+        <button type="button" className="button about-link-button" onClick={() => open('rate')}>
+          <Star size={16} strokeWidth={ICON_STROKE} aria-hidden="true" />
+          {t('about.rate', { product: BRAND.productName })}
+        </button>
+      </p>
+      <p className="about-links-status" role="status">
+        {failed ? t('report.openFailed') : ''}
+      </p>
+    </div>
+  )
+}
+
+export function AboutTab({ api }: { api: Pick<Api, 'getVersion' | 'openAboutLink'> }): React.JSX.Element {
   const { t } = useTranslation()
   const [about, setAbout] = useState<Loaded | null>(null)
 
@@ -48,6 +95,7 @@ export function AboutTab({ api }: { api: Pick<Api, 'getVersion'> }): React.JSX.E
             <p className="ui-about-version">
               {t('about.version')} {about.version}
             </p>
+            <AboutLinks api={api} />
           </>
         )}
         <p className="page-dialog-problem" role="alert">
@@ -72,6 +120,8 @@ export function AboutTab({ api }: { api: Pick<Api, 'getVersion'> }): React.JSX.E
         licenseText: (name) => t('about.licenseText', { name }),
         noText: t('about.noText')
       }}
-    />
+    >
+      <AboutLinks api={api} />
+    </AboutPanel>
   )
 }

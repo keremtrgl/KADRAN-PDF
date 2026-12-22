@@ -22,6 +22,7 @@
     "prevPage": "Halaman sebelumnya",
     "nextPage": "Halaman berikutnya",
     "pageNumber": "Nomor halaman",
+    "noSuchPage": "Halaman itu tidak ada. Halaman terakhir adalah {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Perkecil",
     "zoomIn": "Perbesar",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Tutup {{name}}",
     "list": "Dokumen yang terbuka",
-    "unsavedName": "{{name}}, perubahan belum disimpan"
+    "unsavedName": "{{name}}, perubahan belum disimpan",
+    "copyPath": "Salin jalur",
+    "pathCopied": "Jalur disalin ke clipboard."
   },
   "split": {
     "menu": "Berdampingan",
@@ -128,6 +131,7 @@
     "wrong": "Kata sandi salah. Coba lagi."
   },
   "print": {
+    "fileName": "{{name}} - dicetak",
     "preparing": "Menyiapkan pencetakan… {{done}}/{{total}}",
     "printing": "Mencetak…",
     "cancel": "Batal",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Hanya file PDF yang dapat dibuka.",
     "closeTab": "Tutup tab",
     "repaired": "File ini rusak dan telah diperbaiki agar dapat dibuka."
+  },
+  "reopen": {
+    "loaded": "“{{name}}” telah berubah di disk. Versi baru ditampilkan.",
+    "unsaved": "“{{name}}” telah berubah di disk. Tab masih menampilkan versi Anda karena ada perubahan yang belum disimpan. Untuk melihat versi baru, simpan versi Anda dengan nama lain dengan Simpan Sebagai, lalu buka lagi file tersebut.",
+    "notLoaded": "“{{name}}” tidak dapat dimuat saat ini. Tab masih menampilkan versi lama. Buka lagi file tersebut sebentar lagi.",
+    "password": "“{{name}}” telah berubah di disk, dan versi barunya memerlukan kata sandi. Tab masih menampilkan versi lama. Untuk melihat versi baru, tutup tab lalu buka lagi file tersebut.",
+    "notPdf": "“{{name}}” telah berubah di disk. Versi baru tidak dapat dibuka: file mungkin rusak atau bukan PDF. Tab masih menampilkan versi lama."
   },
   "notice": {
     "dismiss": "Tutup"
@@ -430,6 +441,7 @@
     "discardAll": "Buang semua",
     "later": "Nanti",
     "missing": "File sudah tidak ada, sehingga perubahan tidak dapat dipulihkan.",
+    "unreachable": "File saat ini tidak dapat diakses, sehingga perubahan belum dapat dipulihkan. Pilih Nanti untuk mencoba lagi saat aplikasi dimulai berikutnya.",
     "changed": "File telah berubah sejak saat itu, sehingga perubahan tidak dapat dipulihkan ke file tersebut.",
     "truncated": "Catatan perubahan ini tidak lengkap, sehingga perubahan tidak dapat dipulihkan.",
     "failed": "Perubahan pada “{{name}}” tidak dapat dipulihkan.",
@@ -490,6 +502,7 @@
       "label": "Gabungkan file",
       "title": "Gabungkan file",
       "list": "File yang akan digabungkan",
+      "empty": "Tambahkan PDF yang akan digabungkan, lalu urutkan.",
       "thisDocument": "Dokumen ini",
       "add": "Tambahkan file…",
       "up": "Pindahkan ke atas",
@@ -549,6 +562,7 @@
       "noComma": "Kata sandi tidak boleh berisi koma.",
       "same": "Kedua kata sandi harus berbeda.",
       "mismatch": "Kata sandi tidak cocok.",
+      "needBoth": "Kedua kata sandi diperlukan: satu untuk membuka file, kata sandi pemilik untuk mengubah izin.",
       "length": "Kata sandi maksimal 64 karakter.",
       "run": "Simpan salinan",
       "fileName": "{{name}} - dilindungi",
@@ -600,6 +614,7 @@
     "progressPercent": "Mengonversi… {{percent}}%",
     "finishedAnyway": "Konversi sudah selesai; file disimpan sebagai “{{name}}”.",
     "stop": "Hentikan",
+    "stopping": "Menghentikan…",
     "showInFolder": "Tampilkan di folder",
     "showFailed": "Folder tidak dapat ditampilkan.",
     "close": "Tutup",
@@ -635,6 +650,7 @@
       "label": "Konversi ke Word",
       "layoutNote": "Halaman dengan beberapa kolom, tabel, dan gambar mengambang mungkin tidak dipertahankan secara persis.",
       "run": "Konversi",
+      "analysing": "Menganalisis halaman…",
       "done": "File Word disimpan sebagai “{{name}}”.",
       "skipped": "“{{name}}” telah disimpan, tetapi halaman berikut tidak dapat dikonversi: {{pages}}.",
       "encrypted": "Dokumen dilindungi kata sandi. Hapus kata sandinya terlebih dahulu.",
@@ -800,6 +816,7 @@
         "prevPage": "Halaman sebelumnya",
         "firstPage": "Halaman pertama",
         "lastPage": "Halaman terakhir",
+        "goToPage": "Lompat ke halaman",
         "find": "Cari di dokumen",
         "addBookmark": "Tandai halaman",
         "undo": "Batalkan",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Hapus instalan {{product}}",
+    "hint": "{{product}} ditutup dan program penghapus instalannya terbuka. Tidak ada yang dihapus sebelum Anda mengonfirmasinya di sana.",
+    "storeHint": "Membuka daftar aplikasi yang diinstal di Windows. Cari {{product}} di sana, lalu pilih opsi untuk menghapus instalannya.",
+    "button": "Hapus instalan…",
+    "openApps": "Buka aplikasi yang diinstal",
+    "question": "Tutup {{product}} dan buka program penghapus instalan?",
+    "text": "Jika ada perubahan yang belum disimpan, Anda akan ditanya lebih dahulu. Dokumen Anda tidak dihapus. Di program penghapus instalan, Anda memilih apakah pengaturan dan tanda tangan Anda juga dihapus.",
+    "confirm": "Tutup dan lanjutkan",
+    "cancel": "Batal",
+    "busy": "{{product}} tidak dapat ditutup selama jendela cetak terbuka. Selesaikan pencetakan terlebih dahulu, lalu coba lagi.",
+    "missing": "Program penghapus instalan tidak ditemukan. Anda dapat menghapus instalan {{product}} dari daftar aplikasi yang diinstal di Windows.",
+    "settingsFailed": "Pengaturan Windows tidak dapat dibuka. Buka Pengaturan dari menu Mulai, lalu buka Aplikasi.",
+    "notStarted": {
+      "message": "Program penghapus instalan tidak dapat dijalankan.",
+      "detail": "{{product}} masih terinstal. Anda dapat menghapus instalannya dari daftar aplikasi yang diinstal di Windows.",
+      "openApps": "Buka aplikasi yang diinstal",
+      "close": "Tutup"
+    }
+  },
   "about": {
     "tab": "Tentang",
     "version": "Versi",
     "license": "Lisensi: {{license}}",
     "sourceCode": "Kode sumber",
+    "rate": "Beri nilai {{product}} di Microsoft Store",
     "components": "Komponen pihak ketiga",
     "componentLicense": "Lisensi",
     "website": "Situs web",

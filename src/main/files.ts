@@ -1,8 +1,10 @@
-import { statSync, type BigIntStats } from 'node:fs'
+import { statSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import type { ExportKind, FileStamp, ReadFileResult } from '../shared/ipc'
+import { toStamp } from '@kadran/fs-safe/main/safeWrite'
+import type { ExportKind, FileStampResult, ReadFileResult } from '../shared/ipc'
 import { isLocalDrivePath, pathKey } from '../shared/util'
+import { isDocumentPathShape } from './docPath'
 
 /**
  * Files above 512 MiB are refused: the engine worker holds the file's bytes,
@@ -65,14 +67,8 @@ export function allowReadWrite(path: string): void {
   allowWrite(path)
 }
 
-/**
- * A file's stamp from a `stat(path, { bigint: true })`. The file index (`ino`)
- * tells a file replaced by another program apart even when its size and time
- * match; it is kept as a string, as IPC and JSON carry no bigint.
- */
-export function toStamp(info: Pick<BigIntStats, 'size' | 'mtimeNs' | 'ino'>): FileStamp {
-  return { size: Number(info.size), mtimeMs: Number(info.mtimeNs) / 1e6, ino: info.ino.toString() }
-}
+/** A file's stamp from a `stat(path, { bigint: true })`; moved to the shared fs-safe package. */
+export { toStamp }
 
 /**
  * A path that comes from the renderer must pass this before any file system
@@ -91,25 +87,32 @@ function isExistingPdf(path: string): boolean {
 }
 
 /**
- * Allows reading `path` when it is an existing `.pdf` file on a local drive.
- * Used for dropped files, whose path is reported by the renderer. Read only:
- * the preload forwards only paths of real dropped files, but the main
- * process cannot verify that (a compromised renderer can send any string),
- * so a dropped file is saved through Save As, as a recent-list file is.
+ * Allows reading `path` when it is an existing `.pdf` file on a local drive
+ * or a network share. Used for dropped files. The path comes over IPC, but
+ * not from the page: the preload, which the page cannot reach into, forwards
+ * only paths it got itself from Windows for a file the user dropped
+ * (preload/index.ts, `droppedPaths`), so the page cannot make main contact a
+ * server of its choice. Read only all the same: a dropped file is saved
+ * through Save As, as a recent-list file is.
  */
-export function allowIfPdf(path: string): boolean {
-  if (!isLocalDrivePath(path) || !isExistingPdf(path)) return false
+export async function allowIfPdf(path: string): Promise<boolean> {
+  if (!isDocumentPathShape(path) || !isPdfName(path)) return false
+  try {
+    if (!(await stat(path)).isFile()) return false
+  } catch {
+    return false
+  }
   allowPath(path)
   return true
 }
 
-/** Each list of the files this run wrote (`writtenList`, `exportedList`) keeps this many paths at most, the newest. */
+/** Each list of the files this run wrote or picked (`writtenList`, `exportedList`, `sourceList`) keeps this many paths at most, the newest. */
 export const MAX_LISTED_WRITES = 1000
 
 /** Sets `key` in `list` as its newest entry, dropping the oldest ones past MAX_LISTED_WRITES. */
-function noteNewest(list: Map<string, string>, key: string, ino: string): void {
+function noteNewest(list: Map<string, string>, key: string, value: string): void {
   list.delete(key)
-  list.set(key, ino)
+  list.set(key, value)
   for (const oldest of list.keys()) {
     if (list.size <= MAX_LISTED_WRITES) break
     list.delete(oldest)
@@ -130,6 +133,28 @@ export const writtenList = new Map<string, string>()
 /** Notes that this run wrote the PDF at `path`, whose file index is now `ino`. */
 export function noteWritten(path: string, ino: string): void {
   if (isPdfName(path)) noteNewest(writtenList, resolve(path), ino)
+}
+
+/**
+ * The PDFs the user picked to merge or insert in this run (pickPdfs): the
+ * resolved path of each, by the SHA-256 of what was read and that path (one
+ * file may be picked with different contents). The page only ever gets the
+ * SHA-256; an export that names it as a source is then never written over
+ * the file (saveExport). Being here makes a file neither readable nor
+ * writable. The last MAX_LISTED_WRITES are kept.
+ */
+export const sourceList = new Map<string, string>()
+
+/** Notes that the file at `path`, whose bytes have the SHA-256 `id`, was picked. */
+export function noteSource(path: string, id: string): void {
+  const key = resolve(path)
+  noteNewest(sourceList, `${id} ${key}`, key)
+}
+
+/** The paths of the picked files that `ids` (from the page, so untrusted) name, in that order. */
+export function sourcePaths(ids: unknown): string[] {
+  if (!Array.isArray(ids)) return []
+  return ids.flatMap((id: unknown) => [...sourceList].filter(([key]) => key.split(' ', 1)[0] === id).map(([, path]) => path))
 }
 
 /**
@@ -162,21 +187,26 @@ export function noteExportedFolder(path: string, ino: string): void {
 /**
  * The `showInFolder` request from the renderer, which is untrusted: true when
  * `path` is on a local drive and is either a file this run wrote
- * (`writtenList`, `exportedList`) that is still that file, or a folder this
+ * (`writtenList`, `exportedList`) that is still that file, a folder this
  * run wrote parts into (`exportedFolders`) that is still that folder (same
- * file index). Checked before any file system call: a string, on a local
- * drive, on a list.
+ * file index), or a file on the read list (`allowList`: recent and session
+ * entries from start-up, recovered and dropped documents, and every document
+ * opened or saved; for a tab's "Show in folder") that is a file. Checked before any
+ * file system call: a string, on a local drive, on a list. Nothing becomes
+ * readable or writable.
  */
 export async function canShowInFolder(path: unknown): Promise<boolean> {
   if (typeof path !== 'string' || !isLocalDrivePath(path)) return false
   const key = resolve(path)
   const fileIno = writtenList.get(key) ?? exportedList.get(key)
   const folderIno = exportedFolders.get(key)
-  if (fileIno === undefined && folderIno === undefined) return false
+  const readable = isAllowed(path)
+  if (fileIno === undefined && folderIno === undefined && !readable) return false
   try {
     const info = await stat(path, { bigint: true })
     const ino = info.ino.toString()
-    return (info.isFile() && ino === fileIno) || (info.isDirectory() && ino === folderIno)
+    if (info.isFile()) return readable || ino === fileIno
+    return info.isDirectory() && ino === folderIno
   } catch {
     return false
   }
@@ -229,13 +259,15 @@ export function exportDefaultName(kind: ExportKind | 'docx', suggested: string):
 
 /**
  * The Save As dialog's starting path for a suggestion from the renderer. A
- * path on a local drive is kept; of any other path (a network share, a
- * device or relative path) only the file name is kept, so the dialog never
- * opens a network location the user did not choose. '' when there is none.
+ * path on a local drive is kept, and so is a document on a network share that
+ * is on the read list: the user opened it. Of any other path (another one on
+ * a share, a device or relative path) only the file name is kept, so the
+ * dialog never opens a network location the user did not choose. '' when
+ * there is none.
  */
 export function saveDialogDefaultPath(suggested: unknown): string {
   if (typeof suggested !== 'string') return ''
-  if (isLocalDrivePath(suggested)) return suggested
+  if (isLocalDrivePath(suggested) || (isDocumentPathShape(suggested) && isAllowed(suggested))) return suggested
   return suggested.split(/[\\/]/).pop() ?? ''
 }
 
@@ -275,7 +307,7 @@ export function pdfPathsFromArgv(argv: string[], cwd: string): string[] {
  * Reads a file, but only one that is on the allow list. The list is checked
  * before any file system call, so an arbitrary path never reaches the disk
  * or the network. A network path can only be on the list when the user chose
- * it in the open dialog or on the command line.
+ * it in the open dialog or on the command line, or dropped the file.
  */
 export async function readAllowed(path: string, maxBytes = MAX_FILE_BYTES): Promise<ReadFileResult> {
   if (!isAllowed(path)) return { ok: false, code: 'not-allowed' }
@@ -288,7 +320,19 @@ export async function readAllowed(path: string, maxBytes = MAX_FILE_BYTES): Prom
     const bytes = await readFile(path)
     return { ok: true, bytes, stamp: toStamp(info) }
   } catch (error) {
-    const missing = (error as NodeJS.ErrnoException).code === 'ENOENT'
-    return { ok: false, code: missing ? 'not-found' : 'read-failed' }
+    return { ok: false, code: readErrorCode(error) }
+  }
+}
+
+const readErrorCode = (error: unknown): 'not-found' | 'read-failed' =>
+  (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'not-found' : 'read-failed'
+
+/** The stamp of a file on the allow list as it is now, without reading it; the list is checked as `readAllowed` does. */
+export async function fileStamp(path: string): Promise<FileStampResult> {
+  if (!isAllowed(path)) return { ok: false, code: 'not-allowed' }
+  try {
+    return { ok: true, stamp: toStamp(await stat(path, { bigint: true })) }
+  } catch (error) {
+    return { ok: false, code: readErrorCode(error) }
   }
 }

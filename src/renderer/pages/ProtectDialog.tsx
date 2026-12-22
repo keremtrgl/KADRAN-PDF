@@ -16,7 +16,7 @@ export function ProtectDialog({ docId, tab, deps, onClose }: PageDialogProps): R
   const canRemove = tab.info.permissions.owner && tab.info.encrypted
   const [mode, setMode] = useState<'set' | 'remove'>('set')
   const [spec, setSpec] = useState<ProtectSpec | null>(null)
-  const { busy, run } = useJob(deps.notify, onClose, 'pages.protect.failed')
+  const { busy, failure, run } = useJob(deps.notify, onClose, 'pages.protect.failed')
   const ready = mode === 'remove' ? canRemove : spec !== null
 
   const apply = (): void =>
@@ -55,7 +55,7 @@ export function ProtectDialog({ docId, tab, deps, onClose }: PageDialogProps): R
           </label>
         </div>
         {mode === 'set' && <ProtectFields onChange={setSpec} />}
-        <DialogButtons label={t('pages.protect.run')} ready={ready} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('pages.protect.run')} ready={ready} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

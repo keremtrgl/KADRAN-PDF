@@ -342,13 +342,22 @@ function ToggleField({ widget, env, style }: FieldProps): React.JSX.Element {
   )
 }
 
-/** A combo box or a list (one choice). The choice shows at once and is sent as it is made. */
+/**
+ * A combo box or a list. Each option shows its label and stands for its
+ * export value, which is what the field holds and what is sent. A
+ * multi-select list shows and sends all its choices. The choice shows at
+ * once and is sent as it is made.
+ */
 function ChoiceField({ widget, env, style }: FieldProps): React.JSX.Element {
-  const [chosen, setChosen] = useState<string | null>(null)
+  const exports = widget.exportValues && widget.exportValues.length === widget.options.length ? widget.exportValues : widget.options
+  const multiple = widget.kind === 'list' && widget.multiSelect === true
+  const current = multiple ? (widget.selected ?? []) : [widget.value]
+  const [chosen, setChosen] = useState<string[] | null>(null)
   // The document's value came (or changed from outside): it is what shows.
-  useEffect(() => setChosen(null), [widget.value])
-  const value = chosen ?? widget.value
-  const known = widget.options.includes(value)
+  const shown = current.join('\u0000')
+  useEffect(() => setChosen(null), [shown])
+  const values = (chosen ?? current).filter((v) => exports.includes(v))
+  const known = values.length > 0
   const height = widget.bounds[3] - widget.bounds[1]
   const list = widget.kind === 'list'
   return (
@@ -362,20 +371,22 @@ function ChoiceField({ widget, env, style }: FieldProps): React.JSX.Element {
       }}
       // At least 2, so a list of one option is still a list, not a drop-down.
       size={list ? Math.max(2, Math.min(widget.options.length, LIST_ROWS)) : undefined}
-      value={known ? value : ''}
+      multiple={multiple}
+      value={multiple ? values : known ? values[0] : ''}
       disabled={env.disabled}
       onChange={(e) => {
-        const next = e.target.value
+        const next = multiple ? [...e.target.selectedOptions].map((o) => o.value) : [e.target.value]
         if (env.disabled || !env.canSend()) return
         setChosen(next)
-        void env.send({ type: 'field', page: widget.page, id: widget.id, value: { kind: 'choice', value: next } })?.then((o) => {
+        const value = multiple ? { kind: 'choice' as const, value: next[0] ?? '', values: next } : { kind: 'choice' as const, value: next[0] }
+        void env.send({ type: 'field', page: widget.page, id: widget.id, value })?.then((o) => {
           if (!o.ok) setChosen((c) => (c === next ? null : c))
         })
       }}
     >
-      {!known && <option value="" hidden />}
+      {!known && !multiple && <option value="" hidden />}
       {widget.options.map((option, i) => (
-        <option key={i} value={option}>
+        <option key={i} value={exports[i]}>
           {option}
         </option>
       ))}

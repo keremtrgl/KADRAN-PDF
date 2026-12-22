@@ -9,15 +9,23 @@ Este programa abre, lee, anota, rellena, firma e imprime archivos PDF. Funciona 
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) muestra la barra lateral con las páginas, el índice del documento y tus marcadores.
 - [[icon:PenTool]] [[ui:toolbar.tools]] abre a la derecha el panel de herramientas: notas, dibujo, firmas, herramientas de páginas y conversiones.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) cambia el aspecto y el funcionamiento del programa.
+- [[icon:CircleHelp]] [[ui:help.title]] abre esta ayuda, [[ui:tour.show]] (la breve presentación del primer inicio) e [[ui:report.menu]], que prepara un informe de un problema para que lo copies o lo guardes; el programa no envía nada.
 
 ## Los primeros pasos
 
 1. Abre un PDF con [[icon:FolderOpen]] [[ui:toolbar.open]] o con [[shortcut:open]]. Véase [[page:open|Abrir documentos]].
-2. Recorre las páginas con la rueda del ratón, con [[shortcut:nextPage]] y [[shortcut:prevPage]], o escribe un número de página en el cuadro de la barra de herramientas.
+2. Recorre las páginas con la rueda del ratón, o escribe un número de página en el cuadro de la barra de herramientas ([[shortcut:goToPage]] te lleva a él); en la vista de una página, [[shortcut:nextPage]] y [[shortcut:prevPage]] pasan las páginas.
 3. Añade notas o una firma desde [[icon:PenTool]] [[ui:toolbar.tools]]. Véase [[page:notes|Notas y marcas]].
-4. Guarda tus cambios con [[shortcut:save]].
+4. Guarda tus cambios con [[icon:Save]] [[ui:settings.shortcuts.commands.save]] o [[shortcut:save]]. Si abriste el archivo desde la lista de archivos recientes o lo arrastraste a la ventana, el programa pregunta dónde guardarlo la primera vez.
 
 > Pulsa [[shortcut:help]] en cualquier momento para abrir esta ayuda. Su cuadro de búsqueda encuentra todas las páginas en las que aparece una palabra.
+
+## Guardar
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]), en la barra de herramientas, guarda el documento. Está atenuado mientras no hay nada que guardar.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) guarda el documento con otro nombre o en otra carpeta.
+- En una ventana estrecha, [[ui:settings.shortcuts.commands.saveAs]] está en el menú [[icon:Ellipsis]] [[ui:toolbar.more]]; en una muy estrecha, también [[ui:toolbar.print]].
+- [[settings:saving|La configuración de guardado]] decide si [[shortcut:save]] guarda sobre el archivo o pregunta cada vez dónde guardar. Si pregunta cada vez, [[ui:settings.shortcuts.commands.save]] nunca está atenuado.
 
 # Abrir documentos {#open}
 
@@ -31,6 +39,8 @@ Este programa abre, lee, anota, rellena, firma e imprime archivos PDF. Funciona 
 ## Pestañas
 
 Cada documento se abre en su propia pestaña. Cierra una pestaña con su [[icon:X]] o con [[shortcut:closeTab]]. Si el documento tiene cambios sin guardar, el programa pregunta primero si quieres guardarlos.
+
+Haz clic con el botón derecho en una pestaña, o pulsa Mayús+F10 en ella, para dos comandos más: [[ui:convert.showInFolder]] muestra su archivo en el Explorador de archivos y [[ui:tabs.copyPath]] copia la ruta completa del archivo al portapapeles. Para un archivo en una carpeta compartida de red solo se ofrece [[ui:tabs.copyPath]].
 
 ## Documentos protegidos con contraseña
 
@@ -57,7 +67,7 @@ El menú [[ui:toolbar.viewMode]] elige cómo se disponen las páginas:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: las páginas una debajo de otra.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: dos páginas una junto a otra, como en un libro abierto.
 
-[[shortcut:firstPage]] y [[shortcut:lastPage]] van a la primera y a la última página.
+[[shortcut:firstPage]] y [[shortcut:lastPage]] van a la primera y a la última página. [[shortcut:goToPage]] pone el cursor en el cuadro del número de página de la barra de herramientas: escribe un número y pulsa Intro.
 
 ## Girar la vista
 
@@ -88,8 +98,8 @@ El menú [[ui:toolbar.viewMode]] también cambia los colores de las páginas, pa
 # Buscar {#search}
 
 1. Pulsa [[shortcut:find]] o haz clic en [[icon:Search]] [[ui:toolbar.search]].
-2. Escribe lo que busca. La búsqueda empieza mientras escribe, y cada coincidencia se resalta en las páginas.
-3. Intro o [[icon:ChevronDown]] [[ui:search.next]] va a la coincidencia siguiente, Mayús+Intro o [[icon:ChevronUp]] [[ui:search.prev]] a la anterior. El contador indica en qué coincidencia está.
+2. Escribe lo que buscas. La búsqueda empieza mientras escribes, y cada coincidencia se resalta en las páginas.
+3. Intro o [[icon:ChevronDown]] [[ui:search.next]] va a la coincidencia siguiente, Mayús+Intro o [[icon:ChevronUp]] [[ui:search.prev]] a la anterior. El contador indica en qué coincidencia estás.
 
 - [[ui:search.caseSensitive]] encuentra solo las coincidencias con las mismas mayúsculas y minúsculas.
 - [[shortcut:exitFullscreen]] o [[icon:X]] [[ui:search.close]] cierra la búsqueda.
@@ -119,6 +129,8 @@ Haz clic en [[icon:PenTool]] [[ui:toolbar.tools]] para abrir el panel de herrami
 
 - [[icon:StickyNote]] [[ui:tools.note]]: haz clic en la página para añadir una nota adhesiva y escribe después su comentario.
 - [[icon:Type]] [[ui:tools.freetext]]: haz clic en la página y escribe un texto que se muestra en la propia página.
+
+> El texto en chino, japonés o coreano sin espacios se queda en una sola línea dentro de un cuadro de texto y se corta en el borde del cuadro, también en el archivo guardado y al imprimir: pulsa Intro donde deba empezar una línea nueva. El texto chino de los cuadros de texto y de los campos de formulario se guarda con la fuente Microsoft YaHei de Windows; donde Windows no la tiene (algunas ediciones), la fuente no se incluye en el archivo y otros programas solo muestran el texto si tienen una fuente china. El texto japonés y coreano de los cuadros de texto y de los campos de formulario se guarda sin su fuente: en un equipo o un teléfono sin una fuente adecuada, puede verse distinto o no aparecer.
 
 ## Dibujar
 
@@ -159,7 +171,7 @@ Con [[icon:MousePointer2]] [[ui:tools.select]], haz clic en una nota para selecc
 
 ## Tus marcadores
 
-- Pulsa [[shortcut:addBookmark]] para poner un marcador en la página en la que está.
+- Pulsa [[shortcut:addBookmark]] para poner un marcador en la página en la que estás.
 - Tus marcadores aparecen en la barra lateral en [[ui:sidebar.bookmarks]]. Haz clic en uno para ir a su página.
 - Haz doble clic en un marcador o pulsa F2 para cambiarle el nombre; [[icon:X]] lo elimina.
 
@@ -199,6 +211,8 @@ Abre la barra lateral ([[shortcut:toggleSidebar]]) y elige [[ui:sidebar.pages]].
 2. [[ui:pages.merge.add]] añade archivos PDF a la lista; [[ui:pages.merge.up]], [[ui:pages.merge.down]] y [[ui:pages.merge.remove]] la ordenan.
 3. Elige [[ui:pages.merge.run]] y dónde guardar el archivo nuevo.
 
+Cuando no hay ningún documento abierto, [[icon:Combine]] [[ui:pages.merge.label]] también está en la pantalla de inicio. La lista empieza entonces vacía y, cuando el archivo nuevo se guarda, el mensaje ofrece abrirlo.
+
 ## Dividir un documento
 
 1. Haz clic en [[icon:Split]] [[ui:pages.split.label]] en el panel de herramientas.
@@ -219,7 +233,7 @@ Están en el panel de herramientas ([[icon:PenTool]] [[ui:toolbar.tools]]), en [
 
 [[icon:KeyRound]] [[ui:pages.protect.label]] guarda una copia con contraseña, o sin ella.
 
-- [[ui:pages.protect.userPassword]] se pide antes de que el documento se abre.
+- [[ui:pages.protect.userPassword]] se pide antes de que el documento se abra.
 - [[ui:pages.protect.ownerPassword]] protege lo que se permite en [[ui:pages.protect.allow]]: imprimir, copiar el texto, añadir notas, rellenar formularios y cambiar las páginas.
 
 ## Marca de agua, números de página, encabezado y pie de página
@@ -244,7 +258,7 @@ Las dos últimas también están en la pantalla de inicio, cuando no hay ningún
 
 # Imprimir {#print}
 
-1. Pulsa [[shortcut:print]] o haz clic en [[icon:Printer]] [[ui:toolbar.print]].
+1. Pulsa [[shortcut:print]] o haz clic en [[icon:Printer]] [[ui:toolbar.print]]. En una ventana muy estrecha, [[ui:toolbar.print]] está en el menú [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Elige [[ui:printing.printer]], [[ui:printing.copies]] y [[ui:printing.range]].
 3. Comprueba la [[ui:printing.preview]] y elige después [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Las dos últimas también están en la pantalla de inicio, cuando no hay ningún
 - [[ui:printing.parts]]: el documento con sus notas, solo el documento o solo los campos del formulario.
 
 [[ui:printing.systemDialog]] imprime en cambio con el cuadro de diálogo habitual de Windows; [[ui:printing.preferences]] abre los ajustes propios de la impresora. Los valores iniciales del cuadro de diálogo se definen en [[settings:print|la configuración de impresión]].
+
+> Con [[ui:printing.systemDialog]] también puedes elegir una impresora que escribe un archivo, como Microsoft Print to PDF. Una impresora así pide ella misma el nombre del archivo: no elijas nunca el documento abierto, o se sustituirá por una imagen impresa de él, cuyo texto, notas y campos de formulario ya no se pueden seleccionar ni cambiar.
 
 # Lectura en voz alta {#read-aloud}
 
@@ -274,7 +290,7 @@ El programa puede leer el documento en voz alta con las voces de Windows, sin in
 
 # Recuperar los cambios {#recovery}
 
-Mientras trabaja, el programa guarda aparte tus cambios sin guardar. Si se cierra de forma inesperada, la próxima vez que se inicia muestra [[ui:recovery.title]]:
+Mientras trabajas, el programa guarda aparte tus cambios sin guardar. Si se cierra de forma inesperada, la próxima vez que se inicia muestra [[ui:recovery.title]]:
 
 - [[ui:recovery.restore]] abre de nuevo el documento con tus cambios. Guárdalo para conservarlos.
 - [[ui:recovery.discard]] descarta los cambios; [[ui:recovery.discardAll]] los descarta todos.
@@ -282,7 +298,17 @@ Mientras trabaja, el programa guarda aparte tus cambios sin guardar. Si se cierr
 
 Esto se define en [[settings:saving|la configuración de guardado]], en [[ui:settings.saving.autoRecovery]].
 
-> Los cambios solo se pueden restaurar en el mismo archivo, sin modificar.
+> Los cambios solo se pueden restaurar en el mismo archivo, sin modificar. Los documentos protegidos con contraseña nunca se registran, así que sus cambios no se pueden recuperar: guárdalos a menudo.
+
+## Cuándo no se registra nada
+
+En estos casos los cambios no se registran y no se pueden restaurar tras un cierre inesperado, así que guarda a menudo:
+
+- mientras [[ui:settings.saving.autoRecovery]] está desactivado;
+- en los documentos protegidos con contraseña;
+- cuando otro programa cambió el archivo después de abrirlo aquí;
+- cuando la recuperación se activó y el documento ya tenía cambios sin guardar: el registro empieza la próxima vez que se guarda;
+- cuando el registro de un documento crece mucho (al insertar muchas páginas de archivos grandes, por ejemplo) o ya se guardan los cambios de 100 documentos: el registro se detiene hasta que se guarda el documento.
 
 # Configuración {#settings}
 
@@ -293,7 +319,7 @@ Abre la configuración con [[icon:Settings]] [[ui:settings.title]] o con [[short
 - [[settings:saving|Guardado]]: si [[shortcut:save]] sobrescribe el archivo o pregunta dónde guardar, y la recuperación de cambios.
 - [[settings:notes|Notas y firmas]]: tu nombre de autor, los colores de las notas nuevas y las firmas guardadas.
 - [[settings:print|Impresión]]: los valores con los que empieza el cuadro de diálogo de impresión.
-- [[settings:shortcuts|Atajos de teclado]] y [[settings:about|Acerca de]].
+- [[settings:shortcuts|Atajos de teclado]] y [[settings:about|Acerca de]]. Acerca de muestra la versión y las licencias, con un enlace al [[ui:about.sourceCode]] del programa, que se abre en tu navegador web.
 
 # Preguntas y respuestas {#faq}
 
@@ -307,21 +333,31 @@ Un PDF registra dónde está cada letra en la página; un archivo de Word regist
 
 ## ¿Cómo hago que este sea el programa PDF predeterminado?
 
-Abre [[settings:general|la configuración general]] y elige [[ui:settings.general.defaultAppButton]] en [[ui:settings.general.defaultApp]]. Windows abre entonces la página donde elige qué programa abre los archivos PDF.
+Abre [[settings:general|la configuración general]] y elige [[ui:settings.general.defaultAppButton]] en [[ui:settings.general.defaultApp]]. Windows abre entonces la página donde eliges qué programa abre los archivos PDF.
+
+## ¿Cómo desinstalo el programa?
+
+Abre [[settings:general|la configuración general]] y elige [[ui:uninstall.button]] al final. El programa pregunta por los cambios sin guardar y se cierra; después se abre el desinstalador, y no se quita nada hasta que lo confirmes allí. Si instalaste el programa desde Microsoft Store, el botón es [[ui:uninstall.openApps]]: se abre la lista de aplicaciones instaladas de Windows, donde buscas el programa y eliges Desinstalar.
+
+Tus documentos no se eliminan nunca. El desinstalador solo elimina tus ajustes y tus firmas guardadas si lo pides. Con la versión de la Store, Windows los elimina junto con el programa.
 
 ## ¿Por qué mi formulario no calcula?
 
 Algunos formularios suman campos con scripts dentro del PDF. Por seguridad, el programa no ejecuta scripts en los archivos PDF, de modo que esos campos conservan el valor que tiene el archivo. Rellénalos tú mismo, o usa un programa que ejecute los scripts de formulario.
 
-## ¿Cómo añado una voz turca?
+## ¿Cómo añado una voz para otro idioma?
 
 1. Abre Configuración de Windows, luego Hora e idioma y después Voz.
-2. Bajo las voces, elige Agregar voces y después Turco.
+2. Bajo las voces, elige Agregar voces y después el idioma que quieras.
 3. Cuando esté instalada, elígela en [[settings:view|la configuración de vista]]. Reinicia el programa si todavía no aparece en la lista.
 
 ## ¿Hace falta internet, se envían mis archivos a alguna parte?
 
 No. El programa funciona sin internet y no envía nada: ni documentos ni datos de uso. Solo los enlaces en los que haces clic, como la página de descarga de LibreOffice, se abren en tu navegador web.
+
+## ¿Cómo puedo valorar el programa?
+
+Abre [[settings:about|Acerca de]] en la configuración y elige [[ui:about.rate]]. Microsoft Store se abre en la página del programa, donde puedes dar estrellas y escribir una reseña. El programa nunca te pide una valoración por sí mismo.
 
 # Atajos de teclado {#shortcuts}
 

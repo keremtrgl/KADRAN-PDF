@@ -9,15 +9,23 @@ Ten program otwiera, wyświetla, opatruje adnotacjami, wypełnia, podpisuje i dr
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) pokazuje pasek boczny ze stronami, spisem treści dokumentu i Twoimi zakładkami.
 - [[icon:PenTool]] [[ui:toolbar.tools]] otwiera panel narzędzi po prawej stronie: notatki, rysowanie, podpisy, narzędzia stron i konwersje.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) zmienia wygląd i działanie programu.
+- [[icon:CircleHelp]] [[ui:help.title]] otwiera tę pomoc, polecenie [[ui:tour.show]] (krótki przewodnik z pierwszego uruchomienia) i polecenie [[ui:report.menu]], które przygotowuje raport o problemie do skopiowania lub zapisania; program niczego nie wysyła.
 
 ## Pierwsze czynności
 
 1. Otwórz plik PDF za pomocą przycisku [[icon:FolderOpen]] [[ui:toolbar.open]] lub skrótu [[shortcut:open]]. Zobacz [[page:open|Otwieranie dokumentów]].
-2. Przechodź między stronami za pomocą kółka myszy, skrótów [[shortcut:nextPage]] i [[shortcut:prevPage]] lub wpisz numer strony w polu na pasku narzędzi.
+2. Przechodź między stronami za pomocą kółka myszy lub wpisz numer strony w polu na pasku narzędzi (skrót [[shortcut:goToPage]] przenosi do tego pola); w widoku pojedynczej strony skróty [[shortcut:nextPage]] i [[shortcut:prevPage]] przewracają strony.
 3. Dodaj notatki lub podpis za pomocą przycisku [[icon:PenTool]] [[ui:toolbar.tools]]. Zobacz [[page:notes|Notatki i oznaczenia]].
-4. Zapisz zmiany za pomocą skrótu [[shortcut:save]].
+4. Zapisz zmiany przyciskiem [[icon:Save]] [[ui:settings.shortcuts.commands.save]] lub skrótem [[shortcut:save]]. Jeśli plik został otwarty z listy ostatnich plików albo przeciągnięty do okna, przy pierwszym zapisie program zapyta, gdzie go zapisać.
 
 > Naciśnij [[shortcut:help]] w dowolnej chwili, aby otworzyć tę pomoc. Jej pole wyszukiwania znajduje każdą stronę, na której występuje dane słowo.
+
+## Zapisywanie
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) na pasku narzędzi zapisuje dokument. Przycisk jest wyszarzony, dopóki nie ma nic do zapisania.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) zapisuje dokument pod inną nazwą lub w innym folderze.
+- W wąskim oknie polecenie [[ui:settings.shortcuts.commands.saveAs]] jest w menu [[icon:Ellipsis]] [[ui:toolbar.more]]; w bardzo wąskim oknie jest tam też [[ui:toolbar.print]].
+- W [[settings:saving|ustawieniach zapisywania]] wybierasz, czy skrót [[shortcut:save]] zastępuje plik, czy za każdym razem pyta o miejsce zapisu. Jeśli pyta za każdym razem, przycisk [[ui:settings.shortcuts.commands.save]] nigdy nie jest wyszarzony.
 
 # Otwieranie dokumentów {#open}
 
@@ -31,6 +39,8 @@ Ten program otwiera, wyświetla, opatruje adnotacjami, wypełnia, podpisuje i dr
 ## Karty
 
 Każdy dokument otwiera się na osobnej karcie. Zamknij kartę za pomocą jej przycisku [[icon:X]] lub skrótu [[shortcut:closeTab]]. Jeśli dokument zawiera niezapisane zmiany, program najpierw zapyta, czy je zapisać.
+
+Kliknij kartę prawym przyciskiem myszy lub naciśnij na niej Shift+F10, aby zobaczyć dwa dodatkowe polecenia: [[ui:convert.showInFolder]] pokazuje plik w Eksploratorze plików, a [[ui:tabs.copyPath]] kopiuje pełną ścieżkę pliku do schowka. Dla pliku w udziale sieciowym dostępne jest tylko polecenie [[ui:tabs.copyPath]].
 
 ## Dokumenty chronione hasłem
 
@@ -57,7 +67,7 @@ Menu [[ui:toolbar.viewMode]] określa sposób rozmieszczenia stron:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: strony jedna pod drugą.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: dwie strony obok siebie, jak w otwartej książce.
 
-[[shortcut:firstPage]] i [[shortcut:lastPage]] przechodzą do pierwszej i ostatniej strony.
+[[shortcut:firstPage]] i [[shortcut:lastPage]] przechodzą do pierwszej i ostatniej strony. Skrót [[shortcut:goToPage]] umieszcza kursor w polu numeru strony na pasku narzędzi: wpisz numer i naciśnij Enter.
 
 ## Obracanie widoku
 
@@ -119,6 +129,8 @@ Kliknij [[icon:PenTool]] [[ui:toolbar.tools]], aby otworzyć panel narzędzi. Wy
 
 - [[icon:StickyNote]] [[ui:tools.note]]: kliknij stronę, aby dodać karteczkę, a następnie wpisz komentarz.
 - [[icon:Type]] [[ui:tools.freetext]]: kliknij stronę i wpisz tekst, który będzie widoczny bezpośrednio na stronie.
+
+> Tekst chiński, japoński lub koreański bez spacji pozostaje w polu tekstowym w jednym wierszu i jest obcinany na krawędzi pola, także w zapisanym pliku i na wydruku: naciśnij Enter tam, gdzie ma się zacząć nowy wiersz. Tekst chiński w polach tekstowych i polach formularzy jest zapisywany czcionką Microsoft YaHei systemu Windows; jeśli system Windows jej nie ma (niektóre wydania), czcionka nie jest osadzana w pliku, a inne programy pokazują tekst tylko wtedy, gdy mają chińską czcionkę. Tekst japoński i koreański w polach tekstowych i polach formularzy jest zapisywany bez czcionki: na komputerze lub telefonie bez odpowiedniej czcionki może wyglądać inaczej albo w ogóle się nie pojawić.
 
 ## Rysowanie
 
@@ -199,6 +211,8 @@ Otwórz pasek boczny ([[shortcut:toggleSidebar]]) i wybierz [[ui:sidebar.pages]]
 2. [[ui:pages.merge.add]] dodaje pliki PDF do listy; [[ui:pages.merge.up]], [[ui:pages.merge.down]] i [[ui:pages.merge.remove]] porządkują ją.
 3. Wybierz [[ui:pages.merge.run]] i miejsce zapisu nowego pliku.
 
+Gdy żaden dokument nie jest otwarty, polecenie [[icon:Combine]] [[ui:pages.merge.label]] jest dostępne także na ekranie startowym. Lista jest wtedy na początku pusta, a po zapisaniu nowego pliku komunikat proponuje jego otwarcie.
+
 ## Dzielenie dokumentu
 
 1. Kliknij [[icon:Split]] [[ui:pages.split.label]] w panelu narzędzi.
@@ -244,7 +258,7 @@ Dwie ostatnie funkcje są dostępne także na ekranie startowym, gdy żaden doku
 
 # Drukowanie {#print}
 
-1. Naciśnij [[shortcut:print]] lub kliknij [[icon:Printer]] [[ui:toolbar.print]].
+1. Naciśnij [[shortcut:print]] lub kliknij [[icon:Printer]] [[ui:toolbar.print]]. W bardzo wąskim oknie polecenie [[ui:toolbar.print]] jest w menu [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Wybierz opcje [[ui:printing.printer]], [[ui:printing.copies]] i [[ui:printing.range]].
 3. Sprawdź [[ui:printing.preview]], a następnie wybierz [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Dwie ostatnie funkcje są dostępne także na ekranie startowym, gdy żaden doku
 - [[ui:printing.parts]]: dokument z notatkami, tylko dokument lub tylko pola formularza.
 
 [[ui:printing.systemDialog]] drukuje zamiast tego za pomocą zwykłego okna systemu Windows; [[ui:printing.preferences]] otwiera własne ustawienia drukarki. Domyślne opcje okna drukowania ustawia się w [[settings:print|ustawieniach drukowania]].
+
+> W opcji [[ui:printing.systemDialog]] można też wybrać drukarkę, która zapisuje plik, na przykład Microsoft Print to PDF. Taka drukarka sama pyta o nazwę pliku: nigdy nie wybieraj otwartego dokumentu, bo zostanie zastąpiony obrazem wydruku, w którym tekstu, notatek i pól formularza nie da się już zaznaczyć ani zmienić.
 
 # Czytanie na głos {#read-aloud}
 
@@ -282,7 +298,17 @@ Podczas pracy program przechowuje niezapisane zmiany na boku. Jeśli zostanie ni
 
 Ustawia się to w [[settings:saving|ustawieniach zapisywania]] w opcji [[ui:settings.saving.autoRecovery]].
 
-> Zmiany można przywrócić tylko w tym samym, niezmienionym pliku.
+> Zmiany można przywrócić tylko w tym samym, niezmienionym pliku. Dokumenty chronione hasłem nigdy nie są rejestrowane, więc ich zmian nie da się odzyskać: zapisuj je często.
+
+## Kiedy nic nie jest rejestrowane
+
+W tych przypadkach zmiany nie są rejestrowane i nie można ich przywrócić po awarii, więc zapisuj często:
+
+- gdy opcja [[ui:settings.saving.autoRecovery]] jest wyłączona;
+- w dokumentach chronionych hasłem;
+- gdy inny program zmienił plik po otwarciu go tutaj;
+- gdy odzyskiwanie włączono, kiedy dokument miał już niezapisane zmiany: rejestrowanie zaczyna się przy następnym zapisie;
+- gdy zapis zmian jednego dokumentu bardzo się rozrośnie (na przykład po wstawieniu wielu stron z dużych plików) lub przechowywane są już zmiany 100 dokumentów: rejestrowanie zatrzymuje się do zapisania dokumentu.
 
 # Ustawienia {#settings}
 
@@ -293,7 +319,7 @@ Otwórz ustawienia za pomocą przycisku [[icon:Settings]] [[ui:settings.title]] 
 - [[settings:saving|Zapisywanie]]: czy [[shortcut:save]] zastępuje plik, czy pyta o miejsce zapisu, oraz odzyskiwanie zmian.
 - [[settings:notes|Notatki i podpisy]]: nazwa autora, kolory nowych notatek i zapisane podpisy.
 - [[settings:print|Drukowanie]]: opcje, z którymi otwiera się okno drukowania.
-- [[settings:shortcuts|Skróty klawiaturowe]] i [[settings:about|Informacje]].
+- [[settings:shortcuts|Skróty klawiaturowe]] i [[settings:about|Informacje]]. Karta Informacje pokazuje wersję i licencje oraz link do strony [[ui:about.sourceCode]] programu, która otwiera się w przeglądarce internetowej.
 
 # Pytania i odpowiedzi {#faq}
 
@@ -309,19 +335,29 @@ Plik PDF zapisuje położenie każdej litery na stronie; plik Word zapisuje akap
 
 Otwórz [[settings:general|ustawienia ogólne]] i wybierz [[ui:settings.general.defaultAppButton]] w sekcji [[ui:settings.general.defaultApp]]. System Windows otworzy wtedy stronę, na której wybiera się program otwierający pliki PDF.
 
+## Jak odinstalować program?
+
+Otwórz [[settings:general|ustawienia ogólne]] i wybierz na samym dole [[ui:uninstall.button]]. Program zapyta o niezapisane zmiany i zostanie zamknięty, a potem otworzy się dezinstalator; nic nie zostanie usunięte, dopóki tego tam nie potwierdzisz. Jeśli program pochodzi ze sklepu Microsoft Store, przycisk nosi nazwę [[ui:uninstall.openApps]]: otworzy się lista zainstalowanych aplikacji systemu Windows, na której znajdź program i wybierz „Odinstaluj”.
+
+Twoje dokumenty nigdy nie są usuwane. Dezinstalator usuwa ustawienia i zapisane podpisy tylko wtedy, gdy tego chcesz. W wersji ze sklepu Store system Windows usuwa je razem z programem.
+
 ## Dlaczego mój formularz nie wykonuje obliczeń?
 
 Niektóre formularze sumują pola za pomocą skryptów zawartych w pliku PDF. Ze względów bezpieczeństwa program nie uruchamia skryptów w plikach PDF, więc takie pola zachowują wartość zapisaną w pliku. Wypełnij je samodzielnie lub użyj programu, który uruchamia skrypty formularzy.
 
-## Jak dodać głos turecki?
+## Jak dodać głos dla innego języka?
 
 1. Otwórz Ustawienia systemu Windows, następnie Czas i język, a potem Mowa.
-2. W sekcji głosów wybierz Dodaj głosy, a następnie język turecki.
+2. W sekcji głosów wybierz Dodaj głosy, a następnie wybrany język.
 3. Po zainstalowaniu wybierz go w [[settings:view|ustawieniach widoku]]. Jeśli nie ma go jeszcze na liście, uruchom program ponownie.
 
 ## Czy potrzebuję Internetu i czy moje pliki są gdzieś wysyłane?
 
 Nie. Program działa bez Internetu i niczego nie wysyła: ani dokumentów, ani danych o użyciu. Tylko linki, które klikniesz samodzielnie, takie jak strona pobierania LibreOffice, otwierają się w przeglądarce internetowej.
+
+## Jak mogę ocenić program?
+
+Otwórz kartę [[settings:about|Informacje]] w ustawieniach i wybierz [[ui:about.rate]]. Microsoft Store otworzy stronę programu, na której możesz przyznać gwiazdki i napisać recenzję. Program nigdy sam nie prosi o ocenę.
 
 # Skróty klawiaturowe {#shortcuts}
 

@@ -25,7 +25,7 @@ export function SplitDialog({ docId, tab, deps, onClose }: PageDialogProps): Rea
   const [text, setText] = useState('')
   const [size, setSize] = useState('2')
   const [protection, setProtection] = useState<OutputProtection>(null)
-  const { busy, run } = useJob(deps.notify, onClose, 'pages.split.failed')
+  const { busy, failure, run } = useJob(deps.notify, onClose, 'pages.split.failed')
 
   const mode = kind === 'ranges' ? { kind, text } : kind === 'chunks' ? { kind, size: Number(size.trim() || Number.NaN) } : { kind }
   const groups = splitGroups(mode, count)
@@ -41,7 +41,8 @@ export function SplitDialog({ docId, tab, deps, onClose }: PageDialogProps): Rea
       const parts = await deps.engine.split(docId, groups, protection)
       const result = await deps.api.saveSplit(stem(tab.name), parts, tab.path)
       if (result.ok) {
-        return { notice: { key: 'pages.split.done', values: { files: String(result.count), folder: result.folder } }, done: true }
+        const notice = { key: 'pages.split.done', values: { files: String(result.count), folder: result.folder } }
+        return { notice, open: result.folder, offer: 'show', done: true }
       }
       return result.reason === 'cancelled' ? null : { notice: { key: `pages.saveError.${result.reason}` }, done: false }
     })
@@ -93,7 +94,7 @@ export function SplitDialog({ docId, tab, deps, onClose }: PageDialogProps): Rea
           {rangesWrong ? t('pages.split.badRanges', { last: String(count) }) : sizeWrong ? t('pages.split.badSize') : ''}
         </p>
         {tab.info.encrypted && <ProtectOutput onChange={setProtection} />}
-        <DialogButtons label={t('pages.split.run')} ready={ready} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('pages.split.run')} ready={ready} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

@@ -9,15 +9,23 @@ Dieses Programm öffnet, liest, kommentiert, füllt aus, unterschreibt und druck
 - [[icon:PanelLeft]] [[ui:toolbar.toggleSidebar]] ([[shortcut:toggleSidebar]]) zeigt die Seitenleiste mit den Seiten, dem Inhalt des Dokuments und Ihren Lesezeichen.
 - [[icon:PenTool]] [[ui:toolbar.tools]] öffnet rechts das Werkzeugfenster: Notizen, Zeichnen, Unterschriften, Seitenwerkzeuge und Umwandlungen.
 - [[icon:Settings]] [[ui:settings.title]] ([[shortcut:settings]]) ändert Aussehen und Arbeitsweise des Programms.
+- [[icon:CircleHelp]] [[ui:help.title]] öffnet diese Hilfe, [[ui:tour.show]] (die kurze Einführung vom ersten Start) und [[ui:report.menu]]: Dort entsteht ein Bericht über ein Problem, den Sie kopieren oder speichern können; das Programm sendet nichts.
 
 ## Die ersten Schritte
 
 1. Öffnen Sie ein PDF mit [[icon:FolderOpen]] [[ui:toolbar.open]] oder [[shortcut:open]]. Siehe [[page:open|Dokumente öffnen]].
-2. Blättern Sie mit dem Mausrad, mit [[shortcut:nextPage]] und [[shortcut:prevPage]] durch die Seiten oder geben Sie eine Seitenzahl in das Feld der Symbolleiste ein.
+2. Blättern Sie mit dem Mausrad durch die Seiten oder geben Sie eine Seitenzahl in das Feld der Symbolleiste ein ([[shortcut:goToPage]] bringt Sie dorthin); in der Einzelseitenansicht blättern [[shortcut:nextPage]] und [[shortcut:prevPage]] um.
 3. Fügen Sie Notizen oder eine Unterschrift über [[icon:PenTool]] [[ui:toolbar.tools]] hinzu. Siehe [[page:notes|Notizen und Markierungen]].
-4. Speichern Sie Ihre Änderungen mit [[shortcut:save]].
+4. Speichern Sie Ihre Änderungen mit [[icon:Save]] [[ui:settings.shortcuts.commands.save]] oder [[shortcut:save]]. Haben Sie die Datei aus der Liste der zuletzt geöffneten Dateien geöffnet oder auf das Fenster gezogen, fragt das Programm beim ersten Speichern, wo sie gespeichert werden soll.
 
 > Drücken Sie jederzeit [[shortcut:help]], um diese Hilfe zu öffnen. Das Suchfeld findet jede Seite, auf der ein Wort vorkommt.
+
+## Speichern
+
+- [[icon:Save]] [[ui:settings.shortcuts.commands.save]] ([[shortcut:save]]) in der Symbolleiste speichert das Dokument. Solange es nichts zu speichern gibt, ist die Schaltfläche ausgegraut.
+- [[icon:SavePen]] [[ui:settings.shortcuts.commands.saveAs]] ([[shortcut:saveAs]]) speichert das Dokument unter einem anderen Namen oder in einem anderen Ordner.
+- In einem schmalen Fenster steht [[ui:settings.shortcuts.commands.saveAs]] im Menü [[icon:Ellipsis]] [[ui:toolbar.more]]; in einem sehr schmalen Fenster auch [[ui:toolbar.print]].
+- Ob [[shortcut:save]] die Datei überschreibt oder jedes Mal nach dem Ort fragt, legen [[settings:saving|die Speichereinstellungen]] fest. Fragt es jedes Mal, ist [[ui:settings.shortcuts.commands.save]] nie ausgegraut.
 
 # Dokumente öffnen {#open}
 
@@ -32,9 +40,11 @@ Dieses Programm öffnet, liest, kommentiert, füllt aus, unterschreibt und druck
 
 Jedes Dokument öffnet sich in einem eigenen Tab. Schließen Sie einen Tab mit seinem [[icon:X]] oder mit [[shortcut:closeTab]]. Hat das Dokument ungespeicherte Änderungen, fragt das Programm zuerst, ob sie gespeichert werden sollen.
 
-## Passwortgeschützte Dokumente
+Ein Rechtsklick auf einen Tab, oder Umschalt+F10 auf dem Tab, bietet zwei weitere Befehle: [[ui:convert.showInFolder]] zeigt die Datei im Datei-Explorer, und [[ui:tabs.copyPath]] legt den vollständigen Pfad der Datei in die Zwischenablage. Für eine Datei auf einer Netzwerkfreigabe gibt es nur [[ui:tabs.copyPath]].
 
-Ein Dokument, das zum Öffnen ein Passwort verlangt, fragt danach, bevor es angezeigt wird. Geben Sie es ein und wählen Sie [[ui:password.ok]]. Das Passwort wird nur so lange gemerkt, wie der Tab geöffnet bleibt.
+## Kennwortgeschützte Dokumente
+
+Ein Dokument, das zum Öffnen ein Kennwort verlangt, fragt danach, bevor es angezeigt wird. Geben Sie es ein und wählen Sie [[ui:password.ok]]. Das Kennwort wird nur so lange gemerkt, wie der Tab geöffnet bleibt.
 
 > Manche Dokumente beschränken, was man mit ihnen tun darf: Drucken, Text kopieren, Notizen hinzufügen, Formulare ausfüllen oder Seiten ändern. Das Programm hält sich an diese Beschränkungen und sagt es, wenn etwas nicht erlaubt ist.
 
@@ -46,7 +56,7 @@ Ist eine Datei beschädigt, versucht das Programm, sie zum Öffnen zu reparieren
 
 ## Zoom
 
-- [[icon:ZoomIn]] [[ui:toolbar.zoomIn]] ([[shortcut:zoomIn]]) und [[icon:ZoomOut]] [[ui:toolbar.zoomOut]] ([[shortcut:zoomOut]]) vergrößern oder verkleinern die Seiten. Auch Ctrl und das Mausrad zoomen.
+- [[icon:ZoomIn]] [[ui:toolbar.zoomIn]] ([[shortcut:zoomIn]]) und [[icon:ZoomOut]] [[ui:toolbar.zoomOut]] ([[shortcut:zoomOut]]) vergrößern oder verkleinern die Seiten. Auch Strg und das Mausrad zoomen.
 - Das Zoommenü dazwischen bietet [[ui:toolbar.fitPage]] ([[shortcut:fitPage]]), [[ui:toolbar.fitWidth]] ([[shortcut:fitWidth]]) und Größen von 50 % bis 400 %. [[shortcut:zoomReset]] zeigt die Seiten in ihrer tatsächlichen Größe.
 
 ## Seitenlayout
@@ -57,7 +67,7 @@ Das Menü [[ui:toolbar.viewMode]] bestimmt, wie die Seiten angeordnet werden:
 - [[icon:StretchVertical]] [[ui:toolbar.viewContinuous]]: die Seiten untereinander.
 - [[icon:BookOpen]] [[ui:toolbar.viewTwoPage]]: zwei Seiten nebeneinander, wie in einem aufgeschlagenen Buch.
 
-[[shortcut:firstPage]] und [[shortcut:lastPage]] springen zur ersten und zur letzten Seite.
+[[shortcut:firstPage]] und [[shortcut:lastPage]] springen zur ersten und zur letzten Seite. [[shortcut:goToPage]] setzt den Cursor in das Feld für die Seitenzahl in der Symbolleiste: Geben Sie eine Zahl ein und drücken Sie die Eingabetaste.
 
 ## Die Ansicht drehen
 
@@ -89,7 +99,7 @@ Das Menü [[ui:toolbar.viewMode]] ändert auch die Farben der Seiten, damit sie 
 
 1. Drücken Sie [[shortcut:find]] oder klicken Sie auf [[icon:Search]] [[ui:toolbar.search]].
 2. Geben Sie ein, was Sie suchen. Die Suche beginnt schon beim Tippen, und jeder Treffer wird auf den Seiten markiert.
-3. Enter oder [[icon:ChevronDown]] [[ui:search.next]] springt zum nächsten Treffer, Shift+Enter oder [[icon:ChevronUp]] [[ui:search.prev]] zum vorherigen. Der Zähler zeigt, bei welchem Treffer Sie sind.
+3. Eingabe oder [[icon:ChevronDown]] [[ui:search.next]] springt zum nächsten Treffer, Umschalt+Eingabe oder [[icon:ChevronUp]] [[ui:search.prev]] zum vorherigen. Der Zähler zeigt, bei welchem Treffer Sie sind.
 
 - [[ui:search.caseSensitive]] findet nur Treffer mit derselben Groß- und Kleinschreibung.
 - [[shortcut:exitFullscreen]] oder [[icon:X]] [[ui:search.close]] schließt die Suche.
@@ -98,8 +108,8 @@ Das Menü [[ui:toolbar.viewMode]] ändert auch die Farben der Seiten, damit sie 
 
 # Text auswählen und kopieren {#select-copy}
 
-- Ziehen Sie mit der Maus über den Text, um ihn auszuwählen, und drücken Sie dann Ctrl+C, um ihn zu kopieren.
-- [[shortcut:selectAll]] wählt den gesamten Text des Dokuments aus; Ctrl+C kopiert dann den Text jeder Seite, auch von Seiten, die Sie noch nicht angesehen haben.
+- Ziehen Sie mit der Maus über den Text, um ihn auszuwählen, und drücken Sie dann Strg+C, um ihn zu kopieren.
+- [[shortcut:selectAll]] wählt den gesamten Text des Dokuments aus; Strg+C kopiert dann den Text jeder Seite, auch von Seiten, die Sie noch nicht angesehen haben.
 - Bevor Sie über Text ziehen, wählen Sie im Werkzeugfenster [[icon:MousePointer2]] [[ui:tools.select]], falls ein anderes Werkzeug aktiv ist.
 
 > Aus einem Dokument, dessen Eigentümer das Kopieren nicht erlaubt, lässt sich nichts kopieren; das Programm sagt es.
@@ -120,10 +130,12 @@ Klicken Sie auf [[icon:PenTool]] [[ui:toolbar.tools]], um das Werkzeugfenster zu
 - [[icon:StickyNote]] [[ui:tools.note]]: Klicken Sie auf die Seite, um eine Haftnotiz hinzuzufügen, und tippen Sie dann ihren Kommentar.
 - [[icon:Type]] [[ui:tools.freetext]]: Klicken Sie auf die Seite und tippen Sie Text, der auf der Seite selbst erscheint.
 
+> Chinesischer, japanischer oder koreanischer Text ohne Leerzeichen bleibt in einem Textfeld auf einer Zeile und wird am Rand des Feldes abgeschnitten, auch in der gespeicherten Datei und im Druck: Drücken Sie die Eingabetaste, wo eine neue Zeile beginnen soll. Chinesischer Text in Textfeldern und Formularfeldern wird mit der Windows-Schriftart Microsoft YaHei gespeichert; fehlt sie in Windows (manchen Ausgaben fehlt sie), wird die Schriftart nicht in die Datei eingebettet, und andere Programme zeigen den Text nur, wenn sie eine chinesische Schriftart haben. Bei japanischem und koreanischem Text in Textfeldern und Formularfeldern wird die Schriftart nicht in die Datei eingebettet; auf einem Computer oder Smartphone ohne passende Schriftart kann der Text anders aussehen oder fehlen.
+
 ## Zeichnen
 
 - [[icon:Pen]] [[ui:tools.pen]] zeichnet frei; [[icon:Eraser]] [[ui:tools.eraser]] entfernt, was der Stift gezeichnet hat.
-- [[icon:Square]] [[ui:tools.rect]], [[icon:Circle]] [[ui:tools.ellipse]], [[icon:Minus]] [[ui:tools.line]] und [[icon:MoveUpRight]] [[ui:tools.arrow]] zeichnen Formen. Halten Sie die Shift-Taste gedrückt, damit eine Form quadratisch oder rund bleibt oder eine Linie in Schritten von 45° verläuft.
+- [[icon:Square]] [[ui:tools.rect]], [[icon:Circle]] [[ui:tools.ellipse]], [[icon:Minus]] [[ui:tools.line]] und [[icon:MoveUpRight]] [[ui:tools.arrow]] zeichnen Formen. Halten Sie die Umschalttaste gedrückt, damit eine Form quadratisch oder rund bleibt oder eine Linie in Schritten von 45° verläuft.
 
 ## Eine Notiz ändern
 
@@ -149,7 +161,7 @@ Klicken Sie bei gewähltem [[icon:MousePointer2]] [[ui:tools.select]] auf eine N
 # Formulare ausfüllen {#forms}
 
 - Klicken Sie auf ein Feld des Formulars und tippen Sie. Kontrollkästchen und Optionsfelder werden angeklickt; Listen öffnen sich per Klick.
-- Tab springt zum nächsten Feld, Shift+Tab zum vorherigen, auch auf den folgenden Seiten.
+- Tab springt zum nächsten Feld, Umschalt+Tab zum vorherigen, auch auf den folgenden Seiten.
 - Speichern Sie das ausgefüllte Formular mit [[shortcut:save]] oder eine Kopie mit [[shortcut:saveAs]].
 - Um bei einem gedruckten Formular nur auszudrucken, was Sie ausgefüllt haben, wählen Sie im Druckdialog unter [[ui:printing.parts]] die Option [[ui:printing.partsOf.forms]].
 
@@ -181,10 +193,10 @@ Die Liste enthält jede Notiz und jeden Kommentar mit Seite, Art, Autor und Datu
 
 Öffnen Sie die Seitenleiste ([[shortcut:toggleSidebar]]) und wählen Sie [[ui:sidebar.pages]]. Die Miniaturen zeigen jede Seite.
 
-- Klicken Sie auf eine Seite, um sie auszuwählen; Ctrl+Klick und Shift+Klick wählen weitere aus. Mit Hoch und Runter bewegen Sie sich durch die Liste.
-- Ziehen Sie ausgewählte Seiten, um sie zu verschieben, oder drücken Sie Ctrl+Hoch und Ctrl+Runter.
+- Klicken Sie auf eine Seite, um sie auszuwählen; Strg+Klick und Umschalt+Klick wählen weitere aus. Mit Hoch und Runter bewegen Sie sich durch die Liste.
+- Ziehen Sie ausgewählte Seiten, um sie zu verschieben, oder drücken Sie Strg+Hoch und Strg+Runter.
 - Die Schaltflächen über den Miniaturen wirken auf die ausgewählten Seiten: [[icon:RotateCcw]] [[ui:pages.rotateLeft]], [[icon:RotateCw]] [[ui:pages.rotateRight]], [[icon:Trash2]] [[ui:pages.delete]], [[icon:FilePlus]] [[ui:pages.insertBlank]], [[icon:FileInput]] [[ui:pages.insertFile]] und [[icon:FileOutput]] [[ui:pages.extract.label]].
-- Klicken Sie mit der rechten Maustaste auf eine Miniatur, um dieselben Befehle zu erhalten. Delete löscht die ausgewählten Seiten; Ctrl+A wählt jede Seite aus.
+- Klicken Sie mit der rechten Maustaste auf eine Miniatur, um dieselben Befehle zu erhalten. Entf löscht die ausgewählten Seiten; Strg+A wählt jede Seite aus.
 - Das Werkzeugfenster hat dieselben Seitenwerkzeuge unter [[ui:pages.section]].
 
 [[shortcut:undo]] nimmt eine Änderung zurück. Speichern Sie mit [[shortcut:save]], um die neue Reihenfolge zu behalten.
@@ -199,6 +211,8 @@ Die Liste enthält jede Notiz und jeden Kommentar mit Seite, Art, Autor und Datu
 2. [[ui:pages.merge.add]] fügt der Liste PDF-Dateien hinzu; [[ui:pages.merge.up]], [[ui:pages.merge.down]] und [[ui:pages.merge.remove]] ordnen sie.
 3. Wählen Sie [[ui:pages.merge.run]] und dann, wo die neue Datei gespeichert werden soll.
 
+Ist kein Dokument geöffnet, gibt es [[icon:Combine]] [[ui:pages.merge.label]] auch auf dem Startbildschirm. Die Liste ist dann zunächst leer; ist die neue Datei gespeichert, bietet die Meldung an, sie zu öffnen.
+
 ## Ein Dokument teilen
 
 1. Klicken Sie im Werkzeugfenster auf [[icon:Split]] [[ui:pages.split.label]].
@@ -207,7 +221,7 @@ Die Liste enthält jede Notiz und jeden Kommentar mit Seite, Art, Autor und Datu
 
 > Beides erzeugt neue Dateien; das geöffnete Dokument ändert sich nicht.
 
-# Komprimieren, Passwort, Wasserzeichen {#tools}
+# Komprimieren, Kennwort, Wasserzeichen {#tools}
 
 Diese befinden sich im Werkzeugfenster ([[icon:PenTool]] [[ui:toolbar.tools]]) unter [[ui:pages.section]].
 
@@ -215,9 +229,9 @@ Diese befinden sich im Werkzeugfenster ([[icon:PenTool]] [[ui:toolbar.tools]]) u
 
 [[icon:Shrink]] [[ui:pages.compress.label]] speichert eine kleinere Kopie des Dokuments. Wählen Sie eine Stufe: Niedrig lässt Bilder, wie sie sind, hoch erzeugt die kleinste Datei.
 
-## Passwort
+## Kennwort
 
-[[icon:KeyRound]] [[ui:pages.protect.label]] speichert eine Kopie mit oder ohne Passwort.
+[[icon:KeyRound]] [[ui:pages.protect.label]] speichert eine Kopie mit oder ohne Kennwort.
 
 - [[ui:pages.protect.userPassword]] wird abgefragt, bevor das Dokument sich öffnet.
 - [[ui:pages.protect.ownerPassword]] schützt, was unter [[ui:pages.protect.allow]] erlaubt ist: Drucken, Text kopieren, Notizen hinzufügen, Formulare ausfüllen und Seiten ändern.
@@ -244,7 +258,7 @@ Die letzten beiden gibt es auch auf dem Startbildschirm, wenn kein Dokument geö
 
 # Drucken {#print}
 
-1. Drücken Sie [[shortcut:print]] oder klicken Sie auf [[icon:Printer]] [[ui:toolbar.print]].
+1. Drücken Sie [[shortcut:print]] oder klicken Sie auf [[icon:Printer]] [[ui:toolbar.print]]. In einem sehr schmalen Fenster steht [[ui:toolbar.print]] im Menü [[icon:Ellipsis]] [[ui:toolbar.more]].
 2. Wählen Sie [[ui:printing.printer]], [[ui:printing.copies]] und [[ui:printing.range]].
 3. Prüfen Sie die [[ui:printing.preview]] und wählen Sie dann [[ui:printing.print]].
 
@@ -257,6 +271,8 @@ Die letzten beiden gibt es auch auf dem Startbildschirm, wenn kein Dokument geö
 - [[ui:printing.parts]]: das Dokument mit seinen Notizen, nur das Dokument oder nur die Formularfelder.
 
 [[ui:printing.systemDialog]] druckt stattdessen über den gewohnten Windows-Dialog; [[ui:printing.preferences]] öffnet die eigenen Einstellungen des Druckers. Die Vorgaben des Dialogs werden in [[settings:print|den Druckeinstellungen]] festgelegt.
+
+> Mit [[ui:printing.systemDialog]] können Sie auch einen Drucker wählen, der eine Datei schreibt, etwa Microsoft Print to PDF. Ein solcher Drucker fragt selbst nach dem Dateinamen: Wählen Sie nie das geöffnete Dokument, sonst wird es durch ein Druckbild ersetzt, dessen Text, Notizen und Formularfelder sich nicht mehr auswählen oder ändern lassen.
 
 # Vorlesen {#read-aloud}
 
@@ -282,7 +298,17 @@ Während Sie arbeiten, legt das Programm Ihre ungespeicherten Änderungen beisei
 
 Das wird in [[settings:saving|den Speichereinstellungen]] unter [[ui:settings.saving.autoRecovery]] festgelegt.
 
-> Änderungen lassen sich nur in dieselbe, unveränderte Datei zurückspielen.
+> Änderungen lassen sich nur in dieselbe, unveränderte Datei zurückspielen. Kennwortgeschützte Dokumente werden nie aufgezeichnet, ihre Änderungen lassen sich also nicht wiederherstellen: Speichern Sie sie oft.
+
+## Wann nichts aufgezeichnet wird
+
+In diesen Fällen werden die Änderungen nicht aufgezeichnet und lassen sich nach einem Absturz nicht wiederherstellen; speichern Sie dann oft:
+
+- solange [[ui:settings.saving.autoRecovery]] ausgeschaltet ist;
+- bei kennwortgeschützten Dokumenten;
+- wenn ein anderes Programm die Datei geändert hat, nachdem sie hier geöffnet wurde;
+- wenn die Wiederherstellung eingeschaltet wurde, als das Dokument schon ungespeicherte Änderungen hatte: Die Aufzeichnung beginnt beim nächsten Speichern;
+- wenn die Aufzeichnung eines Dokuments sehr groß wird (etwa durch viele eingefügte Seiten aus großen Dateien) oder schon die Änderungen von 100 Dokumenten aufbewahrt werden: Die Aufzeichnung ruht, bis das Dokument gespeichert wird.
 
 # Einstellungen {#settings}
 
@@ -293,7 +319,7 @@ Das wird in [[settings:saving|den Speichereinstellungen]] unter [[ui:settings.sa
 - [[settings:saving|Speichern]]: ob [[shortcut:save]] die Datei überschreibt oder nach dem Ziel fragt, und die Wiederherstellung von Änderungen.
 - [[settings:notes|Notizen und Unterschriften]]: Ihr Autorenname, die Farben neuer Notizen und gespeicherte Unterschriften.
 - [[settings:print|Drucken]]: die Vorgaben, mit denen der Druckdialog beginnt.
-- [[settings:shortcuts|Tastenkürzel]] und [[settings:about|Info]].
+- [[settings:shortcuts|Tastenkürzel]] und [[settings:about|Über]]. Dieser Tab zeigt die Version und die Lizenzen und verweist auf den [[ui:about.sourceCode]] des Programms, der sich in Ihrem Webbrowser öffnet.
 
 # Fragen und Antworten {#faq}
 
@@ -309,19 +335,29 @@ Ein PDF hält fest, wo jeder Buchstabe auf der Seite steht; eine Word-Datei häl
 
 Öffnen Sie [[settings:general|die allgemeinen Einstellungen]] und wählen Sie unter [[ui:settings.general.defaultApp]] die Schaltfläche [[ui:settings.general.defaultAppButton]]. Windows öffnet dann die Seite, auf der Sie wählen, welches Programm PDF-Dateien öffnet.
 
+## Wie deinstalliere ich das Programm?
+
+Öffnen Sie [[settings:general|die allgemeinen Einstellungen]] und wählen Sie ganz unten [[ui:uninstall.button]]. Das Programm fragt nach nicht gespeicherten Änderungen und wird geschlossen, dann öffnet sich das Deinstallationsprogramm; entfernt wird erst etwas, wenn Sie es dort bestätigen. Wenn Sie das Programm aus dem Microsoft Store installiert haben, heißt die Schaltfläche [[ui:uninstall.openApps]]: Die Liste der installierten Apps von Windows wird geöffnet, in der Sie das Programm suchen und „Deinstallieren“ wählen.
+
+Ihre Dokumente werden nie gelöscht. Das Deinstallationsprogramm löscht Ihre Einstellungen und gespeicherten Unterschriften nur, wenn Sie es wünschen. Bei der Store-Version löscht Windows sie zusammen mit dem Programm.
+
 ## Warum rechnet mein Formular nicht?
 
 Manche Formulare addieren Felder mit Skripten im PDF. Das Programm führt aus Sicherheitsgründen keine Skripte in PDF-Dateien aus, daher behalten solche Felder den Wert, den die Datei hat. Füllen Sie sie selbst aus oder verwenden Sie ein Programm, das Formularskripte ausführt.
 
-## Wie füge ich eine türkische Stimme hinzu?
+## Wie füge ich eine Stimme für eine andere Sprache hinzu?
 
-1. Öffnen Sie die Windows-Einstellungen, dann Zeit & Sprache, dann Sprache.
-2. Wählen Sie unter den Stimmen Stimmen hinzufügen, dann Türkisch.
+1. Öffnen Sie die Windows-Einstellungen, dann Zeit und Sprache, dann Spracherkennung.
+2. Wählen Sie unter den Stimmen „Stimmen hinzufügen“, dann die gewünschte Sprache.
 3. Wählen Sie die Stimme nach der Installation in [[settings:view|den Ansichtseinstellungen]] aus. Starten Sie das Programm neu, wenn sie noch nicht aufgeführt ist.
 
 ## Brauche ich das Internet, werden meine Dateien irgendwohin gesendet?
 
 Nein. Das Programm arbeitet ohne Internet und sendet nichts: weder Dokumente noch Nutzungsdaten. Nur Links, die Sie selbst anklicken, etwa die Download-Seite von LibreOffice, öffnen sich in Ihrem Webbrowser.
+
+## Wie kann ich das Programm bewerten?
+
+Öffnen Sie in den Einstellungen den Tab [[settings:about|Über]] und wählen Sie [[ui:about.rate]]. Der Microsoft Store öffnet die Seite des Programms, auf der Sie Sterne vergeben und eine Rezension schreiben können. Das Programm fragt nie von sich aus nach einer Bewertung.
 
 # Tastenkürzel {#shortcuts}
 

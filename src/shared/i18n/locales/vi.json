@@ -22,6 +22,7 @@
     "prevPage": "Trang trước",
     "nextPage": "Trang sau",
     "pageNumber": "Số trang",
+    "noSuchPage": "Không có trang đó. Trang cuối là {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Thu nhỏ",
     "zoomIn": "Phóng to",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Đóng {{name}}",
     "list": "Tài liệu đang mở",
-    "unsavedName": "{{name}}, có thay đổi chưa lưu"
+    "unsavedName": "{{name}}, có thay đổi chưa lưu",
+    "copyPath": "Sao chép đường dẫn",
+    "pathCopied": "Đã sao chép đường dẫn vào bảng tạm."
   },
   "split": {
     "menu": "Song song",
@@ -128,6 +131,7 @@
     "wrong": "Mật khẩu sai. Hãy thử lại."
   },
   "print": {
+    "fileName": "{{name}} - đã in",
     "preparing": "Đang chuẩn bị in… {{done}}/{{total}}",
     "printing": "Đang in…",
     "cancel": "Hủy",
@@ -219,8 +223,15 @@
     "closeTab": "Đóng tab",
     "repaired": "Tệp bị hỏng và đã được sửa để có thể mở."
   },
+  "reopen": {
+    "loaded": "“{{name}}” đã thay đổi trên ổ đĩa. Phiên bản mới đang được hiển thị.",
+    "unsaved": "“{{name}}” đã thay đổi trên ổ đĩa. Tab vẫn hiển thị phiên bản của bạn vì có các thay đổi chưa lưu. Để xem phiên bản mới, hãy lưu phiên bản của bạn với tên khác bằng Lưu dưới dạng, rồi mở lại tệp.",
+    "notLoaded": "Hiện không thể tải “{{name}}”. Tab vẫn hiển thị phiên bản cũ. Hãy mở lại tệp sau giây lát.",
+    "password": "“{{name}}” đã thay đổi trên ổ đĩa và phiên bản mới cần mật khẩu. Tab vẫn hiển thị phiên bản cũ. Để xem phiên bản mới, hãy đóng tab rồi mở lại tệp.",
+    "notPdf": "“{{name}}” đã thay đổi trên ổ đĩa. Không thể mở phiên bản mới: tệp có thể bị hỏng hoặc không phải là PDF. Tab vẫn hiển thị phiên bản cũ."
+  },
   "notice": {
-    "dismiss": "Bỏ qua"
+    "dismiss": "Đóng"
   },
   "keys": {
     "ctrl": "Ctrl",
@@ -430,6 +441,7 @@
     "discardAll": "Loại bỏ tất cả",
     "later": "Để sau",
     "missing": "Tệp không còn ở đó, nên không thể khôi phục các thay đổi.",
+    "unreachable": "Hiện không thể truy cập tệp, nên chưa thể khôi phục các thay đổi. Hãy chọn Để sau để thử lại ở lần khởi động sau.",
     "changed": "Tệp đã thay đổi kể từ đó, nên không thể khôi phục các thay đổi vào tệp.",
     "truncated": "Bản ghi các thay đổi này không đầy đủ, nên không thể khôi phục chúng.",
     "failed": "Không thể khôi phục các thay đổi đối với “{{name}}”.",
@@ -490,6 +502,7 @@
       "label": "Hợp nhất tệp",
       "title": "Hợp nhất tệp",
       "list": "Các tệp cần hợp nhất",
+      "empty": "Thêm các tệp PDF cần hợp nhất, rồi sắp xếp theo thứ tự.",
       "thisDocument": "Tài liệu này",
       "add": "Thêm tệp…",
       "up": "Di chuyển lên",
@@ -549,6 +562,7 @@
       "noComma": "Mật khẩu không được chứa dấu phẩy.",
       "same": "Hai mật khẩu phải khác nhau.",
       "mismatch": "Mật khẩu không khớp.",
+      "needBoth": "Cần cả hai mật khẩu: một để mở tệp, mật khẩu chủ sở hữu để thay đổi quyền.",
       "length": "Mật khẩu có thể có tối đa 64 ký tự.",
       "run": "Lưu bản sao",
       "fileName": "{{name}} - được bảo vệ",
@@ -600,6 +614,7 @@
     "progressPercent": "Đang chuyển đổi… {{percent}}%",
     "finishedAnyway": "Quá trình chuyển đổi đã hoàn tất; tệp đã được lưu thành “{{name}}”.",
     "stop": "Dừng",
+    "stopping": "Đang dừng…",
     "showInFolder": "Hiện trong thư mục",
     "showFailed": "Không thể hiện thư mục.",
     "close": "Đóng",
@@ -635,6 +650,7 @@
       "label": "Chuyển đổi sang Word",
       "layoutNote": "Các trang có nhiều cột, bảng và hình ảnh trôi nổi có thể không được giữ nguyên chính xác.",
       "run": "Chuyển đổi",
+      "analysing": "Đang phân tích các trang…",
       "done": "Đã lưu tệp Word thành “{{name}}”.",
       "skipped": "Đã lưu “{{name}}”, nhưng không thể chuyển đổi các trang sau: {{pages}}.",
       "encrypted": "Tài liệu được bảo vệ bằng mật khẩu. Hãy gỡ mật khẩu trước.",
@@ -800,6 +816,7 @@
         "prevPage": "Trang trước",
         "firstPage": "Trang đầu",
         "lastPage": "Trang cuối",
+        "goToPage": "Đi đến trang",
         "find": "Tìm kiếm trong tài liệu",
         "addBookmark": "Đánh dấu trang",
         "undo": "Hoàn tác",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Gỡ cài đặt {{product}}",
+    "hint": "{{product}} sẽ đóng và trình gỡ cài đặt sẽ mở. Không có gì bị xóa cho đến khi bạn xác nhận ở đó.",
+    "storeHint": "Mở danh sách ứng dụng đã cài đặt của Windows. Hãy tìm {{product}} trong đó rồi chọn Gỡ cài đặt.",
+    "button": "Gỡ cài đặt…",
+    "openApps": "Mở ứng dụng đã cài đặt",
+    "question": "Đóng {{product}} và mở trình gỡ cài đặt?",
+    "text": "Nếu có thay đổi chưa lưu, bạn sẽ được hỏi trước. Tài liệu của bạn không bị xóa. Trong trình gỡ cài đặt, bạn chọn có xóa cả cài đặt và chữ ký của mình hay không.",
+    "confirm": "Đóng và tiếp tục",
+    "cancel": "Hủy",
+    "busy": "Không thể đóng {{product}} khi cửa sổ in đang mở. Hãy in xong trước rồi thử lại.",
+    "missing": "Không tìm thấy trình gỡ cài đặt. Bạn có thể gỡ cài đặt {{product}} từ danh sách ứng dụng đã cài đặt của Windows.",
+    "settingsFailed": "Không thể mở Cài đặt Windows. Hãy mở Cài đặt từ menu Bắt đầu rồi vào Ứng dụng.",
+    "notStarted": {
+      "message": "Không thể khởi động trình gỡ cài đặt.",
+      "detail": "{{product}} vẫn được cài đặt. Bạn có thể gỡ cài đặt từ danh sách ứng dụng đã cài đặt của Windows.",
+      "openApps": "Mở ứng dụng đã cài đặt",
+      "close": "Đóng"
+    }
+  },
   "about": {
     "tab": "Giới thiệu",
     "version": "Phiên bản",
     "license": "Giấy phép: {{license}}",
     "sourceCode": "Mã nguồn",
+    "rate": "Đánh giá {{product}} trên Microsoft Store",
     "components": "Thành phần của bên thứ ba",
     "componentLicense": "Giấy phép",
     "website": "Trang web",

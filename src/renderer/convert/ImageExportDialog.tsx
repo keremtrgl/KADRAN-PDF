@@ -28,7 +28,7 @@ export function ImageExportDialog({ docId, tab, selected, deps, onClose }: Conve
   const [quality, setQuality] = useState<Quality>('medium')
   const [dpi, setDpi] = useState<ExportDpi>(150)
   const [choice, setChoice] = useState<PagesChoice>({ kind: 'all' })
-  const { busy, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.image.failed')
+  const { busy, failure, progress, start, stop } = useConvertJob(deps.notify, onClose, 'convert.image.failed')
 
   const pages = choosePages(choice, { pageCount, currentPage: tab.currentPage, selected })
   const wrong = rangesWrong(choice, pages)
@@ -93,7 +93,7 @@ export function ImageExportDialog({ docId, tab, selected, deps, onClose }: Conve
           {problem()}
         </p>
         {progress && progress.total > 1 && <ProgressBar progress={progress} onStop={stop} />}
-        <DialogButtons label={t('convert.image.run')} ready={ready} busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('convert.image.run')} ready={ready} busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

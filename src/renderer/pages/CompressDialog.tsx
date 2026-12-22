@@ -19,7 +19,7 @@ export function CompressDialog({ docId, tab, deps, onClose }: PageDialogProps): 
   const { t } = useTranslation()
   const id = useId()
   const [level, setLevel] = useState<CompressLevel>('medium')
-  const { busy, run } = useJob(deps.notify, onClose, 'pages.compress.failed')
+  const { busy, failure, run } = useJob(deps.notify, onClose, 'pages.compress.failed')
 
   const compress = (): void =>
     run(async () => {
@@ -45,7 +45,7 @@ export function CompressDialog({ docId, tab, deps, onClose }: PageDialogProps): 
             </label>
           ))}
         </fieldset>
-        <DialogButtons label={t('pages.compress.run')} ready busy={busy} onCancel={onClose} />
+        <DialogButtons label={t('pages.compress.run')} ready busy={busy} failure={failure} onCancel={onClose} />
       </form>
     </Dialog>
   )

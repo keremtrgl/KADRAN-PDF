@@ -77,6 +77,14 @@
 .ui-dialog {
   min-width: 320px;
   max-width: min(520px, calc(100vw - 2 * var(--space-5)));
+  /* A dialog taller than the window scrolls inside it: no button is cut off.
+     The box stays content-box (the widths are its content's, which every
+     app's dialogs are laid out against), so the limit takes off the margin,
+     the padding and the border. */
+  max-height: calc(100vh - 4 * var(--space-5) - 2px);
+  /* Only up and down: Chromium else also leaves a bar at the bottom that scrolls nothing. */
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 1.5);
@@ -84,6 +92,54 @@
   color: var(--text);
   box-shadow: var(--popup-shadow);
   font: var(--font-size) / 1.45 var(--font);
+}
+
+/*
+ * The row of buttons at the end of a dialog (class dialog-actions) stays in
+ * view while what is above it scrolls. It covers the dialog's padding, so
+ * nothing shows beside it (its shadows, which make nothing wider) or below
+ * it; its size and place in a dialog that fits the window are the same as
+ * without this.
+ */
+.ui-dialog .dialog-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-1 * var(--space-5));
+  margin-bottom: calc(-1 * var(--space-5));
+  padding-bottom: var(--space-5);
+  background: var(--surface);
+  box-shadow:
+    var(--space-5) 0 var(--surface),
+    calc(-1 * var(--space-5)) 0 var(--surface);
+  container-type: scroll-state;
+}
+
+/* Over content that goes on below it: some room above the buttons, and a line. */
+@container scroll-state(stuck: bottom) {
+  .ui-dialog .dialog-actions::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: var(--space-3);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow:
+      var(--space-5) 1px var(--surface),
+      calc(-1 * var(--space-5)) 1px var(--surface),
+      var(--space-5) 0 var(--border),
+      calc(-1 * var(--space-5)) 0 var(--border);
+    content: '';
+  }
+}
+
+/* A control that gets the focus is scrolled clear of the row. */
+.ui-dialog:has(.dialog-actions) :where(a, button, input, select, summary, textarea) {
+  scroll-margin-bottom: calc(32px + var(--space-3) + var(--space-3));
+}
+
+.ui-dialog .dialog-actions > * {
+  scroll-margin-bottom: 0;
 }
 
 .ui-dialog-title {
@@ -182,6 +238,42 @@
   max-width: 50%;
 }
 
+/* UninstallSection: apart from the settings above it, and as quiet as they are. */
+
+.ui-uninstall {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.ui-uninstall .ui-setting-row {
+  border-bottom: none;
+}
+
+.ui-uninstall-problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ui-uninstall-problem p,
+.ui-uninstall-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-uninstall-problem p {
+  font-size: var(--font-size-small);
+}
+
+.ui-uninstall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
 /* AboutPanel: the name and version, the source code, the licences. */
 
 .ui-about {
@@ -261,6 +353,14 @@
   color: var(--text-muted);
 }
 
+/* A credit line a licence asks for, word for word: shown, never folded away. */
+.ui-about-notice {
+  margin: 0;
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .ui-about-facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -305,5 +405,7 @@
   .ui-icon-button[aria-pressed='true']:active:not(:disabled) {
     background: var(--tool-active-bg);
     color: var(--accent-text);
+    /* Otherwise the browser lays a backing in the page's colour behind the text: white on white. */
+    forced-color-adjust: preserve-parent-color;
   }
 }

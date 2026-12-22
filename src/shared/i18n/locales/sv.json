@@ -22,6 +22,7 @@
     "prevPage": "Föregående sida",
     "nextPage": "Nästa sida",
     "pageNumber": "Sidnummer",
+    "noSuchPage": "Den sidan finns inte. Den sista sidan är {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Zooma ut",
     "zoomIn": "Zooma in",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Stäng {{name}}",
     "list": "Öppna dokument",
-    "unsavedName": "{{name}}, osparade ändringar"
+    "unsavedName": "{{name}}, osparade ändringar",
+    "copyPath": "Kopiera sökväg",
+    "pathCopied": "Sökvägen har kopierats till Urklipp."
   },
   "split": {
     "menu": "Sida vid sida",
@@ -128,6 +131,7 @@
     "wrong": "Fel lösenord. Försök igen."
   },
   "print": {
+    "fileName": "{{name}} - utskriven",
     "preparing": "Förbereder utskrift… {{done}}/{{total}}",
     "printing": "Skriver ut…",
     "cancel": "Avbryt",
@@ -219,6 +223,13 @@
     "closeTab": "Stäng fliken",
     "repaired": "Filen var skadad och har reparerats för att kunna öppnas."
   },
+  "reopen": {
+    "loaded": "”{{name}}” har ändrats på disken. Den nya versionen visas.",
+    "unsaved": "”{{name}}” har ändrats på disken. Fliken visar fortfarande din version, eftersom den har osparade ändringar. Om du vill se den nya versionen sparar du din under ett annat namn med Spara som och öppnar sedan filen igen.",
+    "notLoaded": "”{{name}}” kan inte läsas in just nu. Fliken visar fortfarande den gamla versionen. Öppna filen igen om en stund.",
+    "password": "”{{name}}” har ändrats på disken och den nya versionen kräver ett lösenord. Fliken visar fortfarande den gamla versionen. Om du vill se den nya stänger du fliken och öppnar filen igen.",
+    "notPdf": "”{{name}}” har ändrats på disken. Den nya versionen kunde inte öppnas: den kan vara skadad eller inte vara en PDF. Fliken visar fortfarande den gamla versionen."
+  },
   "notice": {
     "dismiss": "Stäng"
   },
@@ -295,7 +306,7 @@
       "squiggly": "Vågig understrykning",
       "note": "Anteckning",
       "freetext": "Textruta",
-      "ink": "Ritning",
+      "ink": "Teckning",
       "rect": "Rektangel",
       "ellipse": "Ellips",
       "line": "Linje",
@@ -430,6 +441,7 @@
     "discardAll": "Kassera alla",
     "later": "Senare",
     "missing": "Filen finns inte längre, så ändringarna kan inte återställas.",
+    "unreachable": "Filen kan inte nås just nu, så ändringarna kan inte återställas ännu. Välj Senare för att försöka igen vid nästa start.",
     "changed": "Filen har ändrats sedan dess, så ändringarna kan inte återställas i den.",
     "truncated": "Registreringen av de här ändringarna är ofullständig, så de kan inte återställas.",
     "failed": "Ändringarna i ”{{name}}” kunde inte återställas.",
@@ -490,6 +502,7 @@
       "label": "Sammanfoga filer",
       "title": "Sammanfoga filer",
       "list": "Filer att sammanfoga",
+      "empty": "Lägg till de PDF-filer som ska sammanfogas och ordna dem.",
       "thisDocument": "Det här dokumentet",
       "add": "Lägg till filer…",
       "up": "Flytta upp",
@@ -549,6 +562,7 @@
       "noComma": "Ett lösenord får inte innehålla kommatecken.",
       "same": "De två lösenorden måste vara olika.",
       "mismatch": "Lösenorden matchar inte.",
+      "needBoth": "Båda lösenorden behövs: det ena för att öppna filen, ägarlösenordet för att ändra behörigheterna.",
       "length": "Ett lösenord får innehålla högst 64 tecken.",
       "run": "Spara kopia",
       "fileName": "{{name}} - skyddad",
@@ -600,6 +614,7 @@
     "progressPercent": "Konverterar… {{percent}} %",
     "finishedAnyway": "Konverteringen var redan klar; filen sparades som ”{{name}}”.",
     "stop": "Stoppa",
+    "stopping": "Stoppar…",
     "showInFolder": "Visa i mapp",
     "showFailed": "Mappen kunde inte visas.",
     "close": "Stäng",
@@ -635,6 +650,7 @@
       "label": "Konvertera till Word",
       "layoutNote": "Sidor med flera kolumner, tabeller och flytande bilder kanske inte behålls exakt.",
       "run": "Konvertera",
+      "analysing": "Analyserar sidorna…",
       "done": "Word-filen har sparats som ”{{name}}”.",
       "skipped": "”{{name}}” har sparats, men de här sidorna kunde inte konverteras: {{pages}}.",
       "encrypted": "Dokumentet är lösenordsskyddat. Ta bort lösenordet först.",
@@ -800,6 +816,7 @@
         "prevPage": "Föregående sida",
         "firstPage": "Första sidan",
         "lastPage": "Sista sidan",
+        "goToPage": "Gå till sida",
         "find": "Sök i dokumentet",
         "addBookmark": "Bokmärk sidan",
         "undo": "Ångra",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Avinstallera {{product}}",
+    "hint": "{{product}} stängs och avinstallationsprogrammet öppnas. Inget tas bort förrän du bekräftar där.",
+    "storeHint": "Öppnar listan över installerade appar i Windows. Leta upp {{product}} där och välj Avinstallera.",
+    "button": "Avinstallera…",
+    "openApps": "Öppna installerade appar",
+    "question": "Vill du stänga {{product}} och öppna avinstallationsprogrammet?",
+    "text": "Om det finns osparade ändringar får du först en fråga om dem. Dina dokument tas inte bort. I avinstallationsprogrammet väljer du om även dina inställningar och signaturer ska tas bort.",
+    "confirm": "Stäng och fortsätt",
+    "cancel": "Avbryt",
+    "busy": "{{product}} kan inte stängas medan utskriftsfönstret är öppet. Slutför utskriften först och försök sedan igen.",
+    "missing": "Avinstallationsprogrammet hittades inte. Du kan avinstallera {{product}} från listan över installerade appar i Windows.",
+    "settingsFailed": "Windows-inställningarna kunde inte öppnas. Öppna Inställningar från Start-menyn och gå till Appar.",
+    "notStarted": {
+      "message": "Avinstallationsprogrammet kunde inte startas.",
+      "detail": "{{product}} är fortfarande installerat. Du kan avinstallera det från listan över installerade appar i Windows.",
+      "openApps": "Öppna installerade appar",
+      "close": "Stäng"
+    }
+  },
   "about": {
     "tab": "Om",
     "version": "Version",
     "license": "Licens: {{license}}",
     "sourceCode": "Källkod",
+    "rate": "Betygsätt {{product}} i Microsoft Store",
     "components": "Komponenter från tredje part",
     "componentLicense": "Licens",
     "website": "Webbplats",
@@ -852,7 +890,7 @@
       },
       "2": {
         "title": "Dina verktyg",
-        "text": "Under knappen Verktyg finns anteckningar, markeringar, signaturer, sidverktyg och konverteringar. Läsverktygen (lägen för läsning, uppläsning, två dokument sida vid sida) finns i verktygsfältet."
+        "text": "Under knappen Verktyg finns anteckningar, markeringar, signaturer, sidverktyg och konverteringar. Läsverktygen (läslägen, uppläsning, två dokument sida vid sida) finns i verktygsfältet."
       },
       "3": {
         "title": "Hjälp och inställningar",

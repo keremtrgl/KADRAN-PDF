@@ -22,6 +22,7 @@
     "prevPage": "Previous page",
     "nextPage": "Next page",
     "pageNumber": "Page number",
+    "noSuchPage": "There is no such page. The last page is {{total}}.",
     "pageCount": "/ {{total}}",
     "zoomOut": "Zoom out",
     "zoomIn": "Zoom in",
@@ -47,7 +48,9 @@
   "tabs": {
     "closeNamed": "Close {{name}}",
     "list": "Open documents",
-    "unsavedName": "{{name}}, unsaved changes"
+    "unsavedName": "{{name}}, unsaved changes",
+    "copyPath": "Copy path",
+    "pathCopied": "Path copied to the clipboard."
   },
   "split": {
     "menu": "Side by side",
@@ -128,6 +131,7 @@
     "wrong": "Wrong password. Try again."
   },
   "print": {
+    "fileName": "{{name}} - printed",
     "preparing": "Preparing to print… {{done}}/{{total}}",
     "printing": "Printing…",
     "cancel": "Cancel",
@@ -218,6 +222,13 @@
     "notPdfDrop": "Only PDF files can be opened.",
     "closeTab": "Close tab",
     "repaired": "The file was damaged and has been repaired to open it."
+  },
+  "reopen": {
+    "loaded": "“{{name}}” has changed on disk. The new version is shown.",
+    "unsaved": "“{{name}}” has changed on disk. The tab still shows your version, because it has unsaved changes. To see the new version, save yours under another name with Save As, then open the file again.",
+    "notLoaded": "“{{name}}” cannot be loaded right now. The tab still shows the old version. Open the file again in a moment.",
+    "password": "“{{name}}” has changed on disk, and the new version needs a password. The tab still shows the old version. To see the new one, close the tab and open the file again.",
+    "notPdf": "“{{name}}” has changed on disk. The new version could not be opened: it may be damaged or not a PDF. The tab still shows the old version."
   },
   "notice": {
     "dismiss": "Dismiss"
@@ -316,7 +327,7 @@
     "freetext": {
       "label": "Text box text"
     },
-    "color": "Color",
+    "color": "Colour",
     "failed": "The change could not be made.",
     "markupTooLong": "This selection is too long to mark. Select a shorter range.",
     "markupDropped": "The pages changed meanwhile, so nothing was marked. Select the text again."
@@ -356,7 +367,7 @@
     "orange": "Orange",
     "purple": "Purple",
     "black": "Black",
-    "gray": "Gray",
+    "gray": "Grey",
     "red": "Red"
   },
   "signature": {
@@ -430,6 +441,7 @@
     "discardAll": "Discard all",
     "later": "Later",
     "missing": "The file is no longer there, so the changes cannot be restored.",
+    "unreachable": "The file cannot be reached right now, so the changes cannot be restored yet. Choose Later to try again at the next start.",
     "changed": "The file has changed since, so the changes cannot be restored onto it.",
     "truncated": "The record of these changes is incomplete, so they cannot be restored.",
     "failed": "The changes to “{{name}}” could not be restored.",
@@ -490,6 +502,7 @@
       "label": "Merge files",
       "title": "Merge files",
       "list": "Files to merge",
+      "empty": "Add the PDFs to merge, then put them in order.",
       "thisDocument": "This document",
       "add": "Add files…",
       "up": "Move up",
@@ -515,7 +528,7 @@
       "badRanges": "Enter pages such as 1-3, 5, 8- (1 to {{last}}), each page once.",
       "badSize": "Pages per file must be a whole number of at least 1.",
       "run": "Split",
-      "done": "{{files}} files saved in “{{folder}}”.",
+      "done": "Files saved in “{{folder}}”: {{files}}.",
       "failed": "The document could not be split."
     },
     "compress": {
@@ -549,6 +562,7 @@
       "noComma": "A password cannot contain a comma.",
       "same": "The two passwords must be different.",
       "mismatch": "The passwords do not match.",
+      "needBoth": "Both passwords are needed: one to open the file, the owner password to change what is allowed.",
       "length": "A password can have at most 64 characters.",
       "run": "Save copy",
       "fileName": "{{name}} - protected",
@@ -600,6 +614,7 @@
     "progressPercent": "Converting… {{percent}}%",
     "finishedAnyway": "The conversion had already finished; the file was saved as “{{name}}”.",
     "stop": "Stop",
+    "stopping": "Stopping…",
     "showInFolder": "Show in folder",
     "showFailed": "The folder could not be shown.",
     "close": "Close",
@@ -635,6 +650,7 @@
       "label": "Convert to Word",
       "layoutNote": "Pages with several columns, tables and floating images may not be kept exactly.",
       "run": "Convert",
+      "analysing": "Analysing the pages…",
       "done": "Word file saved as “{{name}}”.",
       "skipped": "“{{name}}” was saved, but these pages could not be converted: {{pages}}.",
       "encrypted": "The document is password-protected. Remove the password first.",
@@ -800,6 +816,7 @@
         "prevPage": "Previous page",
         "firstPage": "First page",
         "lastPage": "Last page",
+        "goToPage": "Go to page",
         "find": "Search the document",
         "addBookmark": "Bookmark the page",
         "undo": "Undo",
@@ -820,11 +837,32 @@
       }
     }
   },
+  "uninstall": {
+    "title": "Uninstall {{product}}",
+    "hint": "{{product}} closes and its uninstaller opens. Nothing is removed until you confirm there.",
+    "storeHint": "Opens Windows’ list of installed apps. Find {{product}} there and choose Uninstall.",
+    "button": "Uninstall…",
+    "openApps": "Open installed apps",
+    "question": "Close {{product}} and open the uninstaller?",
+    "text": "If there are unsaved changes, you are asked about them first. Your documents are not deleted. In the uninstaller you choose whether your settings and signatures are deleted too.",
+    "confirm": "Close and continue",
+    "cancel": "Cancel",
+    "busy": "{{product}} cannot close while the print window is open. Finish printing first, then try again.",
+    "missing": "The uninstaller was not found. You can uninstall {{product}} from Windows’ list of installed apps.",
+    "settingsFailed": "Windows Settings could not be opened. Open Settings from the Start menu and go to Apps.",
+    "notStarted": {
+      "message": "The uninstaller could not be started.",
+      "detail": "{{product}} is still installed. You can uninstall it from Windows’ list of installed apps.",
+      "openApps": "Open installed apps",
+      "close": "Close"
+    }
+  },
   "about": {
     "tab": "About",
     "version": "Version",
     "license": "Licence: {{license}}",
     "sourceCode": "Source code",
+    "rate": "Rate {{product}} in the Microsoft Store",
     "components": "Third-party components",
     "componentLicense": "Licence",
     "website": "Web site",

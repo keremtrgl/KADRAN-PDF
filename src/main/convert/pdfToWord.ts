@@ -5,6 +5,7 @@ import { exportDefaultName, isAllowed, isLocalDrivePath, MAX_FILE_BYTES, noteExp
 import { exportTargetRefused, looksLikePdf, nodeSafeSaveFs, writeFileSafely, type SafeSaveFs } from '../safeSave'
 import { newJob } from './jobs'
 import { childEnv, runProcess, type ProtocolLine, type RunHandle } from './runner'
+import { holdAwake } from '../keepAwake'
 
 /**
  * PDF to Word with the helper that comes with the app (scripts/converter,
@@ -80,8 +81,6 @@ export interface PdfToWordDeps {
   onClaimed?(cancel: () => void): void
   fs?: SafeSaveFs
   run?: typeof runProcess
-  /** The longest time the helper may be silent, in ms (120 s). */
-  idleMs?: number
   /** The longest time a run may take, in ms (30 min). */
   totalMs?: number
   /**
@@ -91,13 +90,19 @@ export interface PdfToWordDeps {
   stderr?(tail: string): void
 }
 
-const IDLE_MS = 120_000
+/**
+ * The only limit of a run, besides the user's Stop. How long the helper is
+ * silent is no sign of a hang: pdf2docx reports nothing until it has analysed
+ * every page, which takes many minutes for pages with many ruled lines.
+ */
 const TOTAL_MS = 30 * 60_000
 
 /** The running conversion: whether it was cancelled, and its process once it runs. */
 export interface Running {
   cancelled: boolean
   handle: RunHandle | null
+  /** Lets the computer sleep again (keepAwake.ts); called as the slot is given back. */
+  letSleep?: () => void
 }
 
 let current: Running | null = null
@@ -114,13 +119,16 @@ export function conversionBusy(): boolean {
  */
 export function claimConversion(): Running | null {
   if (current) return null
-  current = { cancelled: false, handle: null }
+  // The computer stays awake while the slot is held (keepAwake.ts).
+  current = { cancelled: false, handle: null, letSleep: holdAwake() }
   return current
 }
 
 /** Gives the slot back once `running` is over. */
 export function releaseConversion(running: Running): void {
-  if (current === running) current = null
+  if (current !== running) return
+  current = null
+  running.letSleep?.()
 }
 
 /** Cancels the running conversion, if any: its process tree is killed and nothing is written. */
@@ -232,8 +240,8 @@ async function readOutput(path: string): Promise<Uint8Array | null> {
  *    'not-allowed'.
  * 4. A job folder gets `in.pdf`, and the helper runs there with
  *    `--in <in.pdf> --out <out.docx>`; its progress goes to `progress`.
- *    Cancelled, silent for `idleMs` or longer than `totalMs` in all: its
- *    process tree is killed ('cancelled', 'timeout').
+ *    Cancelled, or longer than `totalMs` in all: its process tree is killed
+ *    ('cancelled', 'timeout'). It may be silent as long as it likes.
  * 5. Only after exit 0 and a `done` line, and when `out.docx` is a Word
  *    file (a ZIP) of at most MAX_EXPORT_BYTES, is it written to the target,
  *    safely (temp file, rename) and only when the target is still not
@@ -322,7 +330,7 @@ async function convert(
         args: [...converter.args, '--in', input, '--out', output],
         env: childEnv(process.env, converter.env),
         cwd: job.dir,
-        idleMs: deps.idleMs ?? IDLE_MS,
+        idleMs: 0,
         totalMs: deps.totalMs ?? TOTAL_MS
       },
       onLine

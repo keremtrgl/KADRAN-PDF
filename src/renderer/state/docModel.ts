@@ -7,6 +7,7 @@
 // it. Free of DOM and window.api so it can be tested in Node.
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
 import type { EngineClient } from '../engine/client'
+import { withTextLanguage } from '../engine/ops'
 import type { DocInfo, EditFailure, EditOp, EditResult, EditState, HistoryAction } from '../engine/types'
 
 export interface DocEditState {
@@ -108,6 +109,12 @@ export interface DocModelDeps {
    * page order (`orderRev`); without it every such step counts as one.
    */
   pageCount?(docId: string): number | undefined
+  /**
+   * The interface language: free text and field values of Han characters
+   * typed in a Chinese interface are marked Chinese in the edit itself
+   * (see withTextLanguage), so that the log replays them the same.
+   */
+  interfaceLanguage?(): string
 }
 
 export interface DocModel {
@@ -130,10 +137,12 @@ export interface DocModel {
    * Runs a recorded history on the document again (auto-recovery). Every
    * page gets a new revision; a history that changed the page layout is
    * taken in as a live page op is (origins, `onInfo`). The actions came from
-   * a log already, so `onAction` is not called for them. Rejects when the
-   * engine refuses.
+   * a log already, so `onAction` is not called for them. Resolves with the
+   * actions as they are to be logged from now on (their ids may have come
+   * out as others, see `EditResult.actions`). Rejects when the engine
+   * refuses.
    */
-  replay(docId: string, actions: HistoryAction[]): Promise<void>
+  replay(docId: string, actions: HistoryAction[]): Promise<HistoryAction[]>
   /**
    * Runs `job` with the document's queue held: no edit, undo or redo runs
    * in between. `saving` is true meanwhile. Passes on what `job` resolves or
@@ -181,7 +190,7 @@ function orderChanged(
   return before.length !== after.length || before.some((origin, index) => origin !== after[index])
 }
 
-export function createDocModel({ engine, evictPages, onAction, onInfo, pageCount }: DocModelDeps): DocModel {
+export function createDocModel({ engine, evictPages, onAction, onInfo, pageCount, interfaceLanguage }: DocModelDeps): DocModel {
   const store = create<{ docs: Record<string, DocEditState> }>()(() => ({ docs: {} }))
   /** The end of each document's queue; never rejects. */
   const queues = new Map<string, Promise<void>>()
@@ -311,7 +320,7 @@ export function createDocModel({ engine, evictPages, onAction, onInfo, pageCount
       }
       if (!alive()) throw new Forgotten()
       if (op === null) return null
-      const edit = op
+      const edit = interfaceLanguage ? withTextLanguage(op, interfaceLanguage()) : op
       let result: EditResult
       try {
         result = await engine.edit(docId, edit)
@@ -356,11 +365,12 @@ export function createDocModel({ engine, evictPages, onAction, onInfo, pageCount
     replay(docId, actions) {
       return counted(docId, async (alive) => {
         const result = await engine.replay(docId, actions)
-        if (!alive()) return
+        const now = result.actions ?? actions
+        if (!alive()) return now
         // Pages moved, went or came: taken in as after a live page op.
         if (result.info) {
           applied(docId, result)
-          return
+          return now
         }
         const { state } = result
         patch(docId, (s) => ({
@@ -372,6 +382,7 @@ export function createDocModel({ engine, evictPages, onAction, onInfo, pageCount
         }))
         // The history may hold page ops: the pages may have moved.
         evictPages(docId, 'layout')
+        return now
       })
     },
 

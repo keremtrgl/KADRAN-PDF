@@ -16,8 +16,11 @@ export interface PageDialogDeps {
   engine: Pick<EngineClient, 'open' | 'close' | 'merge' | 'split' | 'extract' | 'compress' | 'protect' | 'addFont'>
   api: Pick<Api, 'pickPdfs' | 'saveExport' | 'saveSplit' | 'fontsRead'>
   model: Pick<DocModel, 'idle' | 'editLater' | 'store'>
-  /** Shows a message; `open`: the path of the file just written, which the message offers to open. */
-  notify(notice: Notice, open?: string): void
+  /**
+   * Shows a message; `written`: the path of the file (or folder) just written, which the message
+   * offers to open, or (`offer`) to show in its folder.
+   */
+  notify(notice: Notice, written?: string, offer?: WrittenAction['kind']): void
 }
 
 /** The document's tab, as the dialogs read it: its name, path, file size (`stamp`) and what it permits. */
@@ -32,18 +35,21 @@ export interface PageDialogProps {
 
 /**
  * What a dialog's job came to: a message (null: none), the file it offers
- * to open, and whether the dialog is done (it stays open to try again
- * otherwise).
+ * to open (or, with `offer`, to show in its folder), and whether the dialog
+ * is done (it stays open to try again otherwise, and shows the message itself).
  */
 export interface JobOutcome {
   notice: Notice | null
   open?: string
+  offer?: WrittenAction['kind']
   done: boolean
 }
 
 /**
- * Runs a dialog's job, one at a time: `busy` meanwhile. A job that throws
- * shows `failed` (the error is logged; the engine puts no password in one)
+ * Runs a dialog's job, one at a time: `busy` meanwhile. Why a job did not
+ * get the dialog done is its `failure` until the next one (for
+ * DialogButtons: a message behind the dialog would go by unread); `tell`
+ * sets it for what fails outside a job. A job that throws shows `failed` (the error is logged; the engine puts no password in one)
  * and leaves the dialog open; a job that gives null (a cancelled save
  * dialog) says nothing. A job that ends after its dialog went (closed, or
  * replaced by another one) still shows its message but closes nothing:
@@ -53,8 +59,9 @@ export function useJob(
   notify: PageDialogDeps['notify'],
   onClose: () => void,
   failed: string
-): { busy: boolean; run(job: () => Promise<JobOutcome | null>): void } {
+): { busy: boolean; failure: Notice | null; tell(failure: Notice): void; run(job: () => Promise<JobOutcome | null>): void } {
   const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<Notice | null>(null)
   const running = useRef(false)
   const mounted = useRef(true)
   useEffect(() => {
@@ -68,6 +75,7 @@ export function useJob(
     if (running.current) return
     running.current = true
     setBusy(true)
+    setFailure(null)
     void (async () => {
       let outcome: JobOutcome | null
       try {
@@ -79,12 +87,14 @@ export function useJob(
       running.current = false
       if (mounted.current) setBusy(false)
       if (!outcome) return
-      if (outcome.notice && outcome.open === undefined) notify(outcome.notice)
+      if (outcome.notice && !outcome.done && mounted.current) setFailure(outcome.notice)
+      else if (outcome.notice && outcome.open === undefined) notify(outcome.notice)
+      else if (outcome.notice && outcome.offer) notify(outcome.notice, outcome.open, outcome.offer)
       else if (outcome.notice) notify(outcome.notice, outcome.open)
       if (outcome.done && mounted.current) onClose()
     })()
   }
-  return { busy, run }
+  return { busy, failure, tell: setFailure, run }
 }
 
 /**
@@ -108,16 +118,23 @@ export interface DialogButtonsProps {
   /** Everything it needs is filled in. */
   ready: boolean
   busy: boolean
+  /** Why the last try did not work (useJob). */
+  failure?: Notice | null
   onCancel(): void
 }
 
 /** Cancel and the dialog's action; both off while a job runs, the action marked busy. */
-export function DialogButtons({ label, ready, busy, onCancel }: DialogButtonsProps): React.JSX.Element {
+export function DialogButtons({ label, ready, busy, failure, onCancel }: DialogButtonsProps): React.JSX.Element {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   useFocusKept(ref)
   return (
     <div ref={ref} className="dialog-actions">
+      {failure && (
+        <p className="page-dialog-failed" role="alert">
+          {t(failure.key, failure.values ?? {})}
+        </p>
+      )}
       <span className="page-dialog-status" role="status">
         {busy ? t('pages.working') : ''}
       </span>
